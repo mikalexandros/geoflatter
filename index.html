@@ -5843,8 +5843,8 @@ function renderLobby(){
   const on = S.settings.hintGroups || HINT_GROUPS;
   hc.innerHTML = HINT_GROUPS.map(g => { const nm = esc(t('g_'+g)), o = on.includes(g);
     return `<button class="chipbtn ${o?'on':''}" data-g="${g}" aria-pressed="${o}" aria-label="${nm}" title="${nm}"><svg class="ic" aria-hidden="true"><use href="#${HINT_ICON[g]}"/></svg></button>`; }).join('');
-  // Duel kan alleen met precies 2 spelers: bij meer spelers staat de schakelaar uit en vergrendeld, zonder uitleg.
-  const crowded = S.players.filter(p => p.connected).length > 2;
+  // Duel kan alleen met precies 2 spelers: bij 1 of 3+ spelers staat de schakelaar uit en vergrendeld, zonder uitleg.
+  const crowded = S.players.filter(p => p.connected).length !== 2;
   $('#duelSub').hidden = crowded;
   document.querySelectorAll('.sw[data-sw]').forEach(sw => {
     const off = crowded && sw.dataset.sw === 'duel';
