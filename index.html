@@ -821,8 +821,33 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .modal .card{text-align:left;align-items:stretch;max-height:85vh;max-height:85dvh;overflow-y:auto}
 .modal li{color:var(--ink2);line-height:1.45}
+#ovStats .card{max-width:380px;gap:12px}
+#stTiles{display:flex;flex-direction:column;gap:10px}
 #stMore{display:flex;flex-direction:column;gap:6px}
-#stMore td{padding:7px 4px}
+#stMore label{margin-top:4px}
+#stMore td{padding:6px 4px;font-size:13px}
+#stMore td.n{font-size:13px}
+#stMore td svg{width:15px;height:15px;fill:currentColor;vertical-align:-3px;margin-right:6px;color:var(--mute)}
+#stMore .d{color:var(--mute);white-space:nowrap}
+.sthero{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card2);border-radius:var(--r)}
+.sthero div{padding:11px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.sthero div+div{border-left:1px solid var(--line)}
+.sthero b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sthero small{color:var(--mute);font-size:11px;font-weight:700;text-align:center;line-height:1.15}
+.sbar{display:grid;grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:auto 7px;column-gap:10px;row-gap:4px;align-items:center;font-size:13px}
+.sbar span{color:var(--mute);font-weight:700}
+.sbar span em{font-style:normal;font-weight:400}
+.sbar b{grid-row:span 2;font-family:var(--display);font-weight:400;font-size:18px;text-align:right}
+.sbar i{height:7px;border-radius:4px;background:var(--card2);overflow:hidden;display:block}
+.sbar i::after{content:'';display:block;height:100%;width:var(--p);background:var(--c,var(--ok));border-radius:4px;transition:width .5s}
+.stlist{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.stlist div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;min-width:0}
+.stlist span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stlist b{font-family:var(--display);font-weight:400;font-size:15px;white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:3px;height:40px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.spark i{flex:1;max-width:28px;height:var(--h);min-height:3px;background:var(--acc);border-radius:2px 2px 0 0;opacity:.55}
+.spark i:last-child{opacity:1}
+.stbtns .btn{flex:1}
 .bk{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 #bkIn{width:100%;min-height:62px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:10px 12px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:inherit;word-break:break-all;outline:none}
 #bkIn:focus{border-color:var(--acc)}
@@ -1853,17 +1878,15 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 </div></div>
 <div class="ov modal" id="ovStats"><div class="card">
   <h2 data-i="myStats"></h2>
-  <p class="sub" id="stNote"></p>
-  <div class="stats" id="stTiles"></div>
+  <div id="stTiles"></div>
   <div id="stMore"></div>
   <div class="bk">
     <label for="bkIn" data-i="backup"></label>
-    <p class="sub" data-i="backupHelp"></p>
+    <p class="sub"><span id="stNote"></span> <span data-i="backupHelp"></span></p>
     <div class="row"><button class="btn sec" id="bkCopy" data-i="bkCopy"></button><button class="btn sec" id="bkLoad" data-i="bkLoad"></button></div>
     <textarea id="bkIn" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="GF1..."></textarea>
   </div>
-  <button class="btn sec" id="stReset" data-i="stReset"></button>
-  <button class="btn pri" id="statsClose" data-i="close"></button>
+  <div class="row stbtns"><button class="btn sec" id="stReset" data-i="stReset"></button><button class="btn pri" id="statsClose" data-i="close"></button></div>
 </div></div>
 <div class="ov modal" id="ovSet"><div class="card">
   <div class="shead"><h2 data-i="appSettings"></h2><button class="iconbtn" id="uiReset" data-ti="ui_reset"><svg class="ic"><use href="#i-redo"/></svg></button></div>
@@ -2154,10 +2177,10 @@ const I18N = {
   nextIn:'Volgende in {s}s', resTitle:'Ronde {n}', player:'Speler', guessCol:'Gok', timeCol:'Tijd', total:'Totaal',
   noAnswer:'geen', finalTitle:'Eindstand', correct:'Goed', rematch:'Opnieuw',
   bestRound:'Beste ronde', fastest:'Snelste goed', mostCorrect:'Meeste goed',
-  myStats:'Statistieken', stNote:'Bewaard in deze browser, zonder account. Wis je je browsergegevens, dan is het weg. Bewaar dus een back-up code.', stNoStore:'Deze browser blokkeert opslag. Je statistieken verdwijnen als je de pagina sluit.',
-  stGames:'Potjes', stMulti:'{n} met anderen', stWins:'Gewonnen', stOf:'van {n}', stPoints:'Punten', stAvg:'Gemiddeld per ronde', stPerRound:'gemiddeld per ronde', stBestGame:'Beste potje', stRounds:'Rondes', stModes:'Per modus', stRecent:'Laatste potjes', stBest:'Beste per ronde',
-  stEmpty:'Nog geen potjes. Speel er een uit tot het eindscherm.', backup:'Back-up', backupHelp:'Kopieer de code en plak hem op een ander apparaat of na het wissen van je browser. Naam, kleur, avatar, instellingen en statistieken gaan mee.',
-  bkCopy:'Kopieer code', bkLoad:'Herstel', bkCopied:'Code gekopieerd', bkPaste:'Plak eerst een code', bkBad:'Ongeldige code', bkConfirm:'Dit vervangt je profiel en statistieken op dit apparaat. Doorgaan?', stReset:'Statistieken wissen', stResetQ:'Alle statistieken wissen? Dit kan niet terug.', newRecord:'Nieuw record!',
+  myStats:'Statistieken', stNote:'Alleen in deze browser bewaard. Wis je je browsergegevens, dan is het weg.', stNoStore:'Deze browser blokkeert opslag. Je statistieken verdwijnen als je de pagina sluit.',
+  stGames:'Potjes', stMulti:'{n} met anderen', stWins:'Gewonnen', stOf:'van {n}', stPoints:'Punten', stAvg:'Gemiddeld per ronde', stPerRound:'gemiddeld per ronde', stBestGame:'Beste potje', stRounds:'Rondes', stModes:'Per modus', stRecent:'Laatste potjes', stBest:'Beste per ronde', stAvgShort:'Gem. per ronde', stBestAvg:'Beste gem.', stWinRate:'Gewonnen met anderen', stTrend:'Punten per ronde, laatste potjes',
+  stEmpty:'Nog geen potjes. Speel er een uit tot het eindscherm.', backup:'Back-up', backupHelp:'Plak de code op een ander apparaat of na het wissen. Profiel, instellingen en statistieken gaan mee.',
+  bkCopy:'Kopieer code', bkLoad:'Herstel', bkCopied:'Code gekopieerd', bkPaste:'Plak eerst een code', bkBad:'Ongeldige code', bkConfirm:'Dit vervangt je profiel en statistieken op dit apparaat. Doorgaan?', stReset:'Alles wissen', stResetQ:'Alle statistieken wissen? Dit kan niet terug.', newRecord:'Nieuw record!',
   searching:'Kamer {c} zoeken', searchingSub:'Duurt meestal 1 tot 5 seconden.', reconnecting:'Verbinding weg, opnieuw verbinden', reconnected:'Weer verbonden.', lostConn:'Verbinding met de kamer verloren.', rejoin:'Terug naar kamer {c}', reopened:'Kamer {c} opnieuw geopend.', srvFail:'De multiplayer server is niet bereikbaar. Controleer je internet en probeer het opnieuw.',
   notFound:'Kamer niet gevonden. Controleer de code.', connFail:'Kamer gevonden, maar de host reageert niet. Probeer het opnieuw, of wissel van netwerk (wifi of 4G).', full:'Kamer is vol, max 6.', started:'Spel is al bezig.',
   kicked:'Van de schijf geduwd: de host heeft je uit de kamer gezet.', hostLeft:'Host weg, nieuwe host kiezen', youHost:'Jij bent nu host.',
@@ -2307,9 +2330,9 @@ const I18N = {
   nextIn:'Next in {s}s', resTitle:'Round {n}', player:'Player', guessCol:'Guess', timeCol:'Time', total:'Total',
   noAnswer:'none', finalTitle:'Standings', correct:'Correct', rematch:'Play again',
   bestRound:'Best round', fastest:'Fastest correct', mostCorrect:'Most correct',
-  myStats:'Stats', stNote:'Saved in this browser, no account. Clearing your browser data deletes it, so keep a backup code.', stNoStore:'This browser blocks storage. Your stats disappear when you close the page.',
-  stGames:'Games', stMulti:'{n} with others', stWins:'Won', stOf:'of {n}', stPoints:'Points', stAvg:'Average per round', stPerRound:'average per round', stBestGame:'Best game', stRounds:'Rounds', stModes:'Per mode', stRecent:'Recent games', stBest:'Best per round',
-  stEmpty:'No games yet. Play one through to the final screen.', backup:'Backup', backupHelp:'Copy the code and paste it on another device or after clearing your browser. Name, color, avatar, settings and stats are included.',
+  myStats:'Stats', stNote:'Only saved in this browser. Clearing your browser data deletes it.', stNoStore:'This browser blocks storage. Your stats disappear when you close the page.',
+  stGames:'Games', stMulti:'{n} with others', stWins:'Won', stOf:'of {n}', stPoints:'Points', stAvg:'Average per round', stPerRound:'average per round', stBestGame:'Best game', stRounds:'Rounds', stModes:'Per mode', stRecent:'Recent games', stBest:'Best per round', stAvgShort:'Avg per round', stBestAvg:'Best average', stWinRate:'Won with others', stTrend:'Points per round, recent games',
+  stEmpty:'No games yet. Play one through to the final screen.', backup:'Backup', backupHelp:'Paste the code on another device or after clearing. Profile, settings and stats come along.',
   bkCopy:'Copy code', bkLoad:'Restore', bkCopied:'Code copied', bkPaste:'Paste a code first', bkBad:'Invalid code', bkConfirm:'This replaces your profile and stats on this device. Continue?', stReset:'Clear stats', stResetQ:'Clear all stats? This cannot be undone.', newRecord:'New record!',
   searching:'Looking for room {c}', searchingSub:'Usually takes 1 to 5 seconds.', reconnecting:'Connection lost, reconnecting', reconnected:'Connected again.', lostConn:'Lost the connection to the room.', rejoin:'Back to room {c}', reopened:'Room {c} reopened.', srvFail:'Cannot reach the multiplayer server. Check your internet and try again.',
   notFound:'Room not found. Check the code.', connFail:'Room found, but the host does not respond. Try again, or switch network (wifi or 4G).', full:'Room is full, max 6.', started:'Game already running.',
@@ -7346,28 +7369,31 @@ $('#ovRules').addEventListener('click', e => { if (e.target.id==='ovRules') $('#
 
 // Statistieken en back-up
 function renderStats(){
-  const s = stats, nf = v => v.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB'), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '';
+  const s = stats, nf = v => v.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB');
   const any = s.games > 0, dash = v => any ? nf(v) : '-';
   $('#stNote').textContent = t(store.ok ? 'stNote' : 'stNoStore');
-  $('#stTiles').innerHTML = [
-    [t('stGames'), nf(s.games), s.multi ? t('stMulti', { n:s.multi }) : ''],
-    [t('stWins'), nf(s.wins), pct(s.wins, s.multi)],
-    [t('correct'), nf(s.correct), s.rounds ? pct(s.correct, s.rounds) + ' ' + t('stOf', { n:s.rounds }) : ''],
-    [t('stPoints'), nf(s.points), ''],
-    [t('stAvg'), any && s.rounds ? nf(gameAvg(s.points, s.rounds)) : '-', ''],
-    [t('stRounds'), nf(s.rounds), ''],
-    [t('stBestGame'), dash(s.bestAvg), any ? t('stPerRound') : ''],
-    [t('bestRound'), dash(s.bestRound), ''],
-    [t('fastest'), s.fastest ? (s.fastest / 1000).toFixed(1) + 's' : '-', ''],
-  ].map(([k, v, i]) => `<div class="stat"><small>${esc(k)}</small><b>${esc(v)}</b><i>${esc(i)}</i></div>`).join('');
+  const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const bar = (k, n, d, c) => `<div class="sbar" style="--p:${pc(n, d)}%${c ? ';--c:' + c : ''}"><span>${esc(k)} <em>${nf(n)}/${nf(d)}</em></span><b>${d ? pc(n, d) + '%' : '-'}</b><i></i></div>`;
+  const row = (k, v) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  $('#stTiles').innerHTML =
+    `<div class="sthero"><div><b>${nf(s.games)}</b><small>${esc(t('stGames'))}</small></div><div><b>${nf(s.points)}</b><small>${esc(t('stPoints'))}</small></div><div><b>${any && s.rounds ? nf(gameAvg(s.points, s.rounds)) : '-'}</b><small>${esc(t('stAvgShort'))}</small></div></div>` +
+    bar(t('correct'), s.correct, s.rounds) +
+    (s.multi ? bar(t('stWinRate'), s.wins, s.multi, 'var(--gold)') : '') +
+    `<div class="stlist">` +
+    row(t('stBestGame'), dash(s.bestGame)) + row(t('stBestAvg'), dash(s.bestAvg)) +
+    row(t('bestRound'), dash(s.bestRound)) + row(t('fastest'), s.fastest ? (s.fastest / 1000).toFixed(1) + 's' : '-') +
+    `</div>`;
   if (!any){ $('#stMore').innerHTML = `<p class="sub">${esc(t('stEmpty'))}</p>`; return; }
-  const modes = SETTING_OPTS.mode.filter(m => s.modes[m]);
+  const modes = SETTING_OPTS.mode.filter(m => s.modes[m]).sort((a, b) => s.modes[b].games - s.modes[a].games);
+  const ic = m => `<svg aria-hidden="true"><use href="#m-${m}"/></svg>`;
   const date = ms => new Date(ms).toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', { day:'numeric', month:'short' });
+  const recent = s.hist.slice(0, 12).reverse().map(h => gameAvg(h.score, h.rounds)), top = Math.max(1, ...recent);
   $('#stMore').innerHTML =
+    (recent.length > 1 ? `<label>${esc(t('stTrend'))}</label><div class="spark">${recent.map(v => `<i style="--h:${Math.round(v / top * 100)}%" title="${nf(v)}"></i>`).join('')}</div>` : '') +
     `<label>${esc(t('stModes'))}</label><table><thead><tr><th>${esc(t('mode'))}</th><th class="n">${esc(t('stGames'))}</th><th class="n">${esc(t('stBest'))}</th></tr></thead><tbody>` +
-    modes.map(m => `<tr><td>${esc(t(m))}</td><td class="n">${nf(s.modes[m].games)}</td><td class="n">${nf(s.modes[m].bestAvg || 0)}</td></tr>`).join('') + '</tbody></table>' +
+    modes.map(m => `<tr><td>${ic(m)}${esc(t(m))}</td><td class="n">${nf(s.modes[m].games)}</td><td class="n">${nf(s.modes[m].bestAvg || 0)}</td></tr>`).join('') + '</tbody></table>' +
     `<label>${esc(t('stRecent'))}</label><table><tbody>` +
-    s.hist.slice(0, 10).map(h => `<tr><td>${esc(date(h.at))}</td><td>${esc(t(h.mode))}</td><td class="n">${h.players > 1 ? '#' + h.rank + '/' + h.players : esc(t('solo'))}</td><td class="n">${h.correct}/${h.rounds}</td><td class="n">${nf(h.score)}</td></tr>`).join('') + '</tbody></table>';
+    s.hist.slice(0, 8).map(h => `<tr><td>${ic(h.mode)}<span class="d">${esc(date(h.at))}</span></td><td class="n">${h.players > 1 ? '#' + h.rank + '/' + h.players : esc(t('solo'))}</td><td class="n">${h.correct}/${h.rounds}</td><td class="n">${nf(h.score)}</td></tr>`).join('') + '</tbody></table>';
 }
 $('#statsBtn').addEventListener('click', () => { renderStats(); $('#bkIn').value = ''; $('#ovStats').classList.add('on'); });
 $('#statsClose').addEventListener('click', () => $('#ovStats').classList.remove('on'));
