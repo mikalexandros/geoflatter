@@ -899,40 +899,62 @@ body[data-screen=game] #emoLayer{left:max(10px,env(safe-area-inset-left));transf
 @keyframes emCrown{0%{transform:translateY(-24px) rotate(-18deg);opacity:0}35%{opacity:1}100%{transform:none}}
 @keyframes emSway{50%{transform:rotate(7deg)}}
 @keyframes emTwinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
-/* Sabotage: kaarten met eigen kleuren per soort (--k1 donker, --k2 licht, --ka accent), los van het thema.
+/* Sabotage: kaarten met eigen kleuren per soort (--k1 kaart, --k2 lucht in het venster, --k0 zijkant, --ka accent), los van het thema.
+   Een kaart is een plak zoals de knoppen: vlakke kleur met een zijkant eronder. In het venster staat de schijf, en wat de kaart ermee doet.
    De rand zegt welke variant het is: gewoon (willekeurig), zilver (kies), goud met een glans (iedereen). */
-[data-k=bo]{--k1:#121117;--k2:#34313f;--ka:#f6c453}
-[data-k=de]{--k1:#4b2276;--k2:#9c47b6;--ka:#ffb8e2}
-[data-k=jl]{--k1:#0b5c70;--k2:#2ba8c1;--ka:#ffe08a}
-.sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:104px;aspect-ratio:5/7;padding:8px 6px 9px;border:0;border-radius:9px;color:#fff;font:inherit;text-align:center;
-  background:linear-gradient(165deg,var(--k2),var(--k1) 64%);box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.3)),0 3px 0 rgba(0,0,0,.3);overflow:hidden;isolation:isolate}
+[data-k=bo]{--k1:#121117;--k2:#2b2838;--k0:#000;--ka:#f6c453}
+[data-k=de]{--k1:#4b2276;--k2:#7a37a0;--k0:#2d1248;--ka:#ffb8e2}
+[data-k=pl]{--k1:#14366b;--k2:#2f6fc4;--k0:#0b2148;--ka:#ffd257}
+.sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:104px;aspect-ratio:5/7;padding:5px 5px 8px;border:0;border-radius:9px;color:#fff;font:inherit;text-align:center;
+  background:var(--k1);box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.28)),0 3px 0 var(--k0,#000);overflow:hidden;isolation:isolate}
 .sc[data-v=c]{--edge:#dfe5ee}
 .sc[data-v=a]{--edge:#f6c453}
-.sc .art{display:block;width:100%;flex:1;min-height:0}
+.sc .art{display:block;width:100%;flex:1;min-height:0;border-radius:5px;background:var(--k2)}
 .sc-nm{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:15px;line-height:1}
-.sc-v{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.42);color:var(--edge,#fff)}
-.sc-v svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.sc-v{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--k1);color:var(--edge,#fff);box-shadow:0 0 0 1.5px var(--edge,rgba(255,255,255,.28))}
+.sc-v svg{width:13px;height:13px;fill:currentColor;stroke:none}
 .sc[data-v=a]::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%);transform:translateX(-130%);animation:scShine 3.6s ease-in-out infinite;pointer-events:none}
 @keyframes scShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-/* Tekeningen op de kaarten. Blackout: de maan schuift voor de wereld. Delusion: de spiraal draait. Jetlag: de wijzers jagen, het vliegtuig komt over. */
-.sa-moon,.sa-tw{transform-box:fill-box;transform-origin:center}
+/* Tekeningen op de kaarten. Stilstaand is het een plaatje dat klopt, bij .play of hover gaat alles lopen.
+   Overal: het water loopt van de rand van de schijf (.sa-run). Blackout: de maan schuift voor de zon, de lichtkegel dooft, de schijf wordt donker en de sterren komen op.
+   Delusion: de spiraal draait, de pin springt van het kruis naar een verkeerde plek en er zweeft een tweede schijf. Plunder: het kaperschip deint, de munten vliegen uit de kist aan boord. */
+.sa-moon{transform:translate(-6px,-2px)}
+.sa-shade{opacity:.3}
 .sa-spin{transform-origin:32px 32px}
-.sa-hh,.sa-hm{transform-origin:29px 36px}
-:is(.sc.play,.sc:hover) .sa-moon{animation:saMoon 2.8s cubic-bezier(.4,0,.2,1) infinite alternate}
-:is(.sc.play,.sc:hover) .sa-rays{animation:saRays 2.8s ease-in-out infinite alternate}
+.sa-st path,.sa-tw{transform-box:fill-box;transform-origin:center}
+.sa-ghost{transform:translate(4px,-4px);opacity:.75}
+.sa-ship{transform-box:fill-box;transform-origin:50% 100%}
+.sa-flag{transform-box:fill-box;transform-origin:0 50%}
+.sa-coin.c1{transform:translate(5px,-9px)}.sa-coin.c2{transform:translate(13px,-13px)}.sa-coin.c3{transform:translate(21px,-9px)}
+:is(.sc.play,.sc:hover) .sa-run{animation:saRun .7s linear infinite}
+:is(.sc.play,.sc:hover) .sa-wave{animation:saRun .9s linear infinite reverse}
+:is(.sc.play,.sc:hover) .sa-moon{animation:saMoon 3s cubic-bezier(.4,0,.2,1) infinite alternate}
+:is(.sc.play,.sc:hover) :is(.sa-rays,.sa-cone){animation:saDim 3s cubic-bezier(.4,0,.2,1) infinite alternate}
+:is(.sc.play,.sc:hover) .sa-shade{animation:saShade 3s cubic-bezier(.4,0,.2,1) infinite alternate}
+:is(.sc.play,.sc:hover) :is(.sa-st path,.sa-tw){animation:emTwinkle 1.4s ease-in-out infinite}
+:is(.sc.play,.sc:hover) :is(.sa-st path:nth-child(2),.sa-tw.two){animation-delay:.5s}
+:is(.sc.play,.sc:hover) .sa-st path:nth-child(3){animation-delay:.9s}
 :is(.sc.play,.sc:hover) .sa-spin{animation:sp 3.2s linear infinite}
-:is(.sc.play,.sc:hover) .sa-tw{animation:emTwinkle 1.4s ease-in-out infinite}
-:is(.sc.play,.sc:hover) .sa-tw.two{animation-delay:.7s}
-:is(.sc.play,.sc:hover) .sa-hm{animation:sp .9s linear infinite}
-:is(.sc.play,.sc:hover) .sa-hh{animation:sp 5.4s linear infinite}
-:is(.sc.play,.sc:hover) .sa-plane{animation:saFly 2.2s ease-in-out infinite}
-@keyframes saMoon{0%{transform:translate(-31px,-9px)}62%,100%{transform:none}}
-@keyframes saRays{0%{opacity:.3}62%,100%{opacity:1}}
-@keyframes saFly{0%{transform:translate(-44px,20px);opacity:0}18%,82%{opacity:1}100%{transform:translate(14px,-10px);opacity:0}}
+:is(.sc.play,.sc:hover) .sa-ghost{animation:saGhost 2.4s ease-in-out infinite alternate}
+:is(.sc.play,.sc:hover) .sa-hop{animation:saHop 2.8s cubic-bezier(.3,0,.3,1) infinite}
+:is(.sc.play,.sc:hover) .sa-ship{animation:edBob 1.5s ease-in-out infinite alternate}
+:is(.sc.play,.sc:hover) .sa-flag{animation:saFlag .45s ease-in-out infinite alternate}
+:is(.sc.play,.sc:hover) .sa-coin{animation:saCoin 1.5s linear infinite}
+:is(.sc.play,.sc:hover) .sa-coin.c2{animation-delay:-.5s}
+:is(.sc.play,.sc:hover) .sa-coin.c3{animation-delay:-1s}
+@keyframes saRun{to{stroke-dashoffset:-9}}
+@keyframes saMoon{0%{transform:translate(-27px,-7px)}60%,100%{transform:none}}
+@keyframes saDim{0%,25%{opacity:1}60%,100%{opacity:.1}}
+@keyframes saShade{0%,25%{opacity:0}60%,100%{opacity:.62}}
+@keyframes saGhost{from{transform:translate(-5px,-2px);opacity:.3}to{transform:translate(6px,-6px);opacity:.9}}
+@keyframes saHop{0%,36%{transform:none}45%{transform:translate(9px,-10px)}54%,88%{transform:translate(18px,1px)}95%{transform:translate(9px,-8px)}100%{transform:none}}
+@keyframes saFlag{from{transform:skewY(-8deg)}to{transform:skewY(10deg) scaleX(.8)}}
+@keyframes saCoin{0%{transform:none;opacity:0}12%{opacity:1}25%{transform:translate(6px,-10px)}50%{transform:translate(13px,-13px)}75%{transform:translate(20px,-9px)}88%{opacity:1}100%{transform:translate(26px,0);opacity:0}}
 /* Je hand: kleine kaarten naast de chatknoppen. Tik er een aan voor uitleg en om hem te spelen. */
-.sc.tiny{width:34px;padding:3px 3px 4px;border-radius:6px;gap:0;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.3)),var(--shadow-up)}
+.sc.tiny{width:34px;padding:3px;border-radius:6px;gap:0;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.3)),var(--shadow-up)}
+.sc.tiny .art{border-radius:3px}
 .sc.tiny .sc-nm{display:none}
-.sc.tiny .sc-v{top:auto;bottom:2px;right:2px;width:13px;height:13px;background:rgba(0,0,0,.6)}
+.sc.tiny .sc-v{top:auto;bottom:2px;right:2px;width:13px;height:13px;box-shadow:none}
 .sc.tiny .sc-v svg{width:9px;height:9px}
 #sabHand{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 112px);bottom:max(12px,env(safe-area-inset-bottom));z-index:1500;display:none;gap:5px;align-items:flex-end}
 #sabHand.show{display:flex}
@@ -969,22 +991,56 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 11
 .st-p span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (hover:hover){.st-p:hover{border-color:var(--ink)}}
 .st-go{min-height:44px;font-size:17px}
-/* Melding als er een kaart gespeeld wordt, in dezelfde laag als de emotes. */
-.sab-pop{display:flex;align-items:center;gap:10px;max-width:100%;padding:6px 15px 6px 7px;border-radius:8px;color:#fff;background:linear-gradient(165deg,var(--k2),var(--k1) 70%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28),var(--shadow-up);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
+/* Melding als er een kaart gespeeld wordt, in dezelfde laag als de emotes: een plak in de kleur van de kaart.
+   De kaart komt met de rug naar voren binnen en draait om (eerst klapt de rug dicht, dan klapt de voorkant open). */
+.sab-pop{display:flex;align-items:center;gap:11px;max-width:100%;padding:7px 16px 7px 7px;border-radius:8px;color:#fff;background:var(--k1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),0 3px 0 var(--k0,#000);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
 .sab-pop.out{animation:emOut .25s ease forwards}
-.sab-pop .sc{width:40px;aspect-ratio:1;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
-.sab-pop .sc::after,.sab-pop .sc-nm,.sab-pop .sc-v{display:none}
+.sp-card{position:relative;flex:none;width:46px;aspect-ratio:5/7}
+.sp-card .sc{position:absolute;inset:0;width:auto;aspect-ratio:auto;padding:3px;gap:0;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.3));animation:spFace .28s .3s cubic-bezier(.2,1.6,.4,1) both}
+.sp-card .sc .art{border-radius:3px}
+.sp-card .sc-nm{display:none}
+.sp-card .sc-v{top:auto;bottom:2px;right:2px;width:15px;height:15px;box-shadow:none}
+.sp-card .sc-v svg{width:10px;height:10px}
+.sc-back{position:absolute;inset:0;border-radius:6px;background:#1a1d1f;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);display:grid;place-items:center;transform:scaleX(0);animation:spBack .3s ease-in both}
+.sc-back svg{width:72%}
+@keyframes spBack{from{transform:translateY(-18px) rotate(-12deg)}to{transform:scaleX(0)}}
+@keyframes spFace{from{transform:scaleX(0)}}
+/* Wat er over het scherm trekt als een kaart valt (sabFx). Raakt niets aan: alleen kijken.
+   Blackout: de schaduw van de maan schuift over het beeld. Plunder: het kaperschip vaart voorbij met de buit erachteraan. Delusion: de spiraal draait open (alleen bij wie hem speelde). */
+#sabFx{position:fixed;inset:0;z-index:1690;pointer-events:none;overflow:hidden}
+.sfx{position:absolute;inset:0}
+.sfx-bo::before{content:'';position:absolute;inset:0;background:#07060a;opacity:0;animation:sfxDim 1.5s ease both}
+.sfx-bo i{position:absolute;left:0;top:9%;width:64vmin;height:64vmin;border-radius:50%;background:rgba(7,6,10,.74);box-shadow:0 0 0 2px rgba(246,196,83,.6);transform:translateX(-80vmin);animation:sfxSweep 1.5s cubic-bezier(.45,0,.55,1) both}
+@keyframes sfxDim{45%{opacity:.3}}
+@keyframes sfxSweep{to{transform:translateX(calc(100vw + 16vmin))}}
+.sfx-ship{position:absolute;left:0;top:24%;width:92px;transform:translateX(-240px);animation:sfxSail 2.4s cubic-bezier(.35,0,.65,1) both}
+.sfx-ship svg{display:block;width:100%;transform-origin:50% 100%;animation:edBob .7s ease-in-out infinite alternate}
+.sfx-ship b{position:absolute;right:74%;bottom:7px;width:130px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#fff 0 11px,transparent 11px 19px);opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.sfx-ship u{position:absolute;bottom:13px;left:-16px;width:12px;height:12px;border-radius:50%;background:#ffd257;box-shadow:inset 0 0 0 2px #c08a12;animation:sfxCoin .5s ease-in-out infinite alternate}
+.sfx-ship u:nth-of-type(2){left:-36px;animation-delay:-.17s}
+.sfx-ship u:nth-of-type(3){left:-56px;animation-delay:-.34s}
+@keyframes sfxSail{to{transform:translateX(calc(100vw + 80px))}}
+@keyframes sfxCoin{from{transform:none}to{transform:translateY(-20px)}}
+.sfx-de svg{position:absolute;left:50%;top:40%;width:64vmin;height:64vmin;margin:-32vmin 0 0 -32vmin;opacity:0;animation:sfxSpin 1.4s ease-out both}
+@keyframes sfxSpin{from{transform:rotate(0) scale(.2);opacity:0}30%{opacity:.8}to{transform:rotate(540deg) scale(1.5);opacity:0}}
 .sp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sp-t b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(17px,5vw,22px);line-height:1.05;color:var(--ka);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-t span{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;font-weight:700;min-width:0}
 .sp-t span .ic{width:13px;height:13px;stroke-width:2.4}
 .sp-t small{font-size:11.5px;opacity:.82}
-/* Blackout: de kaart is weg. Een verduisterde zon met een gloeiende rand, de hints blijven staan. */
+/* Blackout: de kaart is weg. De maan schuift voor de zon, de rand blijft gloeien boven een donkere schijf met sterren. De hints blijven staan. */
 #blackout{position:absolute;inset:0;z-index:440;display:grid;place-items:center;padding:0 20px 36vh;background:radial-gradient(120% 90% at 50% 32%,#1d1b27 0,#0a090e 64%);color:#efeadf;text-align:center}
 #blackout.hit{animation:boHit .9s steps(1) both}
 @keyframes boHit{0%{opacity:0}12%{opacity:1}20%{opacity:.15}34%{opacity:1}42%{opacity:.3}56%,100%{opacity:1}}
-.bo-in{display:flex;flex-direction:column;align-items:center;gap:6px}
-.bo-ring{width:88px;height:88px;border-radius:50%;margin-bottom:14px;background:#07060a;box-shadow:0 0 0 2px #f6c453,0 0 26px 5px rgba(246,196,83,.5),0 0 70px 18px rgba(232,85,42,.22);animation:boGlow 3.2s ease-in-out infinite alternate}
+.bo-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bo-stars{position:absolute;inset:0;width:100%;height:100%;fill:#efeadf;opacity:.7}
+.bo-stars path{transform-box:fill-box;transform-origin:center;animation:emTwinkle 2.6s ease-in-out infinite}
+.bo-stars path:nth-child(2n){animation-delay:-.9s}.bo-stars path:nth-child(3n){animation-delay:-1.7s}
+.bo-ring i{position:absolute;inset:0;border-radius:50%;background:#07060a}
+#blackout.hit .bo-ring i{animation:boMoon .8s cubic-bezier(.3,0,.2,1) both}
+@keyframes boMoon{from{transform:translateX(-104%)}}
+.bo-disc{display:block;width:150px;margin:-2px 0 10px}
+.bo-ring{position:relative;overflow:hidden;width:88px;height:88px;border-radius:50%;margin-bottom:14px;background:#f6c453;box-shadow:0 0 0 2px #f6c453,0 0 26px 5px rgba(246,196,83,.5),0 0 70px 18px rgba(232,85,42,.22);animation:boGlow 3.2s ease-in-out infinite alternate}
 @keyframes boGlow{to{box-shadow:0 0 0 2px #ffd97a,0 0 34px 9px rgba(246,196,83,.66),0 0 92px 26px rgba(232,85,42,.3)}}
 .bo-in b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.14em;padding-left:.14em;font-size:clamp(26px,8vw,38px);line-height:1}
 .bo-in small{font-size:13px;font-weight:700;color:#f6c453}
@@ -994,27 +1050,24 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 11
 #map.dark .leaflet-tile-pane{opacity:0}
 #fxTag{left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 116px);white-space:nowrap;background:#121117;border-color:#34313f;color:#f6c453}
 #fxTag svg{color:#f6c453}
-/* Jetlag: de klok van het doelwit loopt sneller. */
-.chip.timer.jet{background:linear-gradient(165deg,#2ba8c1,#0b5c70 72%);border-color:#0b5c70;color:#fff}
-.chip.timer.jet small{color:#ffe08a}
-.chip.timer.jet .tbar,.chip.timer.jet.low .tbar{background:#ffe08a}
-.chip.timer.jet.low b{color:#fff}
-.chip.timer.jet small,.chip.timer.jet b{position:relative;z-index:1}
-.chip.timer.jet::after{content:'';position:absolute;left:0;bottom:3px;width:12px;height:12px;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffe08a' d='M22 12c0 1-1.3 1.6-2.8 1.6h-4.1l-4.3 6.9H8.5l2.2-6.9H6.3l-1.8 2.4H2.7l1-4-1-4h1.8l1.8 2.4h4.4L8.5 3.5h2.3l4.3 6.9h4.1C20.7 10.4 22 11 22 12z'/%3E%3C/svg%3E") center/contain no-repeat;animation:jlFly 1.5s linear infinite}
-@keyframes jlFly{from{transform:translateX(-14px)}to{transform:translateX(84px)}}
-.chip.timer.zap{animation:jlZap .6s ease}
-@keyframes jlZap{20%{transform:translateX(-4px) rotate(-3deg)}40%{transform:translateX(4px) rotate(3deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.locked.out{background:#0b5c70}
-.locked.out .ic{fill:currentColor;stroke:none}
+/* Plunder: een deel van wat je deze ronde haalt gaat naar de kaper. Je score krijgt de kleur van de kaart. */
+.chip.plu{background:#14366b;border-color:#0b2148;color:#fff}
+.chip.plu small{color:#ffd257}
+.chip.zap{animation:scZap .6s ease}
+@keyframes scZap{20%{transform:translateX(-4px) rotate(-3deg)}40%{transform:translateX(4px) rotate(3deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.fbadge.plu{color:#2f6fc4;gap:2px}
+.fbadge.plu svg{width:13px;height:13px}
+.fbadge.plu small{color:inherit;margin-left:0}
+.fbadge.plu.lost{color:#d0452b}
 /* Kleine tekens bij een speler: wie last heeft van welke kaart. */
 .fxi{width:13px;height:13px;flex:none;vertical-align:-2px}
-.fxi[data-k=bo]{color:var(--ink)}.fxi[data-k=de]{color:#a654c6}.fxi[data-k=jl]{color:#1f95ad}
+.fxi[data-k=bo]{color:var(--ink)}.fxi[data-k=de]{color:#a654c6}.fxi[data-k=pl]{color:#2f6fc4}
 td .fxi{margin-left:5px}
 /* Uitslag: wie wie dwarszat. Delusion komt hier pas uit. */
 .sablist{padding:10px 12px;gap:9px}
 .sabrow{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px}
 .sabrow.me{margin:-4px -6px;padding:4px 6px;border-radius:5px;background:var(--flash)}
-.sab-ic{flex:none;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--ka);background:linear-gradient(165deg,var(--k2),var(--k1) 70%)}
+.sab-ic{flex:none;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--ka);background:var(--k1);box-shadow:0 2px 0 var(--k0,#000)}
 .sab-ic svg{width:19px;height:19px}
 .sab-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .sab-w{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700}
@@ -1023,9 +1076,9 @@ td .fxi{margin-left:5px}
 .sabrow small b{color:var(--ink2)}
 /* Lobby: de drie soorten, tik voor uitleg. */
 .sabdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sabdeck .sc{width:100%;aspect-ratio:auto;padding:8px 4px 9px;cursor:pointer;transition:transform .1s}
+.sabdeck .sc{width:100%;aspect-ratio:auto;padding:5px 5px 9px;cursor:pointer;transition:transform .1s}
 .sabdeck .sc:active{transform:scale(.96)}
-.sabdeck .sc .art{flex:none;height:54px}
+.sabdeck .sc .art{flex:none;height:78px}
 .sabdeck .sc-nm{font-size:14px}
 /* Telefoon */
 @media (max-width:420px){
@@ -1442,10 +1495,10 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
   <symbol id="m-trace" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 6.5 9 4l4 1.5 3-1 2.5 3-1 3.5 1.5 3-3 3.5-4-.5-3 2-3-2.5.5-4L3 10zM6.68 7.76 9.56 5.96 12.44 7.04 14.6 6.32 16.4 8.48 15.68 11 16.76 13.16 14.6 15.68 11.72 15.32 9.56 16.76 7.4 14.96 7.76 12.08 5.24 10.28z"/><path d="M13.5 22.5l1-3.6 6.3-6.3a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2l-6.3 6.3z"/></symbol>
   <symbol id="m-shape" viewBox="0 0 24 24"><path d="M19.4 9.7 18.5 9.9 17.1 12.4 18.2 12.0 18.6 13.0 18.3 13.3 18.8 14.0 18.0 14.6 18.6 15.4 18.4 16.0 19.5 16.6 19.2 17.2 17.9 18.4 16.9 18.6 15.9 17.9 15.4 18.0 14.3 17.7 13.2 18.9 13.4 19.9 12.6 20.1 11.7 20.0 11.3 19.6 10.0 19.1 9.7 19.4 8.2 19.2 7.0 18.7 7.1 18.3 6.5 18.0 7.0 17.7 7.5 15.4 7.3 15.5 7.5 13.8 8.1 14.6 7.9 13.9 7.4 13.4 7.6 13.3 7.4 12.2 6.6 11.8 6.1 11.1 6.1 10.4 6.6 10.4 5.6 10.2 5.7 9.9 5.2 9.6 3.1 9.2 2.6 8.8 3.1 8.5 2.8 8.3 3.2 8.3 2.5 8.0 2.8 7.6 4.6 7.2 5.3 7.8 7.1 7.6 6.5 5.5 7.3 5.5 7.4 6.1 8.8 6.3 9.6 6.0 9.2 5.9 9.3 5.5 10.9 4.7 11.2 3.3 11.6 2.9 12.4 2.7 12.8 3.4 13.2 3.4 14.0 4.3 14.7 4.4 14.7 5.0 15.6 4.6 15.6 5.3 16.5 5.9 17.5 5.9 18.2 6.6 20.1 6.9 19.4 8.5zM21.9 19.2 22.0 20.5 21.5 22.0 21.0 21.6 20.9 20.7 20.9 19.7 21.7 19.4 21.8 18.7z"/></symbol>
   <symbol id="m-draw" viewBox="0 0 24 24"><rect x="2" y="2" width="2.2" height="20" rx="1.1"/><path opacity=".45" d="M5.2 3.5h13.3a1 1 0 0 1 1 1v8.3a1 1 0 0 1-1 1H5.2z"/><path d="M5.2 3.5h13.3a1 1 0 0 1 1 1v2.4H5.2z"/><g transform="rotate(45 16.5 15.5)"><rect x="14.4" y="6.5" width="4.2" height="10.2" rx="1"/><path d="M14.4 17.7h4.2l-2.1 4.3z" opacity=".45"/><path d="M15.8 20.6h1.4l-.7 1.4z"/></g></symbol>
-  <!-- Sabotage: klein teken per soort (verduistering, spiraal, vliegtuig). Kleuren staan in het teken zelf, zodat .ic ze niet leegmaakt. -->
+  <!-- Sabotage: klein teken per soort (verduistering, spiraal, kaperschip). Kleuren staan in het teken zelf, zodat .ic ze niet leegmaakt. -->
   <symbol id="s-bo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.9 3.231" stroke-linecap="round"/></symbol>
   <symbol id="s-de" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12.6 12.0Q12.8 12.4 12.8 12.7Q12.7 12.9 12.4 13.2Q12.2 13.4 11.8 13.5Q11.5 13.6 11.1 13.5Q10.6 13.4 10.3 13.1Q9.9 12.7 9.8 12.1Q9.6 11.6 9.7 11.0Q9.8 10.4 10.2 9.9Q10.6 9.3 11.3 9.0Q12.0 8.7 12.8 8.8Q13.6 8.9 14.3 9.4Q15.1 9.8 15.6 10.6Q16.0 11.4 16.1 12.4Q16.1 13.3 15.7 14.3Q15.3 15.3 14.4 16.0Q13.5 16.6 12.3 16.9Q11.2 17.1 10.0 16.8Q8.8 16.4 7.9 15.5Q7.0 14.6 6.5 13.3Q6.1 12.0 6.3 10.6Q6.5 9.2 7.3 8.0Q8.2 6.8 9.6 6.0Q10.9 5.3 12.6 5.3Q14.2 5.3 15.7 6.1Q17.1 6.9 18.1 8.3Q19.2 9.7 19.4 11.4Q19.7 13.2 19.1 14.9Q18.5 16.7 17.1 18.0Q15.8 19.4 13.9 20.0L12.0 20.6"/></symbol>
-  <symbol id="s-jl" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M22 12c0 1-1.3 1.6-2.8 1.6h-4.1l-4.3 6.9H8.5l2.2-6.9H6.3l-1.8 2.4H2.7l1-4-1-4h1.8l1.8 2.4h4.4L8.5 3.5h2.3l4.3 6.9h4.1C20.7 10.4 22 11 22 12z"/></symbol>
+  <symbol id="s-pl" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2.5 15.5h19l-3.6 5.5H6.1zM12.9 13.5V2l8 11.5zM11.1 13.5V5.5l-6 8z"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.2-4.7L16.4 4.1a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.7 18.8z"/><path d="M14.4 6.1l3.5 3.5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
@@ -1574,7 +1627,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
   <div class="chip shapetag" id="drawTag" hidden></div>
   <div id="trace" hidden><div id="traceArea" class="drawing"><svg id="traceSvg" viewBox="-20 -20 1040 1040" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="paper" x="0" y="0" width="1000" height="1000" rx="5"/><clipPath id="traceClip"><rect x="0" y="0" width="1000" height="1000" rx="5"/></clipPath><g id="traceLand" clip-path="url(#traceClip)"></g><g id="traceG"></g><text id="traceWait" x="500" y="512"></text></svg></div></div>
   <div id="blitz" hidden><div id="bzBox"><div id="bzPic"></div><div class="bzfoot"><span class="bzcount" id="bzCount"></span><button class="mini" id="bzSkip" type="button" data-i="bzSkip"></button></div></div></div>
-  <div id="blackout" hidden><div class="bo-in"><span class="bo-ring"></span><b data-i="sab_bo"></b><small id="boBy"></small><i data-i="boSub"></i></div></div>
+  <div id="blackout" hidden><svg class="bo-stars" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M14 12l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M82 9l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/><path d="M67 30l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M27 37l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M90 46l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M8 58l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M45 6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg><div class="bo-in"><span class="bo-ring"><i></i></span><svg class="bo-disc" viewBox="0 0 120 34" aria-hidden="true"><path d="M8 14A52 11 0 0 0 112 14V20A52 11 0 0 1 8 20Z" fill="#050408"/><ellipse cx="60" cy="14" rx="52" ry="11" fill="#17151f"/><use href="#fe-land" transform="translate(8 3) scale(.52 .11)" fill="#0c0b11"/><path d="M14 8.9A52 11 0 0 1 106 8.9" fill="none" stroke="#f6c453" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/></svg><b data-i="sab_bo"></b><small id="boBy"></small><i data-i="boSub"></i></div></div>
   <div class="chip shapetag" id="fxTag" hidden></div>
   <div id="tourCard" aria-live="polite"></div>
   <div class="hud">
@@ -1737,6 +1790,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 <div id="sabHand" role="toolbar"></div>
 <div id="sabTray" role="dialog"></div>
 <div id="emoLayer" aria-live="polite"></div>
+<div id="sabFx" aria-hidden="true"></div>
 <div id="chat"><div class="chead"><h2 data-i="chat"></h2><button class="x" id="chatClose" aria-label="close">&times;</button></div><div id="chatLog"></div><div class="emostrip" id="emoStrip" role="toolbar"></div><form id="chatForm" autocomplete="off"><input type="text" id="chatIn" maxlength="500" enterkeyhint="send"><button class="btn pri" aria-label="send"><svg class="ic"><use href="#i-send"/></svg></button></form></div>
 <div id="sw" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
@@ -1885,9 +1939,9 @@ const CONFIG = {
   // charge.start: lading bij het begin. charge.lead en charge.last: lading na elke ronde voor de koploper en voor de laatste; ertussen loopt het gelijkmatig.
   // Met 60, 30 en 50: niemand heeft een kaart in ronde 1, de koploper krijgt er om de 3 a 4 rondes een, de laatste om de 2.
   // odds: kans op de variant (willekeurige speler, kies een speler, iedereen) voor de koploper en voor de laatste; ertussen loopt het gelijkmatig.
-  // maxJet: zo vaak stapelt Jetlag op één speler (elke keer loopt de klok een keer sneller).
+  // loot: zoveel procent van de rondepunten van het doelwit gaat met Plunder naar de kaper. maxLoot: hoogstens zoveel kapers per doelwit per ronde.
   // mix: Delusion haalt elke hint uit een ander willekeurig land (onzin die je kunt doorzien). Uit: alle hints uit hetzelfde verkeerde land (een samenhangend vals spoor).
-  sab: { hand: 3, charge: { start: 60, lead: 30, last: 50 }, odds: { lead: [60, 32, 8], last: [28, 42, 30] }, maxJet: 2, mix: false },
+  sab: { hand: 3, charge: { start: 60, lead: 30, last: 50 }, odds: { lead: [60, 32, 8], last: [28, 42, 30] }, loot: 30, maxLoot: 2, mix: false },
   // Toernooi: aantal rondes (min, max, standaard) en hoe lang het rondekaartje in beeld blijft.
   tour: { min: 3, max: 30, rounds: 12, cardMs: 3200 },
   // Kaartlaag. Satelliet zonder labels. Wissel hier voor Mapbox/Google tiles (zie README).
@@ -1989,17 +2043,17 @@ const I18N = {
   fk_nb:'Buurland', fk_cap:'Hoofdstad', fk_cont:'Werelddeel', fk_flag:'Vlag', fk_lang:'Taal', fk_prov:'Provincie', fastPts:'+{a} tot {b} punten', fastYou:'Goed! +{n}', fastWrong:'Helaas, fout',
   anticheat:'Anti spieken', anticheatSub:'Wie tijdens een vraag naar een ander tabblad of andere app gaat, verliest 100 punten per 2 seconden', acAway:'weg', acHit:'Weggeklikt: {n} punten eraf', acTip:'{n} punten eraf voor wegklikken',
   fastWait:'{a} van {b} gekozen', fastPicked:'Gekozen, wachten op de rest', fastNone:'Niemand had hem goed', fastTip:'Snelle ronde +{n}',
-  sab_bo:'Blackout', sab_de:'Delusion', sab_jl:'Jetlag', sabv_r:'Willekeurig', sabv_c:'Kies', sabv_a:'Iedereen',
+  sab_bo:'Blackout', sab_de:'Delusion', sab_pl:'Plunder', sabv_r:'Willekeurig', sabv_c:'Kies', sabv_a:'Iedereen',
   sabd_bo:'Het doelwit ziet de kaart, foto of tekening niet meer. De hints werken nog.',
   sabd_de:'Alle hints van het doelwit gaan over een ander, willekeurig land. Het doelwit krijgt dat niet te horen.',
-  sabd_jl:'De klok van het doelwit loopt twee keer zo snel.',
+  sabd_pl:'Kaapt {p}% van de punten die het doelwit deze ronde haalt. Die zijn voor jou.',
   sabw_r:'Raakt een willekeurige andere speler.', sabw_c:'Jij kiest wie.', sabw_a:'Raakt alle andere spelers.',
   sabNow:'Werkt meteen, tot het einde van deze ronde', sabNext:'Werkt de hele volgende ronde', sabPlayRnd:'Speel', sabPlayAll:'Speel op iedereen',
   sabUsed:'Je hebt deze ronde al een kaart gespeeld', sabNoNext:'Er komt geen ronde meer', sabNoTarget:'Iedereen is al klaar: er is niemand om te raken', sabNotNow:'Nu even niet',
   sabCh:'Volgende kaart: {n}%. De lader vult na elke ronde, het snelst voor wie achter staat.', sabChFull:'Lader vol. Je hand ook: speel een kaart en de nieuwe komt na de ronde.', sabChTip:'Lader voor je volgende kaart',
   sabNew:'Nieuwe kaart', sabBy:'door {n}', sabAll:'iedereen', sabNextShort:'volgende ronde', sabSecret:'geheim, volgende ronde',
-  boSub:'De kaart is weg. Je hints werken nog.', jlHit:'Jetlag: je klok loopt sneller', jlOut:'Tijd op',
-  sabList:'Sabotage deze ronde', sabs_bo:'zag de kaart niet', sabs_jl:'klok liep sneller', deOf:'hints gingen over {c}', deOfHunt:'hints wezen naar een andere plek',
+  boSub:'De kaart is weg. Je hints werken nog.', plHit:'Plunder: {n} kaapt {p}% van je punten deze ronde', plLbl:'Plunder -{p}%',
+  sabList:'Sabotage deze ronde', sabs_bo:'zag de kaart niet', plGot:'kaapte {n} punten', plNone:'niets te halen', plLost:'Plunder: {n} kaapte {x} punten van je', plWon:'{x} punten buit', plTipWon:'{x} punten buit met Plunder', plTipLost:'{x} punten gekaapt met Plunder', deOf:'hints gingen over {c}', deOfHunt:'hints wezen naar een andere plek',
   deReveal:'Delusion: je hints gingen over {c}', deRevealHunt:'Delusion: je hints wezen naar een andere plek',
   sabMost:'Saboteur', sabTarget:'Mikpunt', sabTotal:'Kaarten', sabCards:'{n} gespeeld', sabHits:'{n}x geraakt', sabPlayed:'gespeeld',
   tour:'Toernooi', md_tour:'Modi door elkaar in één potje. Jij kiest welke, hoeveel rondes en waar.',
@@ -2055,7 +2109,7 @@ const I18N = {
    <li><b>Tekenen</b>: één speler ziet de naam van een land en tekent de vlag uit het hoofd, met acht kleuren, een kwast, een rechthoek en een rondje. De rest ziet de vlag ontstaan en raadt het land, met hints en punten zoals bij Satelliet: sneller is meer. De hint met de vlag vervalt. Geen letters of cijfers tekenen. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders: hoe minder het raden, hoe minder punten. Raadt minstens ${pc(CONFIG.draw.half)}, dan telt het voor de tekenaar als goed. <b>Makkelijk</b>: de tekenaar ziet de vlag als voorbeeld. <b>Moeilijk</b>: alleen de kwast, geen vormen. Iedereen tekent om de beurt. Met één speler wordt het Silhouet.</li>
    <li><b>Blitz</b>: één ronde van ${CONFIG.blitz.ms/1000} seconden. Iedereen krijgt dezelfde rij landen en werkt die in eigen tempo af. Elk goed antwoord is ${CONFIG.blitz.pts} punten, fout kost alleen tijd, overslaan mag. <b>Makkelijk</b>: vlaggen. <b>Normaal</b>: vlaggen en silhouetten door elkaar. <b>Moeilijk</b>: gedraaide silhouetten.</li>
    <li><b>Grens trekken</b>: iedereen ziet dezelfde landnaam en een lege kaart van de omgeving: land en zee, zonder grenzen. Teken de grens van het land op de goede plek. Elke lus is een eigen vlak, dus eilanden teken je los. De host meet de overlap met het echte land: plek en grootte tellen dus mee. Zestig procent van je punten komt uit je eigen overlap, veertig procent uit hoe dicht je bij de beste tekening van de ronde zit. Geen hints en geen tijdbonus. Klaar zet je tekening vast, anders telt hij bij het einde van de tijd. <b>Makkelijk</b>: grote landen, kaart dicht op het land. <b>Moeilijk</b>: ook kleine landen, een veel ruimere kaart. Landen zonder landgrens doen niet mee.</li>
-   <li><b>Sabotage</b> zet de host aan in de lobby, vanaf 2 spelers. Kaarten komen uit je lader, het lege kaartje naast je hand. Die begint op ${CONFIG.sab.charge.start}% en krijgt er na elke ronde ${CONFIG.sab.charge.lead} tot ${CONFIG.sab.charge.last}% bij: wie achter staat het meest. Vol is een nieuwe kaart, hoogstens ${CONFIG.sab.hand} in je hand. Je speelt hoogstens één kaart per ronde. <b>Blackout</b>: het doelwit ziet de kaart niet meer. <b>Delusion</b>: de hele volgende ronde gaan de hints van het doelwit over een ander land, en dat krijgt het doelwit niet te horen. Het komt pas uit op het uitslagscherm. <b>Jetlag</b>: de klok van het doelwit loopt twee keer zo snel. Blackout en Jetlag werken meteen, of de hele volgende ronde als je ze op het uitslagscherm speelt. Elke kaart bestaat in drie varianten: een willekeurige speler, een speler die jij kiest, of iedereen. Wie achter staat krijgt vaker een sterke variant. De tekenaar is niet te raken.</li>
+   <li><b>Sabotage</b> zet de host aan in de lobby, vanaf 2 spelers. Kaarten komen uit je lader, het lege kaartje naast je hand. Die begint op ${CONFIG.sab.charge.start}% en krijgt er na elke ronde ${CONFIG.sab.charge.lead} tot ${CONFIG.sab.charge.last}% bij: wie achter staat het meest. Vol is een nieuwe kaart, hoogstens ${CONFIG.sab.hand} in je hand. Je speelt hoogstens één kaart per ronde. <b>Blackout</b>: het doelwit ziet de kaart niet meer. <b>Delusion</b>: de hele volgende ronde gaan de hints van het doelwit over een ander land, en dat krijgt het doelwit niet te horen. Het komt pas uit op het uitslagscherm. <b>Plunder</b>: je kaapt ${CONFIG.sab.loot}% van de punten die het doelwit die ronde haalt, ook als het al geantwoord heeft. Blackout en Plunder werken meteen, of de hele volgende ronde als je ze op het uitslagscherm speelt. Elke kaart bestaat in drie varianten: een willekeurige speler, een speler die jij kiest, of iedereen. Wie achter staat krijgt vaker een sterke variant. De tekenaar is niet te raken.</li>
    <li><b>Snelle ronde</b> zet de host aan in de lobby. Na elke ronde is er ${Math.round(CONFIG.fast.chance*100)}% kans op een bonusvraag over het land (of de plaats) van die ronde: een buurland, de hoofdstad, het werelddeel, de vlag, een officiële taal of de provincie. Vier keuzes, ${CONFIG.fast.ms/1000} seconden. Goed is ${CONFIG.fast.pts/2} tot ${CONFIG.fast.pts} punten, hoe sneller hoe meer. Fout kost niets.</li>
    <li><b>Gelijke stand</b>: meeste goed wint, daarna het snelste goede antwoord.</li>
   </ul>`,
@@ -2118,17 +2172,17 @@ const I18N = {
   fk_nb:'Neighbour', fk_cap:'Capital', fk_cont:'Continent', fk_flag:'Flag', fk_lang:'Language', fk_prov:'Province', fastPts:'+{a} to {b} points', fastYou:'Correct! +{n}', fastWrong:'Wrong answer',
   anticheat:'Anti cheat', anticheatSub:'Leaving the game for another tab or app during a question costs 100 points per 2 seconds', acAway:'away', acHit:'You left the game: {n} points lost', acTip:'{n} points lost for leaving the game',
   fastWait:'{a} of {b} answered', fastPicked:'Locked in, waiting for the rest', fastNone:'Nobody got it', fastTip:'Fast Round +{n}',
-  sab_bo:'Blackout', sab_de:'Delusion', sab_jl:'Jetlag', sabv_r:'Random', sabv_c:'Pick', sabv_a:'Everyone',
+  sab_bo:'Blackout', sab_de:'Delusion', sab_pl:'Plunder', sabv_r:'Random', sabv_c:'Pick', sabv_a:'Everyone',
   sabd_bo:'The target can no longer see the map, photo or drawing. Hints still work.',
   sabd_de:'Every hint the target gets is about a different, random country. They are not told.',
-  sabd_jl:'The clock of the target runs twice as fast.',
+  sabd_pl:'Steals {p}% of the points the target scores this round. They go to you.',
   sabw_r:'Hits a random other player.', sabw_c:'You pick who.', sabw_a:'Hits all other players.',
   sabNow:'Works right away, until this round ends', sabNext:'Works for the whole next round', sabPlayRnd:'Play', sabPlayAll:'Play on everyone',
   sabUsed:'You already played a card this round', sabNoNext:'There is no next round', sabNoTarget:'Everyone is done: there is nobody to hit', sabNotNow:'Not right now',
   sabCh:'Next card: {n}%. The charger fills after every round, fastest for whoever is behind.', sabChFull:'Charger full. So is your hand: play a card and the new one comes after the round.', sabChTip:'Charger for your next card',
   sabNew:'New card', sabBy:'by {n}', sabAll:'everyone', sabNextShort:'next round', sabSecret:'secret, next round',
-  boSub:'The map is gone. Your hints still work.', jlHit:'Jetlag: your clock is running faster', jlOut:'Out of time',
-  sabList:'Sabotage this round', sabs_bo:'could not see the map', sabs_jl:'clock ran faster', deOf:'hints were about {c}', deOfHunt:'hints pointed to another spot',
+  boSub:'The map is gone. Your hints still work.', plHit:'Plunder: {n} takes {p}% of your points this round', plLbl:'Plunder -{p}%',
+  sabList:'Sabotage this round', sabs_bo:'could not see the map', plGot:'took {n} points', plNone:'nothing to take', plLost:'Plunder: {n} took {x} of your points', plWon:'{x} points of loot', plTipWon:'{x} points of loot from Plunder', plTipLost:'{x} points taken by Plunder', deOf:'hints were about {c}', deOfHunt:'hints pointed to another spot',
   deReveal:'Delusion: your hints were about {c}', deRevealHunt:'Delusion: your hints pointed to another spot',
   sabMost:'Saboteur', sabTarget:'Punching bag', sabTotal:'Cards', sabCards:'{n} played', sabHits:'hit {n}x', sabPlayed:'played',
   tour:'Tournament', md_tour:'Modes mixed in one game. You pick which, how many rounds and where.',
@@ -2184,7 +2238,7 @@ const I18N = {
    <li><b>Draw</b>: one player sees the name of a country and draws its flag from memory, with eight colors, a brush, a rectangle and a circle. The others watch the flag appear and guess the country, with hints and points as in Satellite: faster is more. The flag hint is left out. No letters or numbers. The drawer gets ${pc(CONFIG.draw.share)} of the average of the guessers: the fewer get it, the fewer points. If at least ${pc(CONFIG.draw.half)} get it, it counts as correct for the drawer. <b>Easy</b>: the drawer sees the flag as an example. <b>Hard</b>: brush only, no shapes. Everyone takes turns. With one player it becomes Silhouette.</li>
    <li><b>Blitz</b>: one round of ${CONFIG.blitz.ms/1000} seconds. Everyone gets the same row of countries and works through it at their own pace. Each right answer is ${CONFIG.blitz.pts} points, wrong only costs time, skipping is allowed. <b>Easy</b>: flags. <b>Normal</b>: flags and silhouettes mixed. <b>Hard</b>: rotated silhouettes.</li>
    <li><b>Outline</b>: everyone sees the same country name and an empty map of the region: land and sea, no borders. Draw the border of the country in the right place. Each loop is its own area, so draw islands separately. The host measures the overlap with the real country, so position and size count. Sixty percent of your points come from your own overlap, forty percent from how close you are to the best drawing of the round. No hints and no time bonus. Done locks your drawing, otherwise it counts when time runs out. <b>Easy</b>: large countries, map close to the country. <b>Hard</b>: small countries too, a much wider map. Countries without a land border are left out.</li>
-   <li><b>Sabotage</b> is switched on by the host in the lobby, from 2 players. Cards come from your charger, the empty card next to your hand. It starts at ${CONFIG.sab.charge.start}% and gains ${CONFIG.sab.charge.lead} to ${CONFIG.sab.charge.last}% after every round: most for whoever is behind. Full means a new card, with at most ${CONFIG.sab.hand} in your hand. You play at most one card per round. <b>Blackout</b>: the target can no longer see the map. <b>Delusion</b>: for the whole next round the hints of the target are about a different country, and they are not told. It only comes out on the results screen. <b>Jetlag</b>: the clock of the target runs twice as fast. Blackout and Jetlag work right away, or for the whole next round when you play them on the results screen. Every card comes in three variants: a random player, a player you pick, or everyone. Players who are behind get the strong variants more often. The drawer cannot be hit.</li>
+   <li><b>Sabotage</b> is switched on by the host in the lobby, from 2 players. Cards come from your charger, the empty card next to your hand. It starts at ${CONFIG.sab.charge.start}% and gains ${CONFIG.sab.charge.lead} to ${CONFIG.sab.charge.last}% after every round: most for whoever is behind. Full means a new card, with at most ${CONFIG.sab.hand} in your hand. You play at most one card per round. <b>Blackout</b>: the target can no longer see the map. <b>Delusion</b>: for the whole next round the hints of the target are about a different country, and they are not told. It only comes out on the results screen. <b>Plunder</b>: you steal ${CONFIG.sab.loot}% of the points the target scores that round, even if they already answered. Blackout and Plunder work right away, or for the whole next round when you play them on the results screen. Every card comes in three variants: a random player, a player you pick, or everyone. Players who are behind get the strong variants more often. The drawer cannot be hit.</li>
    <li><b>Fast Round</b> is switched on by the host in the lobby. After every round there is a ${Math.round(CONFIG.fast.chance*100)}% chance of a bonus question about that round's country (or place): a neighbour, the capital, the continent, the flag, an official language or the province. Four choices, ${CONFIG.fast.ms/1000} seconds. Right earns ${CONFIG.fast.pts/2} to ${CONFIG.fast.pts} points, faster earns more. Wrong costs nothing.</li>
    <li><b>Ties</b>: most correct wins, then the fastest correct answer.</li>
   </ul>`,
@@ -3614,7 +3668,7 @@ function traceScores(r, ansOf){
 
 // Vel bij iedereen: TR = { roundId, loops, cur, pts }. cur is de lus die je nu trekt.
 let TR = null, tracePtr = null, traceInv = null, traceRaf = 0, tracePinT = 0;
-const iTrace = () => !!(S && S.phase === 'round' && S.round && S.round.trace && TR && TR.roundId === S.round.id && !(myAnswer && myAnswer.roundId === S.round.id) && !S.round.answered.includes(me.id) && sabOutId !== S.round.id);
+const iTrace = () => !!(S && S.phase === 'round' && S.round && S.round.trace && TR && TR.roundId === S.round.id && !(myAnswer && myAnswer.roundId === S.round.id) && !S.round.answered.includes(me.id));
 const loopArea = l => { let a = 0; for (let i = 0; i < l.length; i += 2){ const j = (i + 2) % l.length; a += l[i]*l[j+1] - l[j]*l[i+1]; } return Math.abs(a/2); };
 const loopD = l => { let d = `M${l[0]} ${l[1]}`; for (let i = 2; i < l.length; i += 2) d += `L${l[i]} ${l[i+1]}`; return d; };
 function traceReset(r){ TR = { roundId: r.id, loops: [], cur: null, pts: 0 }; tracePtr = null; clearTimeout(tracePinT); traceSoon(); }
@@ -3644,7 +3698,7 @@ function traceDone(){
   const r = S && S.round;
   if (!iTrace() || myAnswer) return;
   if (!TR.loops.length){ toast(t('traceNeed')); return; }
-  myAnswer = { roundId: r.id, tr: TR.loops.map(l => l.slice()), hintsSeen: 0, frac: Math.max(0, myRem(r) / r.durationMs) };
+  myAnswer = { roundId: r.id, tr: TR.loops.map(l => l.slice()), hintsSeen: 0, frac: Math.max(0, remNow(r) / r.durationMs) };
   clearTimeout(tracePinT); beep(990, .08);
   act({ t:'answer', p: myAnswer });
   if (S.phase === 'round' && S.round) renderGame();
@@ -4300,7 +4354,7 @@ async function doDisconnect(){
   if (H) { clearInterval(H.loop); clearTimeout(H.autoNext); }
   if (room) room.leave();
   room = null; sendMsg = null; sendChat = null; chatLog = []; unread = 0; $('#chat').classList.remove('on'); closeEmoTray(); $('#emoLayer').innerHTML = ''; isHost = false; solo = false; S = null; H = null; myAnswer = null; roomCode = null; lastSig = ''; HS = null; dartReset(null); DR = null; ovFinding = false;
-  sabSeen = 0; sabOutId = null; sabUi();
+  sabSeen = 0; plShown = null; sabUi();
   history.replaceState(null, '', location.pathname + location.search);
 }
 // Join of verbinding mislukt: terug naar het startscherm met de reden.
@@ -4522,7 +4576,7 @@ function hostHandle(msg, peerId){
     case 'sync': if (rateOk(peerId, 'sync', 1000)) broadcast(); break;
     case 'pin': {
       const r = H.round;
-      if (!player || H.phase !== 'round' || !r || p.roundId !== r.id || r.answers[player.id] || sabOut(r, player.id, CONFIG.score.latencyMs)) break;
+      if (!player || H.phase !== 'round' || !r || p.roundId !== r.id || r.answers[player.id]) break;
       if (r.hunt && huntValidPin(p.pin)) r.pins[player.id] = { pin:p.pin, scans:huntCount(r, player.id, p.pin, p.scans) };
       else if (r.darts && dartValidPin(p.pin)) r.pins[player.id] = { pin:p.pin, dbl:!!p.dbl };
       else if (r.trace){ const tr = traceClean(p.tr); if (tr && tr.length) r.pins[player.id] = { tr }; else if (tr) delete r.pins[player.id]; }
@@ -4581,14 +4635,12 @@ function hostHandle(msg, peerId){
       if (H.round.draw && H.round.draw.by === player.id) return;   // de tekenaar raadt niet
       const tr = H.round.trace ? traceClean(p.tr) : null;
       if (H.round.trace ? !(tr && tr.length) : H.round.hunt ? !huntValidPin(p.pin) : H.round.darts ? !dartValidPin(p.pin) : !own(isNL({ mode: H.round.mode }) ? CITIES : COUNTRIES, p.code)) return;
-      // De eigen klok van de speler telt: met Jetlag loopt die sneller dan de ronde (sabRem). lagF: de vertraging die we compenseren, als deel van de ronde.
-      const el = now() - H.round.startAt, lagF = CONFIG.score.latencyMs * sabRate(H.round, player.id, el) / H.round.durationMs;
-      let hintsSeen = H.round.hints.length, frac = sabRem(H.round, player.id, H.round.durationMs - el) / H.round.durationMs;
+      // lagF: de vertraging die we compenseren, als deel van de ronde.
+      const el = now() - H.round.startAt, lagF = CONFIG.score.latencyMs / H.round.durationMs;
+      let hintsSeen = H.round.hints.length, frac = Math.max(0, (H.round.durationMs - el) / H.round.durationMs);
       const cs = Math.round(+p.hintsSeen) || hintsSeen, cf = Number.isFinite(+p.frac) ? +p.frac : frac;
       // Opnieuw sturen na een hostwissel: alleen kort erna en voor een ronde die al liep. Anders telt het als gewoon antwoord.
       const resend = p.resend && H.termAt && now() - H.termAt < CONFIG.score.resendMs && H.round.startAt < H.termAt;
-      if (!resend && frac + lagF <= 0) return;   // Jetlag: de tijd van deze speler is om
-      frac = Math.max(0, frac);
       if (resend) { hintsSeen = Math.max(1, Math.min(hintsSeen, cs)); frac = Math.min(1, Math.max(0, cf)); }
       else if (peerId !== selfId){
         // Vertraging compenseren: de klok en hints van de speler tellen, maar maximaal latencyMs gunstiger dan wat de host ziet.
@@ -4706,7 +4758,7 @@ async function nextRound(){
   // Grens trekken heeft geen hints: Delusion wacht daar op de volgende ronde met hints.
   for (const p of H.players) if (p.fx && p.fx.length && !(drawer && drawer.id === p.id)){
     const now_ = trace ? p.fx.filter(e => e.k !== 'de') : p.fx;
-    for (const e of now_) sabApply(H.round, p, e, 0, s);
+    for (const e of now_) sabApply(H.round, p, e, s);
     p.fx = p.fx.filter(e => !now_.includes(e));
   }
   releaseHints(); broadcast();
@@ -4765,13 +4817,13 @@ function checkSkip(){
   if (r.fx) for (const p of H.players){
     const f = r.fx[p.id]; if (!f) continue;
     p.fx = p.fx || [];
-    for (const k of SAB_TYPES) if (f[k]) for (let i = 0; i < (k === 'jl' ? f.jl.at.length : 1); i++) p.fx.push({ k, by: f[k].by });
+    for (const k of SAB_TYPES) if (f[k]) for (const by of (k === 'pl' ? f.pl.bys : [f[k].by])) p.fx.push({ k, by });
   }
   nextRound();
   return true;
 }
-// Wie nog moet antwoorden: verbonden, geen tekenaar, nog geen antwoord en nog tijd over (Jetlag).
-const waiting = () => guessers().filter(p => !H.round.answers[p.id] && !sabOut(H.round, p.id));
+// Wie nog moet antwoorden: verbonden, geen tekenaar en nog geen antwoord.
+const waiting = () => guessers().filter(p => !H.round.answers[p.id]);
 // Hint nu: iedereen die nog moet antwoorden wil het. Wie al klaar is hoeft niet mee te stemmen.
 function checkWants(){
   const r = H.round;
@@ -4781,11 +4833,11 @@ function checkWants(){
   r.forced = r.hints.length + 1; releaseHints();
   return true;
 }
-// Iedereen klaar: een antwoord, of geen tijd meer (Jetlag). Dan hoeft de ronde niet uit te lopen.
+// Iedereen heeft geantwoord: dan hoeft de ronde niet uit te lopen.
 function checkAllAnswered(){
   if (H.phase !== 'round' || !H.round || H.finding) return false;
   const r = H.round, cp = guessers();
-  if (cp.length && cp.every(p => r.answers[p.id] ? !r.answers[p.id].verify : sabOut(r, p.id))) { endRound(); return true; }
+  if (cp.length && cp.every(p => r.answers[p.id] && !r.answers[p.id].verify)) { endRound(); return true; }
   return false;
 }
 function startHostLoop(){
@@ -4804,7 +4856,6 @@ function startHostLoop(){
     if (H.phase !== 'round' || !H.round || H.finding) return;
     if (releaseHints()) broadcast();
     if (now() - H.round.startAt >= H.round.durationMs) endRound();
-    else if (H.round.fx && !checkAllAnswered() && checkWants()) broadcast();   // Jetlag: op wie geen tijd meer heeft wacht de ronde niet
   }, 200);
 }
 /* ================= ANTI SPIEKEN ================= */
@@ -4818,7 +4869,7 @@ function acLive(p){
     const r = H.round;
     if (t1 - r.startAt >= r.durationMs) return false;
     if (r.blitz){ const m = r.blitz.p[p.id]; return !m || m.i < r.blitz.q.length; }
-    return !r.answers[p.id] && !(r.draw && r.draw.by === p.id) && !(r.fx && sabOut(r, p.id));
+    return !r.answers[p.id] && !(r.draw && r.draw.by === p.id);
   }
   if (H.phase === 'result' && fastOpen() && H.fast) return t1 >= H.fast.openAt && t1 <= H.fast.endAt && !H.fast.ans[p.id];
   return false;
@@ -4843,24 +4894,29 @@ function acTick(){
 }
 /* ================= SABOTAGE ================= */
 // Aan te zetten in de lobby. Spelers krijgen kaarten en spelen die op elkaar. Soort: bo = Blackout (kaart weg), de = Delusion (valse hints, de ronde erna),
-// jl = Jetlag (klok loopt sneller). Variant: r = een willekeurige speler, c = een speler die je kiest, a = iedereen. Een kaart is soort + variant: 'boc'.
+// pl = Plunder (een deel van de rondepunten van het doelwit gaat naar wie de kaart speelde). Variant: r = een willekeurige speler, c = een speler die je kiest, a = iedereen. Een kaart is soort + variant: 'boc'.
 // Alles staat in de gewone snapshot (handen, wie geraakt is, de valse hints), net als de plek van de ronde: het scherm laat alleen zien wat je mag weten.
 // Zo werkt een hostwissel vanzelf. Wie in de browser gaat zoeken kan het vinden, net als het antwoord zelf.
-const SAB_TYPES = ['bo', 'de', 'jl'], SAB_VARS = ['r', 'c', 'a'], SAB_CARDS = SAB_TYPES.flatMap(k => SAB_VARS.map(v => k + v));
+const SAB_TYPES = ['bo', 'de', 'pl'], SAB_VARS = ['r', 'c', 'a'], SAB_CARDS = SAB_TYPES.flatMap(k => SAB_VARS.map(v => k + v));
 const sabType = c => String(c).slice(0, 2), sabVar = c => String(c)[2];
 const sabOn = s => !!(s && s.sabotage && s.mode !== 'blitz');
-// Jetlag: vanaf "at" (ms na de start van de ronde) loopt de klok van die speler een keer zo snel. Twee keer geraakt is drie keer zo snel.
-// rem: tijd die de ronde nog duurt. Uitkomst: tijd die deze speler nog heeft.
-function sabRem(r, pid, rem){
-  const j = r && r.fx && r.fx[pid] && r.fx[pid].jl; if (!j) return rem;
-  const el = r.durationMs - rem;
-  return rem - j.at.reduce((a, t0) => a + Math.max(0, el - t0), 0);
-}
-const sabRate = (r, pid, el) => { const j = r && r.fx && r.fx[pid] && r.fx[pid].jl; return 1 + (j ? j.at.filter(t0 => el >= t0).length : 0); };
-// Host: is de tijd van deze speler om? slack: zoveel ms eerder kijken (vertraging van het netwerk).
-const sabOut = (r, pid, slack = 0) => sabRem(r, pid, r.durationMs - (now() - r.startAt) + slack) <= 0;
 // Wie een kaart kan raken: elke verbonden speler behalve jezelf. Werkt de kaart meteen, dan niet de tekenaar en niet wie al klaar is (done).
-const sabCanHit = (r, p, byId, direct, done) => p.id !== byId && p.connected && !(direct && r && ((r.draw && r.draw.by === p.id) || done(p)));
+// Plunder raakt ook wie al klaar is: de punten worden pas aan het einde van de ronde verdeeld. Wel is een doelwit na maxLoot kapers vol.
+const sabCanHit = (r, p, byId, direct, done, k) => p.id !== byId && p.connected
+  && !(direct && r && ((r.draw && r.draw.by === p.id) || (k === 'pl' ? sabLooters(r, p.id).length >= CONFIG.sab.maxLoot : done(p))));
+// Plunder: wie er deze ronde van deze speler kaapt (bys), en de verdeling aan het einde van de ronde.
+const sabLooters = (r, pid) => (r && r.fx && r.fx[pid] && r.fx[pid].pl && r.fx[pid].pl.bys) || [];
+// fin: per speler de punten van deze ronde, na duel, x2 en vuurreeks. Elke kaper pakt CONFIG.sab.loot procent daarvan, het doelwit levert dat in.
+// Wie niets haalde, valt niets af te pakken. Uitkomst per speler: lost (ingeleverd) en got (buit). Het bedrag per kaper komt in fx.pl.n, voor de uitslag.
+function sabLoot(r, fin){
+  const out = {}, at = id => out[id] = out[id] || { lost: 0, got: 0 };
+  for (const [pid, f] of Object.entries(r.fx || {})){
+    if (!f.pl || !fin[pid]) continue;
+    const n = f.pl.n = Math.round(Math.max(0, fin[pid].s.pts) * CONFIG.sab.loot / 100);
+    for (const by of f.pl.bys) if (n && fin[by]){ at(pid).lost += n; at(by).got += n; }
+  }
+  return out;
+}
 // Lader: na elke ronde krijgt elke verbonden speler lading, de laatste het meest. Bij 100 komt er een kaart en schuift de rest door.
 // Is de hand vol, dan blijft de lader vol staan en komt de kaart na de eerstvolgende ronde waarin er plek is.
 // Wie achter staat krijgt ook vaker een sterke variant. lastChance: er komt nog maar één ronde, dus geen Delusion (die werkt pas de ronde na het spelen).
@@ -4881,7 +4937,7 @@ function sabCharge(lastChance){
     p.cards.push(rnd(fresh.length ? fresh : types) + SAB_VARS[v]);
   }
 }
-// Een speler speelt een kaart. Blackout en Jetlag werken meteen als er een ronde loopt, en anders vanaf de start van de volgende ronde.
+// Een speler speelt een kaart. Blackout en Plunder werken meteen als er een ronde loopt, en anders de hele volgende ronde.
 // Delusion werkt altijd pas de volgende ronde: midden in een ronde zou het doelwit zijn hints zien veranderen.
 function sabPlay(pl, p){
   const r = H.round, card = String(p.card), k = sabType(card), v = sabVar(card);
@@ -4889,13 +4945,13 @@ function sabPlay(pl, p){
   if (!SAB_CARDS.includes(card) || !(pl.cards || []).includes(card) || pl.played === H.roundN) return;   // één kaart per ronde
   const direct = H.phase === 'round' && k !== 'de';
   if (!direct && H.roundN >= roundsOf(H.settings)) return;   // er komt geen ronde meer
-  const pool = connectedPlayers().filter(x => sabCanHit(r, x, pl.id, direct, y => !!r.answers[y.id] || sabOut(r, y.id)));
+  const pool = connectedPlayers().filter(x => sabCanHit(r, x, pl.id, direct, y => !!r.answers[y.id], k));
   const to = v === 'a' ? pool : v === 'r' ? pool.length ? [rnd(pool)] : [] : pool.filter(x => x.id === p.to);
   if (!to.length) return;
   pl.cards.splice(pl.cards.indexOf(card), 1); pl.played = H.roundN; pl.sp = (pl.sp || 0) + 1;
   for (const x of to){
     x.sh = (x.sh || 0) + 1;
-    if (direct) sabApply(r, x, { k, by: pl.id }, now() - r.startAt);
+    if (direct) sabApply(r, x, { k, by: pl.id });
     else (x.fx = x.fx || []).push({ k, by: pl.id });
   }
   // Melding voor iedereen (Delusion alleen voor wie hem speelde, zie sabAnnounce). Het nummer loopt door, zodat niemand een melding twee keer ziet.
@@ -4903,11 +4959,11 @@ function sabPlay(pl, p){
   H.ev = (H.ev || []).concat({ id: H.evN, n: H.roundN, by: pl.id, card, to: to.map(x => x.id), direct }).slice(-10);
   broadcast();
 }
-// Kaart laten werken in ronde r, vanaf el ms na de start. s: instellingen van de ronde (voor het valse land van Delusion).
-function sabApply(r, pl, e, el, s){
+// Kaart laten werken in ronde r. s: instellingen van de ronde (voor het valse land van Delusion).
+function sabApply(r, pl, e, s){
   const f = (r.fx = r.fx || {})[pl.id] = (r.fx[pl.id] || {});
   if (e.k === 'bo') f.bo = f.bo || { by: e.by };
-  else if (e.k === 'jl'){ f.jl = f.jl || { by: e.by, at: [] }; if (f.jl.at.length < CONFIG.sab.maxJet) f.jl.at.push(Math.max(0, Math.round(el))); }
+  else if (e.k === 'pl'){ f.pl = f.pl || { by: e.by, bys: [] }; if (f.pl.bys.length < CONFIG.sab.maxLoot) f.pl.bys.push(e.by); }
   else if (e.k === 'de' && !f.de) f.de = sabDecoy(r, s || H.settings, e.by);
 }
 // Delusion: de hints van het doelwit gaan over een ander land of een andere plaats. Zelfde soorten hints als de rest krijgt, andere antwoorden.
@@ -5083,26 +5139,33 @@ function endRound(){
   // Duel: wie als enige de meeste punten heeft, wint de ronde.
   const mult = roundX(r), topPts = Math.max(0, ...H.players.map(p => base[p.id].pts));
   const winner = r.duel && topPts > 0 && H.players.filter(p => base[p.id].pts === topPts).length === 1 ? H.players.find(p => base[p.id].pts === topPts).id : null;
-  const rows = H.players.map(p => {
-    const a = p.id === by ? undefined : ansOf(p);
+  const fin = {};
+  for (const p of H.players){
     let s = base[p.id];
     const win = p.id === winner ? CONFIG.duel.win : 0;
     if (mult !== 1 || win) s = { ...s, pts: Math.round((s.pts + win) * mult) };   // toernooifinale telt dubbel, duel: bonus en inzet
     const sb = streakBonus(p, s.kind); if (sb) s = { ...s, pts: s.pts + sb };
+    fin[p.id] = { s, win, sb };
+  }
+  const loot = sabLoot(r, fin);   // Plunder: buit verdelen
+  const rows = H.players.map(p => {
+    const a = p.id === by ? undefined : ansOf(p), { win, sb } = fin[p.id], pl = loot[p.id];
+    let s = fin[p.id].s;
+    if (pl) s = { ...s, pts: s.pts - pl.lost + pl.got };
     p.score += s.pts;
     if (H.settings.mode === 'tour'){ p.bm = p.bm || {}; p.bm[r.mode] = (p.bm[r.mode] || 0) + s.pts; }
     if (s.kind==='good'){ p.correct++; if (a && a.ms != null && (p.fastest==null || a.ms < p.fastest)) p.fastest = a.ms; }
     if (s.pts > p.best) p.best = s.pts;
     return { id:p.id, guess: a && !pinMode ? a.code : null, ms: a ? a.ms : null, hints: a ? a.hintsSeen : null, pts: s.pts, kind: s.kind, total: p.score, order: a ? a.order : 99, pin: a && pinMode && !r.trace ? a.pin : null, dist: pinMode && !r.trace ? s.dist : null, scans: a && r.hunt ? a.scans : null,
       ring: r.darts ? s.ring : null, dbl: !!(r.darts && a && a.dbl), drew: s.drew || null, ...(win ? { win } : {}), ...(p.stk >= 2 ? { stk: p.stk, sb } : {}),
-      ...(r.trace ? { tr: a && a.tr ? a.tr : null, pct: s.pct != null ? s.pct : null } : {}), ...(r.ac && r.ac[p.id] ? { ac: r.ac[p.id] } : {}) };
+      ...(r.trace ? { tr: a && a.tr ? a.tr : null, pct: s.pct != null ? s.pct : null } : {}), ...(r.ac && r.ac[p.id] ? { ac: r.ac[p.id] } : {}), ...(pl ? { pl } : {}) };
   }).sort((a,b)=> b.pts-a.pts || a.order-b.order);
   const mid = r.hunt ? huntMid(r.hunt.g) : [r.lat, r.lng];
   H.result = { roundId: r.id, n: r.n, mode: r.mode, final: !!r.final, code: r.code, lat: mid[0], lng: mid[1], photo: r.photo, rows, last: H.roundN >= roundsOf(H.settings), nextAt: CONFIG.resultAutoMs, darts: !!r.darts,
     dkm: r.darts ? dartKm(r) : null, shape: r.shape || null, trace: r.trace || null, duel: r.duel || null,
     draw: r.draw ? { by:r.draw.by, ops: DR && DR.roundId === r.id ? DR.ops.slice() : [] } : null,
     hunt: r.hunt ? { n:r.hunt.n, k:r.hunt.k, city:r.hunt.city, g:r.hunt.g } : null,
-    fx: r.fx || null };   // sabotage van deze ronde: hier komt ook Delusion uit
+    fx: r.fx || null };   // sabotage van deze ronde: hier komt ook Delusion uit, en wat Plunder opleverde
   H.phase = 'result'; H.round = null;
   fastMaybe(r.code);
   // Sabotage: na elke ronde laden de laders op (vol is een kaart), behalve na de laatste ronde.
@@ -5230,8 +5293,8 @@ function fastEnd(){
 let areaRing = null, HS = null, huntLayer = null, resLabels = null, ovFinding = false;
 let DS = null, dmap = null, dmapTiles = null, dmapKey = '';   // darts: eigen staat per ronde en de wereldkaart
 let renderedRound = null, renderedResult = null, map = null, rmap = null, pano = null, lastSig = '';
-// Sabotage: gekozen kaart in mijn hand, laatst getoonde melding, de ronde waarin mijn tijd om was (Jetlag) en waarin Blackout al is aangekondigd.
-let sabSel = -1, sabSeen = 0, sabOutId = null, boShown = null;
+// Sabotage: gekozen kaart in mijn hand, laatst getoonde melding, en de ronde waarin Blackout en Plunder op mij al zijn aangekondigd.
+let sabSel = -1, sabSeen = 0, boShown = null, plShown = null;
 function onState(snap){
   const prev = S;
   S = snap; recvAt = now(); saveLast();
@@ -5259,9 +5322,8 @@ function rerender(){
   sabUi();
 }
 const isMeHost = () => S && S.hostPeer === selfId;
-// Tijd die de ronde nog duurt, en de tijd die ik zelf nog heb (met Jetlag loopt mijn klok sneller).
+// Tijd die de ronde nog duurt.
 const remNow = r => r.remainingMs - (now() - recvAt) - latency;
-const myRem = r => sabRem(r, me.id, remNow(r));
 // Wat er deze ronde op mij werkt, en mijn hints: met Delusion de valse lijst.
 const myFx = r => (r && r.fx && r.fx[me.id]) || {};
 const myHints = r => (r.alt && r.alt[me.id]) || r.hints;
@@ -5351,9 +5413,9 @@ function renderLobby(){
     sw.classList.toggle('on', !off && !!S.settings[sw.dataset.sw]); sw.style.pointerEvents = edit && !off ? '' : 'none'; sw.disabled = off;
   });
   $('#duelRow').style.opacity = crowded ? .5 : '';
-  // Sabotage aan: de drie soorten kaarten als voorproefje, tik voor uitleg. In de lobby begint ook het tellen van meldingen opnieuw.
+  // Sabotage aan: de drie soorten kaarten als voorproefje, tik voor uitleg en om te zien wat er over het scherm trekt. In de lobby begint ook het tellen van meldingen opnieuw.
   const deck = $('#sabDeck'); deck.hidden = !S.settings.sabotage; sabSeen = 0;
-  if (!deck.hidden && deck.dataset.lang !== lang){ deck.dataset.lang = lang; deck.innerHTML = SAB_TYPES.map(k => `<button class="sc" type="button" data-k="${k}" aria-label="${esc(t('sab_' + k))}">${SAB_ART[k]}<span class="sc-nm">${esc(t('sab_' + k))}</span></button>`).join(''); }
+  if (!deck.hidden && deck.dataset.lang !== lang){ deck.dataset.lang = lang; deck.innerHTML = SAB_TYPES.map(k => `<button class="sc play" type="button" data-k="${k}" aria-label="${esc(t('sab_' + k))}">${SAB_ART[k]}<span class="sc-nm">${esc(t('sab_' + k))}</span></button>`).join(''); }
   if (tour) renderTourSettings(edit, tm);
   const n = S.players.filter(p=>p.connected).length;
   $('#startBtn').style.display = edit ? '' : 'none';
@@ -5513,7 +5575,7 @@ function huntLabel(j){
 }
 async function huntTap(ll){
   const r = S.round, h = r.hunt;
-  if (!HS || HS.roundId !== r.id || (myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id) || sabOutId === r.id) return;
+  if (!HS || HS.roundId !== r.id || (myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id)) return;
   const lat = R5(ll.lat), lng = R5(ll.lng), roundId = r.id, z = map.getZoom();
   if (!huntInside(r, lat, lng)){ toast(t('huntOutside')); return; }
   if (Date.now() - (HS.at || 0) < 300) return;   // per ongeluk dubbel getikt: geen tweede scan
@@ -5540,7 +5602,7 @@ async function huntTap(ll){
   if (huntLayer && j && j.geojson && j.geojson.type !== 'Point') L.geoJSON(j.geojson, { style:{ color, weight:3, opacity:.9, fillColor:color, fillOpacity:.22 }, interactive:false }).addTo(huntLayer);
   if (dot && name) dot.bindTooltip(esc(name), { permanent:true, direction:'top', offset:[0,-9], className:'scanTip' });
   // Raak op naam (een ander stuk van dezelfde straat): pin terug naar deze scan en vastzetten.
-  if (!entry.hit && (same(name) || same(road)) && !myAnswer && !r.answered.includes(me.id) && sabOutId !== r.id){
+  if (!entry.hit && (same(name) || same(road)) && !myAnswer && !r.answered.includes(me.id)){
     entry.hit = true; HS.pin = entry.pin; if (HS.marker) HS.marker.setLatLng(entry.pin);
     toast(t('huntFound')); huntLock(h.n, true);
   }
@@ -5548,9 +5610,9 @@ async function huntTap(ll){
 }
 function huntLock(name, hit){
   const r = S && S.round;
-  if (!r || !r.hunt || !HS || myAnswer || sabOutId === r.id) return;
+  if (!r || !r.hunt || !HS || myAnswer) return;
   if (!HS.pin){ toast(t('huntNoPin')); return; }
-  myAnswer = { roundId:r.id, code:'pin', pin:HS.pin, scans:r.hunt.scans-HS.left, hintsSeen:r.hints.length, frac:Math.max(0, myRem(r)/r.durationMs), name: name || '', hit: !!hit, z: HS.z };
+  myAnswer = { roundId:r.id, code:'pin', pin:HS.pin, scans:r.hunt.scans-HS.left, hintsSeen:r.hints.length, frac:Math.max(0, remNow(r)/r.durationMs), name: name || '', hit: !!hit, z: HS.z };
   beep(990,.08);
   act({ t:'answer', p: myAnswer });
   if (S.phase === 'round' && S.round) renderGame();
@@ -5578,7 +5640,7 @@ function renderHunt(){
   if (c && !HS.circle && huntLayer) HS.circle = L.circle([c.v.lat, c.v.lng], { radius:c.v.r, color:'#ffd66b', weight:2, fillColor:'#ffd66b', fillOpacity:.1, dashArray:'4 6', interactive:false }).addTo(huntLayer);
 }
 /* Darts: wereldkaart, pijltje en gooien */
-const dartLocked = r => !!r && ((myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id) || sabOutId === r.id);
+const dartLocked = r => !!r && ((myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id));
 const dartOpen = () => !!(DS && DS.open && dmap);
 function dartIcon(color){
   // Punt linksonder (daar zit het anker), veren in de kleur van de speler rechtsboven.
@@ -5649,7 +5711,7 @@ function dartThrow(){
   const r = S && S.round;
   if (!r || !r.darts || !DS || dartLocked(r)) return;
   if (!DS.pin){ toast(t('dartNoPin')); if (!DS.open) dartView(true); return; }
-  myAnswer = { roundId:r.id, code:'pin', pin:DS.pin, dbl:DS.dbl, hintsSeen:r.hints.length, frac:Math.max(0, myRem(r)/r.durationMs) };
+  myAnswer = { roundId:r.id, code:'pin', pin:DS.pin, dbl:DS.dbl, hintsSeen:r.hints.length, frac:Math.max(0, remNow(r)/r.durationMs) };
   beep(150, .1, 'square', .05); setTimeout(() => beep(990, .07), 110);
   act({ t:'answer', p: myAnswer });
   if (S.phase === 'round' && S.round) renderGame();
@@ -5668,9 +5730,7 @@ function renderDarts(){
   $('#dartView').innerHTML = `<svg class="ic"><use href="#i-${DS.open ? 'eye' : 'globe'}"/></svg><span>${t(DS.open ? 'dartSpot' : 'dartMap')}</span>`;
   const dbl = $('#dartDbl'); dbl.hidden = locked; dbl.classList.toggle('on', DS.dbl); dbl.setAttribute('aria-pressed', String(DS.dbl)); dbl.title = t('dartDbl'); dbl.setAttribute('aria-label', t('dartDbl'));
   const th = $('#dartThrow'); th.classList.toggle('thrown', locked);
-  // Jetlag: tijd om voor je gooide. Het pijltje dat er stond telt nog.
-  th.innerHTML = locked && sabOutId === r.id && !mine ? `<svg class="ic"><use href="#i-lock"/></svg><span>${t('jlOut')}</span>`
-    : locked ? `<svg class="ic"><use href="#i-lock"/></svg><span>${t('dartThrown')}</span>${mine && myAnswer.dbl ? ' <b class="x2">x2</b>' : ''}`
+  th.innerHTML = locked ? `<svg class="ic"><use href="#i-lock"/></svg><span>${t('dartThrown')}</span>${mine && myAnswer.dbl ? ' <b class="x2">x2</b>' : ''}`
     : `<svg class="ic"><use href="#i-dart"/></svg><span>${t('dartThrow')}</span>`;
   $('#mapctl').classList.toggle('off', (r.pan === 0 || !!myFx(r).bo) && !DS.open);
 }
@@ -5719,7 +5779,7 @@ async function showPano(r){
   });
   pano.on('load', () => { if (pano.getScene() === 'sd') upgradePano(r); });
 }
-// Kleine tekens achter een naam: wie deze ronde last heeft van Blackout of Jetlag. Delusion staat er niet bij: dat blijft geheim tot de uitslag.
+// Kleine tekens achter een naam: wie deze ronde last heeft van Blackout of Plunder. Delusion staat er niet bij: dat blijft geheim tot de uitslag.
 const fxIcons = (f, all) => SAB_TYPES.filter(k => f && f[k] && (all || k !== 'de')).map(k => `<svg class="fxi" data-k="${k}" viewBox="0 0 24 24" aria-label="${esc(t('sab_' + k))}"><use href="#s-${k}"/></svg>`).join('');
 function renderGame(){
   show('game');
@@ -5754,7 +5814,7 @@ function renderGame(){
   $('#scoreChip').textContent = mine ? mine.score : 0;
   fireChip(mine ? mine.stk || 0 : 0);
   // Sabotage op mij. Blackout: het beeld gaat op zwart (in Straatjacht alleen het satellietbeeld: de kaart blijft daar het speelveld).
-  // Jetlag: mijn klok loopt sneller, zie tick(). Delusion: mijn hints komen uit myHints, zonder dat er iets aan te zien is.
+  // Plunder: een vlag op mijn score, want een deel van wat ik deze ronde haal gaat naar de kaper. Delusion: mijn hints komen uit myHints, zonder dat er iets aan te zien is.
   // Grens trekken: Blackout laat het vel staan, maar je ziet je eigen lijnen niet meer (blind tekenen).
   const fx = myFx(r), dark = !!fx.bo && !r.hunt && !r.trace, bx = $('#blackout'), boBy = fx.bo && playerById(fx.bo.by);
   if (fx.bo && boShown !== r.id){ boShown = r.id; bx.classList.toggle('hit', !first); beep(196, .3, 'sawtooth', .05); setTimeout(() => beep(98, .45, 'sawtooth', .05), 170); }
@@ -5764,9 +5824,14 @@ function renderGame(){
   $('#trace').classList.toggle('blind', !!(fx.bo && r.trace));
   if (!ft.hidden) ft.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-bo"/></svg><span>${esc(t('sab_bo') + (boBy ? ' ' + t('sabBy', { n: boBy.name }) : '') + (r.trace ? ': ' + t('traceBlind') : ''))}</span>`;
   if (r.shape) $('#shapeTag').hidden = dark;
-  $('#timerChip').parentElement.classList.toggle('jet', !!fx.jl);
-  $('#timeLbl').textContent = fx.jl ? t('sab_jl') + ' x' + (1 + fx.jl.at.length) : t('timeLbl');
-  if (first && fx.jl) toast(t('jlHit'));
+  const sc = $('#scoreChip').parentElement, plN = fx.pl ? fx.pl.bys.length : 0, plBy = fx.pl && playerById(fx.pl.by);
+  sc.classList.toggle('plu', !!fx.pl);
+  sc.firstElementChild.textContent = fx.pl ? t('plLbl', { p: plN * CONFIG.sab.loot }) : t('scoreLbl');
+  if (fx.pl && plShown !== r.id + ':' + plN){
+    plShown = r.id + ':' + plN;
+    toast(t('plHit', { n: plBy ? plBy.name : '?', p: plN * CONFIG.sab.loot }));
+    sc.classList.remove('zap'); void sc.offsetWidth; sc.classList.add('zap');
+  }
   $('#mapctl').classList.toggle('off', r.pan === 0 || dark);
   $('#hintsBox').hidden = drawMe(r) || !!r.trace || !!r.blitz;
   if (r.blitz) showBlitz(r);   // de tekenaar kent het antwoord: zonder hints blijft er meer vel over
@@ -5782,12 +5847,11 @@ function renderGame(){
   }
   $('#hintCountTxt').textContent = r.hints.length + '/' + r.hintTotal;
   // Na opnieuw verbinden weet de host al dat je hebt geantwoord, ook als deze pagina dat is vergeten.
-  // out: met Jetlag is mijn tijd om terwijl de ronde nog loopt.
-  const mineLocked = myAnswer && myAnswer.roundId === r.id, locked = mineLocked || r.answered.includes(me.id), out = !locked && sabOutId === r.id;
+  const mineLocked = myAnswer && myAnswer.roundId === r.id, locked = mineLocked || r.answered.includes(me.id);
   // Hint nu: alleen wie nog moet antwoorden stemt mee. Wie al klaar is heeft de hint niet meer nodig.
-  const rem = remNow(r), pend = S.players.filter(p => p.connected && !(r.draw && r.draw.by === p.id) && !r.answered.includes(p.id) && sabRem(r, p.id, rem) > 0);
+  const pend = S.players.filter(p => p.connected && !(r.draw && r.draw.by === p.id) && !r.answered.includes(p.id));
   const wants = (r.wants || []).filter(id => pend.some(p => p.id === id)), iWant = wants.includes(me.id);
-  const hn = $('#hintNow'); hn.style.display = r.hints.length < r.hintTotal && !locked && !out && pend.some(p => p.id === me.id) ? '' : 'none';
+  const hn = $('#hintNow'); hn.style.display = r.hints.length < r.hintTotal && !locked && pend.some(p => p.id === me.id) ? '' : 'none';
   hn.classList.toggle('voted', iWant);
   hn.textContent = pend.length > 1 ? t(iWant ? 'hintVoted' : 'hintNowVote', { a: wants.length, b: pend.length }) : t('hintNow');
   // Andere foto: alleen bij een straatfoto, en alleen als de host het kent (een oudere host stuurt geen skips mee).
@@ -5798,22 +5862,21 @@ function renderGame(){
   $('#who').innerHTML = S.players.length > 1 ? S.players.map(p => { const ok = r.answered.includes(p.id), dr = r.draw && r.draw.by === p.id;
     const bz = r.blitz ? ' ' + (p.id === me.id && BZ ? BZ.ok : (r.blitz.p[p.id] || { ok:0 }).ok) : '';
     return `<span class="${ok?'done':''} ${p.connected?'':'off'}${p.aw?' away':''}" data-pid="${esc(p.id)}">${dotHtml(p)}${esc(p.name)}${bz}${fxIcons(r.fx && r.fx[p.id])}${p.aw ? `<b class="acTag">${esc(t('acAway'))}</b>` : ''}${dr ? '<svg class="ic"><use href="#i-pen"/></svg>' : ok ? ' &#10003;' : ''}</span>`; }).join('') : '';
-  $('#answerBox').style.display = (locked || out || r.hunt || r.darts || r.trace || drawMe(r)) && !r.blitz ? 'none' : '';
+  $('#answerBox').style.display = (locked || r.hunt || r.darts || r.trace || drawMe(r)) && !r.blitz ? 'none' : '';
   $('#drawPanel').hidden = !drawMe(r);
-  $('#tracePanel').hidden = !r.trace || locked || out;
-  $('#trace').classList.toggle('done', !!r.trace && (locked || out));
+  $('#tracePanel').hidden = !r.trace || locked;
+  $('#trace').classList.toggle('done', !!r.trace && locked);
   if (r.trace){ if (!TR || TR.roundId !== r.id) traceReset(r); traceSoon(); }
   if (r.draw) drawHud(r);
-  $('#huntBox').hidden = !r.hunt || locked || out;
+  $('#huntBox').hidden = !r.hunt || locked;
   if (r.hunt && !HS) huntReset(r);
   if (r.hunt) renderHunt();
   $('#dartBox').hidden = !r.darts;
   if (r.darts && !DS) dartReset(r);
   if (r.darts) renderDarts();
   const lb = $('#lockedBox');
-  lb.style.display = (locked || out) && !r.darts ? '' : 'none'; lb.classList.toggle('out', out);
-  if (out) lb.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><use href="#s-jl"/></svg><b>${t('jlOut')}</b><span>${t('sab_jl')}</span>`;
-  else if (locked && r.trace) lb.innerHTML = `<svg class="ic"><use href="#i-lock"/></svg><b>${esc(t('traceSent'))}</b><span>${esc(plain(cname(countryAt(r.lat, r.lng))))}</span>`;
+  lb.style.display = locked && !r.darts ? '' : 'none';
+  if (locked && r.trace) lb.innerHTML = `<svg class="ic"><use href="#i-lock"/></svg><b>${esc(t('traceSent'))}</b><span>${esc(plain(cname(countryAt(r.lat, r.lng))))}</span>`;
   else if (locked) lb.innerHTML = r.hunt
     ? `<svg class="ic"><use href="#i-pin"/></svg><b>${esc(plain(mineLocked && myAnswer.name || t('huntPinned')))}</b><span>${t('lockedAs')}</span>`
     : mineLocked ? `${flagImg(myAnswer.code, 40)}<b>${esc(plain(cname(myAnswer.code)))}</b><span>${t('lockedAs')}</span>` : `<b>${t('lockedAs')}</b>`;
@@ -5850,7 +5913,7 @@ function blitzSend(p){
   showBlitz(r); renderGame();
 }
 function blitzGuess(code){
-  const r = S.round; if (!r || !r.blitz || myRem(r) <= 0) return;
+  const r = S.round; if (!r || !r.blitz || remNow(r) <= 0) return;
   blitzSync(r);
   if (!code){ const exact = SEARCH.find(s => s.keys.includes(norm($('#guess').value))); code = exact && exact.code; }
   if (!code){ toast(t('unknown')); return; }
@@ -5859,7 +5922,7 @@ function blitzGuess(code){
   $('#guess').focus();
 }
 $('#bzSkip').addEventListener('click', () => {
-  const r = S && S.phase === 'round' && S.round; if (!r || !r.blitz || myRem(r) <= 0) return;
+  const r = S && S.phase === 'round' && S.round; if (!r || !r.blitz || remNow(r) <= 0) return;
   blitzSync(r); beep(440, .05, 'triangle'); blitzSend({ skip:true }); $('#guess').focus();
 });
 
@@ -5873,14 +5936,9 @@ function tick(){
   if (!S) return;
   if (S.phase === 'round' && S.round){
     const r = S.round;
-    // rem: de ronde zelf (hints en einde). mine: mijn eigen klok, die met Jetlag sneller loopt.
-    const rem = remNow(r), mine = sabRem(r, me.id, rem);
-    setTimer(fmtTime(mine)); $('#timerChip').parentElement.classList.toggle('low', mine < 10000);
-    $('#timerBar').style.transform = `scaleX(${Math.max(0, Math.min(1, mine / r.durationMs))})`;
-    // Jetlag: mijn tijd is om terwijl de ronde doorloopt. Invoer dicht, een pin die er al stond telt nog.
-    if (mine <= 0 && rem > 300 && sabOutId !== r.id && !(myAnswer && myAnswer.roundId === r.id) && !r.answered.includes(me.id)){
-      sabOutId = r.id; closeAc(); $('#guess').blur(); toast(t('jlOut')); beep(160, .35, 'square', .05); renderGame();
-    }
+    const rem = remNow(r);
+    setTimer(fmtTime(rem)); $('#timerChip').parentElement.classList.toggle('low', rem < 10000);
+    $('#timerBar').style.transform = `scaleX(${Math.max(0, Math.min(1, rem / r.durationMs))})`;
     const elapsed = r.durationMs - rem;
     const nextIdx = r.hints.length;
     if (nextIdx < r.hintTotal){
@@ -6030,12 +6088,12 @@ $('#ac').addEventListener('pointerdown', e => { const d = e.target.closest('[dat
 $('#guessBtn').addEventListener('click', () => submitGuess(acItems[acSel]));
 function submitGuess(code){
   if (S && S.phase === 'round' && S.round && S.round.blitz) return blitzGuess(code);
-  if (!S || S.phase!=='round' || !S.round || S.round.hunt || drawMe(S.round) || myAnswer || sabOutId === S.round.id) return;
+  if (!S || S.phase!=='round' || !S.round || S.round.hunt || drawMe(S.round) || myAnswer) return;
   const nl = nlNow();
   if (!code){ const exact = (nl ? CITY_SEARCH : SEARCH).find(s => s.keys.includes(norm($('#guess').value))); code = exact && exact.code; }
   if (!code){ toast(t(nl ? 'unknownNl' : 'unknown')); return; }
   const r = S.round;
-  myAnswer = { roundId: r.id, code, hintsSeen: r.hints.length, frac: Math.max(0, myRem(r) / r.durationMs) };
+  myAnswer = { roundId: r.id, code, hintsSeen: r.hints.length, frac: Math.max(0, remNow(r) / r.durationMs) };
   closeAc(); $('#guess').blur(); beep(990,.08);
   act({ t:'answer', p: myAnswer });
   if (S.phase === 'round' && S.round) renderGame();
@@ -6089,14 +6147,17 @@ function renderResult(){
   if (R.trace && rt.dataset.k !== R.roundId + lang){ rt.dataset.k = R.roundId + lang; rt.innerHTML = traceCard(R); }
   // Sabotage van deze ronde: wie wie dwarszat. Delusion komt hier pas uit, met het land waar de valse hints over gingen.
   const fxs = [], rs = $('#resSab'), who = id => playerById(id) || { name:'?', color:'#888' };
-  for (const [pid, f] of Object.entries(R.fx || {})) for (const k of SAB_TYPES) if (f[k]) fxs.push({ k, to: pid, by: f[k].by, code: f[k].code });
+  for (const [pid, f] of Object.entries(R.fx || {})) for (const k of SAB_TYPES) if (f[k]) for (const by of (k === 'pl' ? f.pl.bys || [f.pl.by] : [f[k].by])) fxs.push({ k, to: pid, by, code: f[k].code, n: f[k].n });
   rs.hidden = !fxs.length;
   if (fxs.length) rs.innerHTML = `<label>${esc(t('sabList'))}</label>` + fxs.map(x => {
-    const a = who(x.by), b = who(x.to), sub = x.k !== 'de' ? t('sabs_' + x.k) : x.code ? t('deOf', { c: cname(x.code) }) : t('deOfHunt');
+    const a = who(x.by), b = who(x.to), sub = x.k === 'pl' ? (x.n ? t('plGot', { n: x.n }) : t('plNone')) : x.k !== 'de' ? t('sabs_' + x.k) : x.code ? t('deOf', { c: cname(x.code) }) : t('deOfHunt');
     return `<div class="sabrow${x.to === me.id ? ' me' : ''}" data-k="${x.k}"><span class="sab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-${x.k}"/></svg></span><span class="sab-t">`
       + `<span class="sab-w">${dotHtml(a)}${esc(a.name)}<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>${dotHtml(b)}${esc(b.name)}</span><small><b>${esc(t('sab_' + x.k))}</b> ${esc(sub)}</small></span></div>`;
   }).join('');
   const firstPaint = renderedResult !== R.roundId;
+  // Plunder: wat een speler deze ronde aan buit kreeg of inleverde. Het staat al in de punten van de rij verwerkt.
+  const plTag = (n, lost) => n ? `<span class="fbadge plu${lost ? ' lost' : ''}" title="${esc(t(lost ? 'plTipLost' : 'plTipWon', { x: n }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-pl"/></svg><small>${lost ? '-' : '+'}${n}</small></span>` : '';
+  const plBadge = pl => pl ? plTag(pl.got) + plTag(pl.lost, true) : '';
   $('#resBody').innerHTML = R.rows.map((row, i) => {
     const p = playerById(row.id) || { name:'?', color:'#888' };
     const g = row.bz ? `<span class="${row.kind}">${esc(t('bzRes', { a: row.bz.ok, b: row.bz.sk }))}</span>` : R.trace ? (row.tr ? `<span class="${row.kind}">${esc(t('traceMatch', { p: row.pct || 0 }))}</span>` : `<span class="sub">${t('noAnswer')}</span>`)
@@ -6104,7 +6165,7 @@ function renderResult(){
       : row.dist != null && R.darts ? `<span class="${row.kind}">${t('dr' + row.ring)}, ${row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB')} km</span>${row.dbl ? ' <b class="x2">x2</b>' : ''}`
       : row.dist != null ? `<span class="${row.kind}">${row.dist} m</span>`
       : row.guess ? `<span class="${row.kind}">${flagImg(row.guess,20)}${esc(cname(row.guess))}</span>` : `<span class="sub">${t('noAnswer')}</span>`;
-    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}${row.fast ? `<span class="fbadge fast" title="${esc(t('fastTip', { n: row.fast }))}"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><small>+${row.fast}</small></span>` : ''}${row.ac ? `<span class="fbadge acpen" title="${esc(t('acTip', { n: row.ac }))}">-${row.ac}</span>` : ''}</td><td class="n">${row.total}</td></tr>`;
+    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}${row.fast ? `<span class="fbadge fast" title="${esc(t('fastTip', { n: row.fast }))}"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><small>+${row.fast}</small></span>` : ''}${row.ac ? `<span class="fbadge acpen" title="${esc(t('acTip', { n: row.ac }))}">-${row.ac}</span>` : ''}${plBadge(row.pl)}</td><td class="n">${row.total}</td></tr>`;
   }).join('');
   const host = isMeHost();
   $('#nextBtn').style.display = host ? '' : 'none';
@@ -6116,6 +6177,10 @@ function renderResult(){
     // Delusion: nu pas hoor je dat je hints niet klopten.
     const de = R.fx && R.fx[me.id] && R.fx[me.id].de;
     if (de){ toast(de.code ? t('deReveal', { c: cname(de.code) }) : t('deRevealHunt')); setTimeout(() => beep(311, .2, 'triangle'), 260); setTimeout(() => beep(233, .3, 'triangle'), 440); }
+    // Plunder: wat het me kostte, en wat ik zelf binnenhaalde.
+    const pl = mineRow && mineRow.pl, plBy = pl && pl.lost && R.fx && R.fx[me.id] && R.fx[me.id].pl && playerById(R.fx[me.id].pl.by);
+    if (pl && pl.lost && !de) toast(t('plLost', { n: plBy ? plBy.name : '?', x: pl.lost }));
+    if (pl && pl.got){ sabPop('pl', t('sab_pl'), esc(t('plWon', { x: pl.got })), '', [[988,0],[1319,90],[988,200],[1568,290]]); sabFx('pl'); }
     setTimeout(() => drawResultMap(R), 30);
   }
 }
@@ -6773,22 +6838,48 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEmoTray
 /* ================= SABOTAGE (scherm) =================
    Kaarten, je hand, de uitleg met de speelknop en de meldingen. De regels zelf staan bij de host (SABOTAGE hierboven).
    De tekening op een kaart is inline SVG van 64 x 64. Bewegende delen hebben een klasse (.sa-*): de animatie staat in de CSS en loopt bij .play of hover. */
-const SAB_PLANE = 'M22 12c0 1-1.3 1.6-2.8 1.6h-4.1l-4.3 6.9H8.5l2.2-6.9H6.3l-1.8 2.4H2.7l1-4-1-4h1.8l1.8 2.4h4.4L8.5 3.5h2.3l4.3 6.9h4.1C20.7 10.4 22 11 22 12z';
+const SAB_SPIRAL = 'M33.5 32.0Q33.8 32.7 33.7 33.2Q33.6 33.6 33.3 34.1Q33.0 34.5 32.5 34.8Q32.0 35.1 31.3 35.2Q30.7 35.2 30.0 35.0Q29.3 34.7 28.6 34.2Q28.0 33.6 27.7 32.8Q27.3 32.0 27.3 31.0Q27.3 30.1 27.7 29.1Q28.1 28.1 28.9 27.3Q29.8 26.6 30.9 26.1Q32.0 25.7 33.3 25.8Q34.6 25.8 35.8 26.4Q37.0 27.0 37.9 28.1Q38.9 29.1 39.4 30.6Q39.9 32.0 39.7 33.6Q39.6 35.2 38.9 36.6Q38.1 38.1 36.8 39.2Q35.5 40.4 33.7 40.9Q32.0 41.5 30.1 41.3Q28.2 41.1 26.5 40.2Q24.8 39.2 23.5 37.7Q22.2 36.1 21.6 34.0Q21.0 32.0 21.2 29.8Q21.4 27.6 22.5 25.6Q23.6 23.6 25.5 22.2Q27.3 20.7 29.7 20.0Q32.0 19.4 34.5 19.7Q37.0 20.0 39.2 21.2Q41.5 22.5 43.1 24.6Q44.8 26.7 45.5 29.4Q46.2 32.0 45.9 34.8Q45.5 37.6 44.1 40.1Q42.6 42.6 40.3 44.4Q37.9 46.2 35.0 47.0Q32.0 47.8 28.9 47.4Q25.8 47.0 23.0 45.4Q20.3 43.7 18.3 41.1Q16.3 38.5 15.4 35.3Q14.6 32.0 15.1 28.6Q15.5 25.2 17.3 22.2Q19.1 19.1 22.0 17.0Q24.9 14.8 28.4 13.9L32.0 13.0';
+const SAB_PIN = 'M0 0C-8-11-11-16-11-22a11 11 0 0 1 22 0c0 6-3 11-11 22Z';
+// De schijf van opzij, onderaan elke kaart: het water loopt over de rand. land: kleur van het land, of leeg voor alleen zee.
+const sabDisc = (sea, wall, land) => `<path d="M12 53V63M22 55V64M42 55V64M52 53V62" fill="none" stroke="${sea}" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"/>
+    <path class="sa-run" d="M12 53V63M22 55V64M42 55V64M52 53V62" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 5"/>
+    <path d="M6 45A26 7 0 0 0 58 45V49A26 7 0 0 1 6 49Z" fill="${wall}"/><ellipse cx="32" cy="45" rx="26" ry="7" fill="${sea}"/>${land ? `<use href="#fe-land" transform="translate(6 38) scale(.26 .07)" fill="${land}"/>` : ''}`;
+const sabArt = body => `<svg class="art" viewBox="0 0 64 64" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${body}</svg>`;
 const SAB_ART = {
-  // Blackout: de maan schuift voor de wereld, alleen de gloed blijft over
-  bo: `<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><g class="sa-rays" fill="none" stroke="var(--ka)" stroke-width="2.6" stroke-linecap="round"><path d="M32 5v6M32 53v6M5 32h6M53 32h6M12.9 12.9l4.2 4.2M46.9 46.9l4.2 4.2M12.9 51.1l4.2-4.2M46.9 17.1l4.2-4.2"/></g>
-    <circle cx="32" cy="32" r="15.5" fill="#e8552a"/><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"><path d="M16.5 32h31"/><ellipse cx="32" cy="32" rx="7" ry="15.5"/></g>
-    <circle class="sa-moon" cx="32" cy="32" r="13.6" fill="#08070b"/></svg>`,
-  // Delusion: een spiraal die blijft draaien
-  de: `<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" fill-opacity=".1"/>
-    <path class="sa-spin" fill="none" stroke="var(--ka)" stroke-width="3.6" stroke-linecap="round" d="M33.5 32.0Q33.8 32.7 33.7 33.2Q33.6 33.6 33.3 34.1Q33.0 34.5 32.5 34.8Q32.0 35.1 31.3 35.2Q30.7 35.2 30.0 35.0Q29.3 34.7 28.6 34.2Q28.0 33.6 27.7 32.8Q27.3 32.0 27.3 31.0Q27.3 30.1 27.7 29.1Q28.1 28.1 28.9 27.3Q29.8 26.6 30.9 26.1Q32.0 25.7 33.3 25.8Q34.6 25.8 35.8 26.4Q37.0 27.0 37.9 28.1Q38.9 29.1 39.4 30.6Q39.9 32.0 39.7 33.6Q39.6 35.2 38.9 36.6Q38.1 38.1 36.8 39.2Q35.5 40.4 33.7 40.9Q32.0 41.5 30.1 41.3Q28.2 41.1 26.5 40.2Q24.8 39.2 23.5 37.7Q22.2 36.1 21.6 34.0Q21.0 32.0 21.2 29.8Q21.4 27.6 22.5 25.6Q23.6 23.6 25.5 22.2Q27.3 20.7 29.7 20.0Q32.0 19.4 34.5 19.7Q37.0 20.0 39.2 21.2Q41.5 22.5 43.1 24.6Q44.8 26.7 45.5 29.4Q46.2 32.0 45.9 34.8Q45.5 37.6 44.1 40.1Q42.6 42.6 40.3 44.4Q37.9 46.2 35.0 47.0Q32.0 47.8 28.9 47.4Q25.8 47.0 23.0 45.4Q20.3 43.7 18.3 41.1Q16.3 38.5 15.4 35.3Q14.6 32.0 15.1 28.6Q15.5 25.2 17.3 22.2Q19.1 19.1 22.0 17.0Q24.9 14.8 28.4 13.9L32.0 13.0"/>
-    <path class="sa-tw" fill="#fff" d="M53 8l1.3 3.2 3.2 1.3-3.2 1.3L53 17l-1.3-3.2-3.2-1.3 3.2-1.3z"/><path class="sa-tw two" fill="#fff" d="M10 47l1 2.5 2.5 1-2.5 1L10 54l-1-2.5-2.5-1 2.5-1z"/></svg>`,
-  // Jetlag: de wijzers jagen rond en er komt een vliegtuig over
-  jl: `<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="29" cy="36" r="18" fill="#fff"/><circle cx="29" cy="36" r="18" fill="none" stroke="#08323d" stroke-opacity=".35" stroke-width="2.5"/>
-    <path d="M29 21.5v3M29 47.5v3M14.5 36h3M40.5 36h3" fill="none" stroke="#0b5c70" stroke-width="2.2" stroke-linecap="round"/>
-    <path class="sa-hh" d="M29 36v-8" fill="none" stroke="#08323d" stroke-width="3.2" stroke-linecap="round"/><path class="sa-hm" d="M29 36h11.5" fill="none" stroke="#e8552a" stroke-width="2.6" stroke-linecap="round"/>
-    <circle cx="29" cy="36" r="2.2" fill="#08323d"/>
-    <g class="sa-plane"><path transform="translate(37 3) rotate(-28 12 12)" fill="var(--ka)" stroke="#08323d" stroke-opacity=".4" stroke-width=".8" d="${SAB_PLANE}"/></g></svg>`,
+  // Blackout: de maan schuift voor de zon. De lichtkegel dooft, de schijf wordt donker, de sterren komen op.
+  bo: sabArt(`<g class="sa-st" fill="#fff"><path d="M9 9l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/><path d="M55 22l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M50 5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></g>
+    ${sabDisc('#e8552a', '#8c2b0c', '#8c2b0c')}
+    <g class="sa-shade" fill="#07060a"><path d="M6 45A26 7 0 0 0 58 45V49A26 7 0 0 1 6 49Z"/><ellipse cx="32" cy="45" rx="26" ry="7"/></g>
+    <path class="sa-cone" d="M32 19L13 44H51Z" fill="var(--ka)" fill-opacity=".24"/>
+    <g class="sa-rays" fill="none" stroke="var(--ka)" stroke-width="2.2" stroke-linecap="round"><path d="M32 7V3.5M20 19h-3.5M44 19h3.5M23.5 10.5l-2.5-2.5M40.5 10.5l2.5-2.5M23.5 27.5l-2.5 2.5M40.5 27.5l2.5 2.5"/></g>
+    <circle cx="32" cy="19" r="8.6" fill="var(--ka)"/>
+    <circle class="sa-moon" cx="32" cy="19" r="9.2" fill="#07060a" stroke="#4a4560" stroke-width="1"/>`),
+  // Delusion: de spiraal draait, de pin springt van het kruis naar een verkeerde plek, en er zweeft een tweede schijf boven de echte.
+  de: sabArt(`<g transform="translate(12.2 -.8) scale(.62)"><path class="sa-spin" fill="none" stroke="var(--ka)" stroke-width="4.6" stroke-linecap="round" d="${SAB_SPIRAL}"/></g>
+    <path class="sa-tw" fill="#fff" d="M55 7l1.1 2.8 2.8 1.1-2.8 1.1L55 15l-1.1-2.9-2.8-1.1 2.8-1.1z"/><path class="sa-tw two" fill="#fff" d="M8 24l.9 2.2 2.2.9-2.2.9L8 30.5l-.9-2.3-2.2-.9 2.2-.9z"/>
+    ${sabDisc('#c067dc', '#2d1248', '#93449f')}
+    <ellipse class="sa-ghost" cx="32" cy="45" rx="26" ry="7" fill="none" stroke="var(--ka)" stroke-width="1.5" stroke-dasharray="3.5 3"/>
+    <path d="M19.4 44l5.2 2M24.6 44l-5.2 2" fill="none" stroke="#2d1248" stroke-width="1.5" stroke-linecap="round"/>
+    <g class="sa-hop"><g transform="translate(22 45.4) scale(.36)"><path d="${SAB_PIN}" fill="#fff" stroke="#2d1248" stroke-width="2.4"/><circle cy="-22" r="4.4" fill="#7a37a0"/></g></g>`),
+  // Plunder: het kaperschip deint op de zee van de schijf, de munten vliegen uit de kist aan boord.
+  pl: sabArt(`<path d="M45 11q2.2-2.4 4.4 0q2.2-2.4 4.4 0M9 17q1.7-1.9 3.4 0q1.7-1.9 3.4 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>
+    ${sabDisc('#4f97e6', '#0b2148', '')}
+    <path class="sa-wave" d="M19 48.5h7M44 44.5h8M27 50.5h10" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 5"/>
+    <ellipse cx="12" cy="43.4" rx="7.5" ry="2.5" fill="#ecd093"/><rect x="8" y="37.4" width="7.6" height="5" rx=".9" fill="#7a4a1c"/><path d="M8 39.5h7.6" fill="none" stroke="var(--ka)" stroke-width="1"/>
+    <g class="sa-ship"><g transform="translate(38 43) scale(1.45)"><path d="M0 0V-18.5" fill="none" stroke="#2a1a10" stroke-width="1.1"/><path class="sa-flag" d="M0-18.8h6.2l-1.7 1.6 1.7 1.6H0z" fill="#e8552a"/>
+      <path d="M.9-1.5V-16.5L9-3.5ZM-1-1.5V-12.5L-7-3.5Z" fill="#111018" stroke="#fff7e6" stroke-width=".55" stroke-linejoin="round"/><path d="M2.3-8.4l2.6 2.8M4.9-8.4l-2.6 2.8" fill="none" stroke="#fff7e6" stroke-width=".8" stroke-linecap="round"/>
+      <path d="M-9 0H9L5.5 5H-5.5Z" fill="#2a1a10"/><path d="M-7.6 1.4H7.6" fill="none" stroke="var(--ka)" stroke-width=".9"/></g></g>
+    <g class="sa-coin c1"><circle cx="11.8" cy="36.6" r="2.5" fill="var(--ka)" stroke="#b07c10" stroke-width=".9"/></g><g class="sa-coin c2"><circle cx="11.8" cy="36.6" r="2.5" fill="var(--ka)" stroke="#b07c10" stroke-width=".9"/></g><g class="sa-coin c3"><circle cx="11.8" cy="36.6" r="2.5" fill="var(--ka)" stroke="#b07c10" stroke-width=".9"/></g>`),
+};
+// Rug van een kaart: de schijf met de pin. Te zien als een gespeelde kaart binnenkomt en omdraait.
+const SAB_BACK = `<span class="sc-back"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 25A16 5 0 0 0 36 25V28A16 5 0 0 1 4 28Z" fill="#8c2b0c"/><ellipse cx="20" cy="25" rx="16" ry="5" fill="#cc4318"/><g transform="translate(20 25.5) scale(.62)"><path d="${SAB_PIN}" fill="#fff"/><circle cy="-22" r="4.2" fill="#1a1d1f"/></g></svg></span>`;
+// Wat er over het scherm trekt als een kaart valt, zie sabFx.
+const SAB_FX = {
+  bo: '<i></i>',
+  de: `<svg viewBox="0 0 64 64"><path fill="none" stroke="#ffb8e2" stroke-width="3" stroke-linecap="round" d="${SAB_SPIRAL}"/></svg>`,
+  pl: `<div class="sfx-ship"><b></b><u></u><u></u><u></u><svg viewBox="-12 -21 24 27"><path d="M0 0V-18.5" fill="none" stroke="#2a1a10" stroke-width="1.1"/><path d="M0-18.8h6.2l-1.7 1.6 1.7 1.6H0z" fill="#e8552a"/>
+    <path d="M.9-1.5V-16.5L9-3.5ZM-1-1.5V-12.5L-7-3.5Z" fill="#111018" stroke="#fff7e6" stroke-width=".7" stroke-linejoin="round"/><path d="M2.3-8.4l2.6 2.8M4.9-8.4l-2.6 2.8" fill="none" stroke="#fff7e6" stroke-width=".8" stroke-linecap="round"/>
+    <path d="M-9 0H9L5.5 5H-5.5Z" fill="#2a1a10" stroke="#fff7e6" stroke-width=".7" stroke-linejoin="round"/><path d="M-7.2 1.5H7.2" fill="none" stroke="#ffd257" stroke-width=".9"/></svg></div>`,
 };
 // Variant: dobbelsteen (willekeurig), vizier (kies), groepje (iedereen)
 const SAB_VAR_ICON = {
@@ -6798,8 +6889,8 @@ const SAB_VAR_ICON = {
 };
 // Een kaart als HTML. Met n (de plek in je hand) is het een knop.
 function sabCard(card, cls = '', n = null){
-  const k = sabType(card), v = sabVar(card), nm = t('sab_' + k) + ', ' + t('sabv_' + v), tag = n == null ? 'span' : 'button';
-  return `<${tag} class="sc ${cls}" data-k="${k}" data-v="${v}"${n == null ? '' : ` type="button" data-n="${n}" aria-label="${esc(nm)}" title="${esc(nm)}"`}>${SAB_ART[k]}<span class="sc-nm">${esc(t('sab_' + k))}</span><span class="sc-v">${SAB_VAR_ICON[v]}</span></${tag}>`;
+  const k = sabType(card), v = sabVar(card) || '', nm = t('sab_' + k) + (v ? ', ' + t('sabv_' + v) : ''), tag = n == null ? 'span' : 'button';
+  return `<${tag} class="sc ${cls}" data-k="${k}"${v ? ` data-v="${v}"` : ''}${n == null ? '' : ` type="button" data-n="${n}" aria-label="${esc(nm)}" title="${esc(nm)}"`}>${SAB_ART[k] || ''}<span class="sc-nm">${esc(t('sab_' + k))}</span>${v ? `<span class="sc-v">${SAB_VAR_ICON[v]}</span>` : ''}</${tag}>`;
 }
 const sabOpen = () => $('#sabTray').classList.contains('on');
 function closeSabTray(){ sabSel = -1; $('#sabTray').classList.remove('on'); document.querySelectorAll('#sabHand .sc.sel').forEach(b => b.classList.remove('sel')); }
@@ -6810,7 +6901,7 @@ function sabState(card){
   if (mine.played === S.roundN) return { why:'sabUsed' };
   const direct = S.phase === 'round' && k !== 'de';
   if (!direct && S.roundN >= roundsOf(S.settings)) return { why:'sabNoNext' };
-  const rem = r ? remNow(r) : 0, pool = S.players.filter(p => sabCanHit(r, p, me.id, direct, x => r.answered.includes(x.id) || sabRem(r, x.id, rem) <= 0));
+  const pool = S.players.filter(p => sabCanHit(r, p, me.id, direct, x => r.answered.includes(x.id), k));
   return pool.length ? { ok:true, direct, pool } : { why:'sabNoTarget' };
 }
 // Uitleg van de gekozen kaart, wanneer hij werkt en de knop om hem te spelen (bij "kies": de spelers die je kunt raken).
@@ -6818,7 +6909,7 @@ function renderSabTray(){
   const mine = S && playerById(me.id), card = mine && (mine.cards || [])[sabSel], el = $('#sabTray');
   if (!card){ closeSabTray(); return; }
   const k = sabType(card), v = sabVar(card), st = sabState(card);
-  const html = `<div class="st-top">${sabCard(card, 'play')}<div class="st-txt"><b>${esc(t('sab_' + k))}</b><span class="st-var">${SAB_VAR_ICON[v]}${esc(t('sabv_' + v))}</span><p>${esc(t('sabd_' + k) + ' ' + t('sabw_' + v))}</p></div></div>`
+  const html = `<div class="st-top">${sabCard(card, 'play')}<div class="st-txt"><b>${esc(t('sab_' + k))}</b><span class="st-var">${SAB_VAR_ICON[v]}${esc(t('sabv_' + v))}</span><p>${esc(t('sabd_' + k, { p: CONFIG.sab.loot }) + ' ' + t('sabw_' + v))}</p></div></div>`
     + `<div class="st-when${st.ok ? '' : ' no'}">${esc(t(st.ok ? (st.direct ? 'sabNow' : 'sabNext') : st.why))}</div>`
     + (!st.ok ? '' : v === 'c' ? `<div class="st-pick">${st.pool.map(p => `<button class="st-p" type="button" data-to="${esc(p.id)}">${avaHtml(p, 'xs')}<span>${esc(p.name)}</span></button>`).join('')}</div>`
       : `<button class="btn pri st-go" type="button" data-to="">${esc(t(v === 'a' ? 'sabPlayAll' : 'sabPlayRnd'))}</button>`);
@@ -6842,15 +6933,24 @@ function sabUi(){
   hand.querySelectorAll('.sc').forEach((b, i) => b.classList.toggle('sel', i === sabSel));
   if (sabOpen()) renderSabTray();
 }
-// Melding in de laag van de emotes: de tekening van de kaart, een titel en een regel eronder.
-function sabPop(k, title, lineHtml, sub, sfx){
+// Melding in de laag van de emotes: de kaart draait om, met een titel en een regel ernaast. card: een kaart ('boc') of alleen een soort ('bo').
+function sabPop(card, title, lineHtml, sub, sfx){
   const layer = $('#emoLayer');
   while (layer.children.length >= 3) layer.firstElementChild.remove();
-  const el = document.createElement('div'); el.className = 'sab-pop'; el.dataset.k = k;
-  el.innerHTML = `<span class="sc play" data-k="${k}">${SAB_ART[k]}</span><div class="sp-t"><b>${esc(title)}</b><span>${lineHtml}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const el = document.createElement('div'); el.className = 'sab-pop'; el.dataset.k = sabType(card);
+  el.innerHTML = `<span class="sp-card">${sabCard(card, 'play')}${SAB_BACK}</span><div class="sp-t"><b>${esc(title)}</b><span>${lineHtml}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
   layer.appendChild(el);
   (sfx || []).forEach(([f, d]) => setTimeout(() => beep(f, .1, 'triangle', .07), d));
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 280); }, 3600);
+}
+// Over het hele scherm, heel even: de schaduw van de maan (Blackout), het kaperschip met de buit (Plunder) of de spiraal (Delusion).
+// Niet als bewegingen uit staan of het tabblad niet zichtbaar is.
+function sabFx(k){
+  if (!ui.fx || document.hidden || !SAB_FX[k]) return;
+  const box = $('#sabFx'), el = document.createElement('div');
+  while (box.children.length >= 2) box.firstElementChild.remove();
+  el.className = 'sfx sfx-' + k; el.innerHTML = SAB_FX[k];
+  box.appendChild(el); setTimeout(() => el.remove(), 2600);
 }
 // Iemand speelde een kaart. Delusion ziet alleen wie hem speelde: voor de rest blijft het geheim tot de uitslag.
 function sabAnnounce(e){
@@ -6860,9 +6960,9 @@ function sabAnnounce(e){
   if (hitNow && k === 'bo') return;   // het zwarte scherm zegt zelf al wie het deed
   const by = playerById(e.by) || { name:'?', color:'#888' }, to = e.to.map(id => playerById(id)).filter(Boolean);
   const names = v === 'a' && to.length > 1 ? esc(t('sabAll')) : to.map(p => dotHtml(p) + esc(p.name)).join(', ');
-  sabPop(k, t('sab_' + k), `${dotHtml(by)}${esc(by.name)}<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>${names}`, k === 'de' ? t('sabSecret') : e.direct ? '' : t('sabNextShort'),
-    k === 'bo' ? [[330,0],[220,110],[147,220]] : k === 'jl' ? [[494,0],[659,80],[880,160]] : [[523,0],[494,140],[415,280]]);
-  if (hitNow && k === 'jl'){ const c = $('#timerChip').parentElement; c.classList.remove('zap'); void c.offsetWidth; c.classList.add('zap'); }
+  sabPop(e.card, t('sab_' + k), `${dotHtml(by)}${esc(by.name)}<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>${names}`, k === 'de' ? t('sabSecret') : e.direct ? '' : t('sabNextShort'),
+    k === 'bo' ? [[330,0],[220,110],[147,220]] : k === 'pl' ? [[988,0],[1319,90],[988,200],[1319,290]] : [[523,0],[494,140],[415,280]]);
+  sabFx(k);
 }
 // Nieuwe meldingen en nieuwe kaarten uit een snapshot halen. Bij binnenkomst (of terugkomst) wordt niets nagespeeld.
 function sabNews(prev, snap){
@@ -6871,7 +6971,7 @@ function sabNews(prev, snap){
   for (const e of evs) if (e.id > sabSeen) sabAnnounce(e);
   sabSeen = Math.max(sabSeen, top);
   const a = prev.players.find(p => p.id === me.id), b = snap.players.find(p => p.id === me.id);
-  if (a && b && b.cards && b.cards.length > (a.cards || []).length){ const c = b.cards[b.cards.length - 1]; sabPop(sabType(c), t('sabNew'), esc(t('sab_' + sabType(c)) + ', ' + t('sabv_' + sabVar(c))), '', [[880,0],[1175,90]]); }
+  if (a && b && b.cards && b.cards.length > (a.cards || []).length){ const c = b.cards[b.cards.length - 1]; sabPop(c, t('sabNew'), esc(t('sab_' + sabType(c)) + ', ' + t('sabv_' + sabVar(c))), '', [[880,0],[1175,90]]); }
 }
 $('#sabHand').addEventListener('click', e => {
   const c = e.target.closest('[data-ch]');
@@ -6888,7 +6988,7 @@ $('#sabTray').addEventListener('click', e => {
   act({ t:'card', p:{ card, to: b.dataset.to || null } });
   closeSabTray(); beep(700, .06);
 });
-$('#sabDeck').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b){ toast(t('sabd_' + b.dataset.k)); beep(560, .04); } });
+$('#sabDeck').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b){ toast(t('sabd_' + b.dataset.k, { p: CONFIG.sab.loot })); beep(560, .04); sabFx(b.dataset.k); } });
 document.addEventListener('pointerdown', e => { if (sabOpen() && !e.target.closest('#sabTray,#sabHand')) closeSabTray(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sabOpen()) closeSabTray(); });
 
