@@ -576,6 +576,12 @@ body.kb #hintList{max-height:18vh;max-height:18dvh}
 .probe .tip{color:var(--mute);font-size:13.5px}
 .heat{height:5px;border-radius:3px;background:linear-gradient(90deg,#3b74a6,#e0b04a,#e8552a);position:relative;margin-top:1px}
 .heat i{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.55);transition:left .3s}
+.cityChips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cityChips:empty{display:none}
+.cityChip{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:3px 6px 3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--sel);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;box-shadow:0 2px 0 var(--side);transition:border-color .15s,opacity .15s;animation:pop .18s ease-out}
+.cityChip svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none;opacity:.6}
+.cityChip:hover{border-color:var(--acc-hi)}.cityChip:hover svg{opacity:1}
+.cityChips.ro .cityChip{cursor:default;box-shadow:none}.cityChips.ro .cityChip svg{display:none}
 #huntLock{flex:none;min-height:46px;padding:10px 14px;font-size:16px}
 #map.hunting{cursor:crosshair}
 #map.hunting .leaflet-grab{cursor:crosshair}
@@ -1529,7 +1535,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="field" data-for="tour"><label data-i="difficulty"></label><div class="seg diff" data-set="tourDiff" data-opts="easy,normal,hard,rise"></div></div>
       <div class="field" data-for="tour" data-tm="map street darts shape draw trace"><div class="lrow"><label data-i="tourConts"></label><button class="mini" data-all="tourConts" data-i="allOn"></button></div><div class="chips ico c5" id="tourConts" data-tset="tourConts" role="group"></div></div>
       <div class="field" data-for="tour" data-tm="dutch hunt" id="tourProvsField"><div class="lrow"><label data-i="tourProvs"></label><button class="mini" data-all="tourProvs" data-i="allOn"></button></div><div class="provs" id="tourProvs" data-tset="tourProvs" role="group"></div></div>
-      <div class="field" data-for="hunt tour" data-tm="hunt"><label id="huntCityLbl" data-i="huntCity" for="huntCity"></label><select id="huntCity"></select></div>
+      <div class="field" data-for="hunt tour" data-tm="hunt"><label id="huntCityLbl" data-i="huntCity" for="huntCity"></label><select id="huntCity"></select><div class="cityChips" id="huntCities" role="group"></div></div>
       <div class="field" data-for="dutch hunt tour" data-tm="dutch hunt" id="nlPlacesField"><label data-i="nlPlaces"></label><div class="seg" data-set="nlPlaces" data-opts="all,big,towns"></div></div>
       <div class="field" data-for="dutch darts tour" data-tm="dutch darts"><label data-i="nlView"></label><div class="seg" data-set="nlView" data-opts="sat,photo"></div></div>
       <div class="field" data-for="world dutch hunt" data-not="blitz"><label data-i="rounds"></label><div class="seg" data-set="rounds" data-opts="5,10,15"></div></div>
@@ -1845,7 +1851,7 @@ const CONFIG = {
   street: { api: 'https://api.panoramax.xyz/api/search', tries: 10, radius: 2, limit: 50, flatFov: 65, loadMs: 6000 },
   // Straatjacht: namen van OpenStreetMap via Nominatim (geen key, max 1 verzoek per seconde). hit/good in meters.
   // falloffFrac en halfFrac zijn een deel van de straal, zodat elke moeilijkheid even streng is. scanShare: zoveel hangt af van ongebruikte scans.
-  hunt: { radius: { easy: 800, normal: 1200, hard: 1700 }, scans: { easy: 8, normal: 6, hard: 4 }, timeoutMs: 9000, tapMs: 5000, backupMs: 2500, gapMs: 1100, tries: 6, poiChance: .3,
+  hunt: { maxCities: 12, radius: { easy: 800, normal: 1200, hard: 1700 }, scans: { easy: 8, normal: 6, hard: 4 }, timeoutMs: 9000, tapMs: 5000, backupMs: 2500, gapMs: 1100, tries: 6, poiChance: .3,
     hitPx: 22, hitStreet: [25, 45], hitPoi: [35, 60], goodM: 30, halfFrac: .25, falloffFrac: .17, scanShare: .15, circleM: 220 },
   // Darts: ringen in km rond de plek (wereld). Punten lopen vloeiend af: vol tot plateauKm, daarna e^(-afstand/falloffKm).
   // scale: ringen en afval per continent, zodat afstand overal evenveel uitmaakt. dblRings: zoveel binnenste ringen tellen dubbel bij x2.
@@ -1960,7 +1966,7 @@ const I18N = {
   hintCount:'Aantal hints', hintTypes:'Soorten hints',
   dutch:'Nederland', nlPlaces:'Plaatsen', nlView:'Beeld', all:'Alle', big:'Steden', towns:'Dorpen', sat:'Satelliet', photo:'Straatbeeld',
   guessPhNl:'Plaats...', unknownNl:'Kies een plaats uit de lijst',
-  hunt:'Straatjacht', huntCity:'Waar speel je', huntAny:'Willekeurige plaats', huntLock:'Vast', huntFind:'Vind', loadingArea:'Buurt laden', noArea:'Geen straatdata, deze ronde raad je de plaats', netFail:'Multiplayer kon niet laden. Solo werkt wel.', leaveGame:'Spel verlaten',
+  hunt:'Straatjacht', huntCity:'Waar speel je', huntAny:'Willekeurige plaats', huntAdd:'Plaats toevoegen', huntDel:'{c} weghalen', huntLock:'Vast', huntFind:'Vind', loadingArea:'Buurt laden', noArea:'Geen straatdata, deze ronde raad je de plaats', netFail:'Multiplayer kon niet laden. Solo werkt wel.', leaveGame:'Spel verlaten',
   huntTip:'Tik op de kaart: je ziet wat daar ligt en hoe warm je zit.', huntNoName:'Geen naam hier', huntOutside:'Dat is buiten het speelgebied', huntNoPin:'Tik eerst op de kaart', huntNoScans:'Scans op, je pin staat wel', huntFound:'Gevonden!', huntPinned:'Pin gezet', huntWarmer:'warmer', huntColder:'kouder', huntSame:'even warm', huntFirst:'eerste scan', huntIn:'{k} in {c}',
   b0:'Kokend', b1:'Heet', b2:'Warm', b3:'Lauw', b4:'Koud', b5:'IJskoud',
   k_s:'Straat', k_c:'Kerk of gebedshuis', k_m:'Museum', k_h:'Monument', k_t:'Station', k_p:'Park of sportplek', k_f:'Horeca', k_e:'School', k_a:'Openbaar gebouw', k_b:'Gebouw',
@@ -2089,7 +2095,7 @@ const I18N = {
   hintCount:'Number of hints', hintTypes:'Hint types',
   dutch:'Netherlands', nlPlaces:'Places', nlView:'View', all:'All', big:'Cities', towns:'Villages', sat:'Satellite', photo:'Street view',
   guessPhNl:'Place...', unknownNl:'Pick a place from the list',
-  hunt:'Street hunt', huntCity:'Where to play', huntAny:'Random place', huntLock:'Lock', huntFind:'Find', loadingArea:'Loading the area', noArea:'No street data, guess the place this round', netFail:'Multiplayer could not load. Solo still works.', leaveGame:'Leave game',
+  hunt:'Street hunt', huntCity:'Where to play', huntAny:'Random place', huntAdd:'Add a place', huntDel:'Remove {c}', huntLock:'Lock', huntFind:'Find', loadingArea:'Loading the area', noArea:'No street data, guess the place this round', netFail:'Multiplayer could not load. Solo still works.', leaveGame:'Leave game',
   huntTip:'Tap the map: you see what is there and how warm you are.', huntNoName:'Nothing named here', huntOutside:'That is outside the play area', huntNoPin:'Tap the map first', huntNoScans:'Out of scans, your pin still moves', huntFound:'Found it!', huntPinned:'Pin placed', huntWarmer:'warmer', huntColder:'colder', huntSame:'just as warm', huntFirst:'first scan', huntIn:'{k} in {c}',
   b0:'Boiling', b1:'Hot', b2:'Warm', b3:'Lukewarm', b4:'Cold', b5:'Ice cold',
   k_s:'Street', k_c:'Place of worship', k_m:'Museum', k_h:'Monument', k_t:'Station', k_p:'Park or sports ground', k_f:'Food and drink', k_e:'School', k_a:'Public building', k_b:'Building',
@@ -3097,14 +3103,17 @@ async function huntFindStreet(lat, lng, rad, used){
 }
 // Host: doel kiezen voor de volgende ronde. Mislukt het netwerk, dan speelt de ronde als gewone Nederland-ronde.
 async function huntPrepare(h, s){
-  const rad = CONFIG.hunt.radius[s.difficulty], fixed = CITIES[s.huntCity], skip = [...h.used];
+  const rad = CONFIG.hunt.radius[s.difficulty], picks = (s.huntCities || []).map(id => CITIES[id]).filter(Boolean), fixed = picks.length > 0, skip = [...h.used], tried = [];
   h.huntUsed = h.huntUsed || [];
+  // Gekozen plaatsen om de beurt: de plaats die het minst aan de beurt was, bij gelijkspel willekeurig.
+  const times = id => h.used.filter(x => x === id).length;
+  const pickFixed = () => { const a = picks.filter(c => !tried.includes(c.id)), l = a.length ? a : picks, lo = Math.min(...l.map(c => times(c.id))); return rnd(l.filter(c => times(c.id) === lo)); };
   for (let i=0; i<3; i++){
-    const pool = nlPool(s, skip), city = fixed || pickWeighted(pool, c => Math.sqrt(c.pop) + 1), spot = fixed ? { lat:city.lat, lng:city.lng } : nlSpot(city);
+    const city = fixed ? pickFixed() : pickWeighted(nlPool(s, skip), c => Math.sqrt(c.pop) + 1), spot = fixed ? { lat:city.lat, lng:city.lng } : nlSpot(city);
     const poi = Math.random() < CONFIG.hunt.poiChance ? await huntFindPoi(spot.lat, spot.lng, rad, h.huntUsed).catch(()=>null) : null;
     const target = poi || await huntFindStreet(spot.lat, spot.lng, rad, h.huntUsed);
     if (H !== h) return null;
-    if (!target){ if (fixed) h.huntUsed = []; else skip.push(city.id); continue; }
+    if (!target){ if (fixed){ tried.push(city.id); if (picks.every(c => tried.includes(c.id))) h.huntUsed = []; } else skip.push(city.id); continue; }
     h.huntUsed.push(target.n);
     // Voor de hint "vlak bij": wat ligt er een stukje verderop?
     const [ma, mb] = huntMid(target.g), ang = Math.random()*2*Math.PI;
@@ -3946,7 +3955,7 @@ if (navigator.locks) navigator.locks.request('lr_pid_' + me.id, { ifAvailable:tr
   return new Promise(()=>{});
 });
 
-const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hintCount:6, hintGroups:[...HINT_GROUPS], difficulty:'normal', continent:'ALL', weighting:'uniform', small:false, nlPlaces:'all', nlView:'sat', huntCity:'', sabotage:false, duel:true, fast:false, anticheat:true,
+const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hintCount:6, hintGroups:[...HINT_GROUPS], difficulty:'normal', continent:'ALL', weighting:'uniform', small:false, nlPlaces:'all', nlView:'sat', huntCities:[], sabotage:false, duel:true, fast:false, anticheat:true,
   tourModes:[...TOUR_MODES], tourConts:[...CONTS], tourProvs:[...PROV], tourRounds:CONFIG.tour.rounds, tourOrder:'mix', tourDiff:'normal', tourFinal:true };
 // Lijsten die je in een toernooi aan- en uitzet. solo: tik vanuit "alles aan" kiest alleen die ene.
 const TOUR_SETS = { tourModes:{ all:TOUR_MODES, name:m => t(m) }, tourConts:{ all:CONTS, name:c => t(c), solo:true }, tourProvs:{ all:PROV, name:p => t('p'+p), solo:true } };
@@ -3963,7 +3972,9 @@ function cleanSettings(p){
   if (typeof p.duel === 'boolean') out.duel = p.duel;
   if (typeof p.fast === 'boolean') out.fast = p.fast;
   if (typeof p.anticheat === 'boolean') out.anticheat = p.anticheat;
-  if (typeof p.huntCity === 'string' && (p.huntCity === '' || Object.prototype.hasOwnProperty.call(CITIES, p.huntCity))) out.huntCity = p.huntCity;
+  // Straatjacht: lijst plaatsen (leeg = willekeurig). huntCity is de oude instelling met één plaats.
+  const hc = Array.isArray(p.huntCities) ? p.huntCities : typeof p.huntCity === 'string' ? [p.huntCity] : null;
+  if (hc) out.huntCities = [...new Set(hc.filter(id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(CITIES, id)))].slice(0, CONFIG.hunt.maxCities);
   if (Array.isArray(p.hintGroups)){ const g = HINT_GROUPS.filter(x => p.hintGroups.includes(x)); if (g.length) out.hintGroups = g; }
   for (const [k, d] of Object.entries(TOUR_SETS)) if (Array.isArray(p[k])){ const v = d.all.filter(x => p[k].includes(x)); if (v.length) out[k] = v; }
   if (Number.isInteger(p.tourRounds) && p.tourRounds >= CONFIG.tour.min && p.tourRounds <= CONFIG.tour.max) out.tourRounds = p.tourRounds;
@@ -5270,13 +5281,21 @@ function renderLobby(){
     el.hidden = !vis;
   });
   // Straatjacht in een vaste plaats: plaatsen en provincies doen dan niets (in een toernooi alleen als Nederland niet meedoet).
-  if (S.settings.huntCity && (modeKey === 'hunt' || (tour && !tm.includes('dutch')))){ $('#nlPlacesField').hidden = true; $('#tourProvsField').hidden = true; }
+  if ((S.settings.huntCities || []).length && (modeKey === 'hunt' || (tour && !tm.includes('dutch')))){ $('#nlPlacesField').hidden = true; $('#tourProvsField').hidden = true; }
   $('#modeDesc').textContent = t('md_' + S.settings.mode) + (S.settings.mode === 'draw' && S.players.filter(p => p.connected).length < 2 ? ' ' + t('drawNeed2') : '');
   $('#huntCityLbl').textContent = t(tour ? 'huntCityTour' : 'huntCity');
   const justOn = tour && lobbyMode !== 'tour'; lobbyMode = S.settings.mode;
   const hc_ = $('#huntCity');
   if (hc_.dataset.lang !== lang){ hc_.dataset.lang = lang; hc_.innerHTML = `<option value="">${esc(t('huntAny'))}</option>` + CITY_LIST.slice().sort((a,b)=>a.name.localeCompare(b.name,'nl')).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''); }
-  hc_.value = S.settings.huntCity || ''; hc_.disabled = !edit;
+  const hcs = S.settings.huntCities || [], hcKey = lang + '|' + hcs.join(',');
+  if (hc_.dataset.sel !== hcKey){
+    hc_.dataset.sel = hcKey;
+    hc_.options[0].textContent = t(hcs.length ? 'huntAdd' : 'huntAny');
+    for (const o of hc_.options) if (o.value) o.hidden = o.disabled = hcs.includes(o.value);
+    $('#huntCities').innerHTML = hcs.map(id => `<button class="cityChip" data-city="${id}" aria-label="${esc(t('huntDel', { c: CITIES[id].name }))}">${esc(CITIES[id].name)}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`).join('');
+  }
+  hc_.value = ''; hc_.disabled = !edit || hcs.length >= CONFIG.hunt.maxCities;
+  $('#huntCities').classList.toggle('ro', !edit);
   document.querySelectorAll('.seg[data-set]').forEach(seg => {
     const key = seg.dataset.set, suf = seg.dataset.suf || '';
     seg.classList.toggle('ro', !edit);
@@ -6368,7 +6387,15 @@ $('#huntLock').addEventListener('click', () => huntLock());
 $('#dartView').addEventListener('click', () => dartView(!(DS && DS.open)));
 $('#dartThrow').addEventListener('click', dartThrow);
 $('#dartDbl').addEventListener('click', dartDouble);
-$('#huntCity').addEventListener('change', e => { if (canEdit()) act({ t:'settings', p:{ huntCity: e.target.value } }); });
+$('#huntCity').addEventListener('change', e => {
+  const id = e.target.value, cur = S.settings.huntCities || [];
+  e.target.value = '';
+  if (id && canEdit() && !cur.includes(id)) act({ t:'settings', p:{ huntCities: [...cur, id] } });
+});
+$('#huntCities').addEventListener('click', e => {
+  const b = e.target.closest('[data-city]');
+  if (b && canEdit()) act({ t:'settings', p:{ huntCities: (S.settings.huntCities || []).filter(id => id !== b.dataset.city) } });
+});
 $('#setClose').addEventListener('click', () => $('#ovSet').classList.remove('on'));
 $('#ovSet').addEventListener('click', e => { if (e.target.id==='ovSet') $('#ovSet').classList.remove('on'); });
 $('#themeBtn').addEventListener('click', () => { const th = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(th, true); beep(th==='dark'?330:660,.06); });
