@@ -1737,7 +1737,7 @@ const CONFIG = {
   street: { api: 'https://api.panoramax.xyz/api/search', tries: 10, radius: 2, limit: 50, flatFov: 65, loadMs: 6000 },
   // Straatjacht: namen van OpenStreetMap via Nominatim (geen key, max 1 verzoek per seconde). hit/good in meters.
   // falloffFrac en halfFrac zijn een deel van de straal, zodat elke moeilijkheid even streng is. scanShare: zoveel hangt af van ongebruikte scans.
-  hunt: { radius: { easy: 800, normal: 1200, hard: 1700 }, scans: { easy: 8, normal: 6, hard: 4 }, timeoutMs: 9000, gapMs: 1100, tries: 6, poiChance: .3,
+  hunt: { radius: { easy: 800, normal: 1200, hard: 1700 }, scans: { easy: 8, normal: 6, hard: 4 }, timeoutMs: 9000, tapMs: 5000, backupMs: 2500, gapMs: 1100, tries: 6, poiChance: .3,
     hitPx: 22, hitStreet: [25, 45], hitPoi: [35, 60], goodM: 30, halfFrac: .25, falloffFrac: .17, scanShare: .15, circleM: 220 },
   // Darts: ringen in km rond de plek (wereld). Punten lopen vloeiend af: vol tot plateauKm, daarna e^(-afstand/falloffKm).
   // scale: ringen en afval per continent, zodat afstand overal evenveel uitmaakt. dblRings: zoveel binnenste ringen tellen dubbel bij x2.
@@ -1852,7 +1852,7 @@ const I18N = {
   huntTip:'Tik op de kaart: je ziet wat daar ligt en hoe warm je zit.', huntNoName:'Geen naam hier', huntOutside:'Dat is buiten het speelgebied', huntNoPin:'Tik eerst op de kaart', huntNoScans:'Scans op, je pin staat wel', huntFound:'Gevonden!', huntPinned:'Pin gezet', huntWarmer:'warmer', huntColder:'kouder', huntSame:'even warm', huntFirst:'eerste scan', huntIn:'{k} in {c}',
   b0:'Kokend', b1:'Heet', b2:'Warm', b3:'Lauw', b4:'Koud', b5:'IJskoud',
   k_s:'Straat', k_c:'Kerk of gebedshuis', k_m:'Museum', k_h:'Monument', k_t:'Station', k_p:'Park of sportplek', k_f:'Horeca', k_e:'School', k_a:'Openbaar gebouw', k_b:'Gebouw',
-  h_q_side:'Richting', h_q_dist:'Afstand', h_q_hood:'Buurt', h_q_pc:'Postcode', h_q_near:'Vlak bij', h_q_circle:'Zoekgebied', huntScanning:'Scannen...', huntScanFail:'Scan mislukt, probeer opnieuw',
+  h_q_side:'Richting', h_q_dist:'Afstand', h_q_hood:'Buurt', h_q_pc:'Postcode', h_q_near:'Vlak bij', h_q_circle:'Zoekgebied', huntScanning:'Scannen...',
   qSide:'In het {d}', qDist:'Ongeveer {m} m van het midden', qCircle:'Binnen de cirkel op de kaart',
   o0:'noorden', o1:'noordoosten', o2:'oosten', o3:'zuidoosten', o4:'zuiden', o5:'zuidwesten', o6:'westen', o7:'noordwesten',
   md_map:'Raad het land op een satellietbeeld.', md_street:'Raad het land op een straatfoto.', md_dutch:'Raad welke Nederlandse plaats dit is.', md_hunt:'Vind een straat of gebouw. Elke tik toont wat er ligt en hoe warm je zit.',
@@ -1975,7 +1975,7 @@ const I18N = {
   huntTip:'Tap the map: you see what is there and how warm you are.', huntNoName:'Nothing named here', huntOutside:'That is outside the play area', huntNoPin:'Tap the map first', huntNoScans:'Out of scans, your pin still moves', huntFound:'Found it!', huntPinned:'Pin placed', huntWarmer:'warmer', huntColder:'colder', huntSame:'just as warm', huntFirst:'first scan', huntIn:'{k} in {c}',
   b0:'Boiling', b1:'Hot', b2:'Warm', b3:'Lukewarm', b4:'Cold', b5:'Ice cold',
   k_s:'Street', k_c:'Place of worship', k_m:'Museum', k_h:'Monument', k_t:'Station', k_p:'Park or sports ground', k_f:'Food and drink', k_e:'School', k_a:'Public building', k_b:'Building',
-  h_q_side:'Direction', h_q_dist:'Distance', h_q_hood:'Quarter', h_q_pc:'Postcode', h_q_near:'Close to', h_q_circle:'Search area', huntScanning:'Scanning...', huntScanFail:'Scan failed, try again',
+  h_q_side:'Direction', h_q_dist:'Distance', h_q_hood:'Quarter', h_q_pc:'Postcode', h_q_near:'Close to', h_q_circle:'Search area', huntScanning:'Scanning...',
   qSide:'In the {d}', qDist:'About {m} m from the middle', qCircle:'Inside the circle on the map',
   o0:'north', o1:'northeast', o2:'east', o3:'southeast', o4:'south', o5:'southwest', o6:'west', o7:'northwest',
   md_map:'Guess the country from a satellite view.', md_street:'Guess the country from a street photo.', md_dutch:'Guess which Dutch town this is.', md_hunt:'Find a street or building. Each tap shows what is there and how warm you are.',
@@ -2802,24 +2802,47 @@ function nlHintValue(k, id, loc){
 /* ================= STRAATJACHT ================= */
 // Tik op de kaart = scan: je ziet de naam van wat daar ligt en hoe warm je zit. Namen komen van OpenStreetMap via Nominatim,
 // met maximaal een verzoek per seconde per speler (hun gebruiksregels). Geen key nodig.
+// Afstand en warmte rekent de speler zelf uit (het doel staat in de ronde), dus een scan is meteen klaar. Alleen de naam komt van internet.
+// Wachtrij: de pauze telt vanaf het begin van het vorige verzoek, en een scan (fast) gaat voor achtergrondwerk (volgende ronde opzoeken, host checks).
 const metres = (lat1, lng1, lat2, lng2) => Math.hypot((lat2-lat1)*110570, (lng2-lng1)*111320*Math.cos((lat1+lat2)*Math.PI/360));
 const R5 = x => Math.round(x*1e5)/1e5;
 const NOM = 'https://nominatim.openstreetmap.org';
-let nomQueue = Promise.resolve();
-const nomCache = new Map();
-function nomGet(path){
+const nomWait = [], nomCache = new Map();
+let nomLast = 0, nomTimer = null;
+const getJson = (url, ms) => fetch(url, AbortSignal.timeout ? { signal:AbortSignal.timeout(ms) } : {}).then(res => { if (!res.ok) throw new Error('http ' + res.status); return res.json(); });
+function nomPump(){
+  if (nomTimer || !nomWait.length) return;
+  const wait = nomLast + CONFIG.hunt.gapMs - Date.now();
+  if (wait > 0){ nomTimer = setTimeout(() => { nomTimer = null; nomPump(); }, wait); return; }
+  const i = nomWait.findIndex(x => x.fast), job = nomWait.splice(Math.max(0, i), 1)[0];
+  nomLast = Date.now(); job.run(); nomPump();
+}
+function nomGet(path, fast){
   if (nomCache.has(path)) return nomCache.get(path);
-  const p = nomQueue.then(async () => {
-    const res = await fetch(`${NOM}${path}&format=jsonv2&addressdetails=1&accept-language=nl`, AbortSignal.timeout ? { signal:AbortSignal.timeout(CONFIG.hunt.timeoutMs) } : {});
-    if (!res.ok) throw new Error('nominatim ' + res.status);
-    return res.json();
+  const p = new Promise((ok, no) => {
+    nomWait.push({ fast, run: () => getJson(`${NOM}${path}&format=jsonv2&addressdetails=1&accept-language=nl`, fast ? CONFIG.hunt.tapMs : CONFIG.hunt.timeoutMs).then(ok, no) });
+    nomPump();
   });
-  nomQueue = p.catch(()=>{}).then(() => new Promise(r => setTimeout(r, CONFIG.hunt.gapMs)));
   if (nomCache.size > 300) nomCache.clear();
   nomCache.set(path, p); p.catch(() => nomCache.delete(path));
   return p;
 }
-const nomReverse = (lat, lng, zoom) => nomGet(`/reverse?lat=${lat}&lon=${lng}&zoom=${zoom}&polygon_geojson=1`);
+const nomReverse = (lat, lng, zoom, fast) => nomGet(`/reverse?lat=${lat}&lon=${lng}&zoom=${zoom}&polygon_geojson=1`, fast);
+// Reserve voor de naam bij een scan: Photon (komoot, ook OpenStreetMap, geen key). Alleen als Nominatim na backupMs nog niets heeft gezegd.
+// Geeft geen omtrek terug, wel naam en straat, in de vorm die huntLabel kent.
+function photonReverse(lat, lng){
+  return getJson(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1&lang=default`, CONFIG.hunt.tapMs).then(j => {
+    const f = j && j.features && j.features[0], q = (f && f.properties) || {};
+    if (!f) return { error:'none' };
+    return { name: q.name || '', category: q.osm_key || '', address: { road: q.street || (q.osm_key === 'highway' ? q.name : '') || '' } };
+  });
+}
+function huntLookup(lat, lng){
+  let done = false;
+  const nom = nomReverse(lat, lng, 18, true).then(j => (done = true, j));
+  const backup = new Promise(r => setTimeout(r, CONFIG.hunt.backupMs)).then(() => done ? Promise.reject() : photonReverse(lat, lng));
+  return Promise.any([nom, backup]);
+}
 const HUNT_ICON = { s:'road', c:'church', m:'monument', h:'monument', t:'train', p:'tree', a:'building', b:'building' };
 const HUNT_ROADS = /^(residential|living_street|pedestrian|tertiary|secondary|primary|unclassified)$/;
 const HUNT_TERMS = ['kerk','museum','station','molen','park','bibliotheek','stadhuis','theater'];
@@ -2960,7 +2983,7 @@ function huntScore(ans, r){
   return { pts: roundPts(acc, hintFactor(r, ans.hintsSeen, false), timeFactor(ans.frac)), dist, kind: dist <= c.goodM ? 'good' : dist <= rad*c.halfFrac ? 'half' : 'miss' };
 }
 // Scans gebeuren bij de speler (Nominatim), de host ziet alleen de pins. Elke nieuwe plek kost minstens één scan.
-// Een mislukte scan (geen antwoord van Nominatim) telt hier wel mee: zeldzaam en hooguit één scan te veel.
+// Elke scan telt, ook als de naam niet binnenkomt: warm of koud krijg je altijd.
 function huntCount(r, id, pin, claim){
   const all = r.pinSeen = r.pinSeen || {}, seen = all[id] = all[id] || [], key = pin.join(',');
   if (!seen.includes(key)) seen.push(key);
@@ -5097,7 +5120,7 @@ function showHuntMap(r){
   L.polyline([...ring, ring[0]], { color:'#b9a6ff', weight:2, opacity:.9, dashArray:'6 8', interactive:false }).addTo(huntLayer);
   setTimeout(()=>m.invalidateSize(), 50);
 }
-function huntReset(r){ HS = { roundId:r.id, left:r.hunt.scans, pin:null, marker:null, log:[], lastD:null, busy:false, circle:null }; }
+function huntReset(r){ HS = { roundId:r.id, left:r.hunt.scans, pin:null, marker:null, log:[], lastD:null, circle:null }; }
 const HEAT = [[91,140,255],[165,107,255],[255,95,168],[255,165,61]];
 function heatColor(x){ const p = Math.max(0, Math.min(.999, x))*(HEAT.length-1), i = Math.floor(p), f = p-i; return 'rgb(' + HEAT[i].map((v,j)=>Math.round(v+(HEAT[i+1][j]-v)*f)).join(',') + ')'; }
 const huntBand = d => d < 40 ? 0 : d < 100 ? 1 : d < 250 ? 2 : d < 500 ? 3 : d < 900 ? 4 : 5;
@@ -5111,32 +5134,37 @@ function huntLabel(j){
 }
 async function huntTap(ll){
   const r = S.round, h = r.hunt;
-  if (!HS || HS.roundId !== r.id || (myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id) || HS.busy || sabOutId === r.id) return;
+  if (!HS || HS.roundId !== r.id || (myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id) || sabOutId === r.id) return;
   const lat = R5(ll.lat), lng = R5(ll.lng), roundId = r.id, z = map.getZoom();
   if (metres(lat, lng, r.lat, r.lng) > h.rad){ toast(t('huntOutside')); return; }
+  if (Date.now() - (HS.at || 0) < 300) return;   // per ongeluk dubbel getikt: geen tweede scan
+  HS.at = Date.now();
   HS.pin = [lat, lng];
   if (HS.marker) HS.marker.setLatLng(ll); else HS.marker = L.marker(ll, { icon:huntPinIcon(), interactive:false, keyboard:false, zIndexOffset:900 }).addTo(huntLayer);
   const sendPin = () => act({ t:'pin', p:{ roundId, pin:HS.pin, scans:h.scans-HS.left } });
   if (HS.left <= 0){ sendPin(); renderHunt(); return; }
-  HS.busy = true; renderHunt();
-  let j = null;
-  try { j = await nomReverse(lat, lng, 18); } catch(e){}
-  if (!HS || HS.roundId !== roundId || !S || !S.round || S.round.id !== roundId) return;   // ronde is intussen voorbij
-  HS.busy = false;
-  if (!j){ toast(t('huntScanFail')); sendPin(); renderHunt(); return; }  // kost geen scan
+  // Meteen uitslag: afstand, richting en warmte komen uit het doel zelf. De naam volgt zodra Nominatim (of Photon) antwoordt.
+  const look = huntLookup(lat, lng);
   HS.left--;
-  const { name, road } = huntLabel(j), d = huntClosest(lat, lng, h.g).d, same = x => x && norm(x) === norm(h.n), hit = huntIsHit(h.g, d, lat, z) || same(name) || same(road);
-  const entry = { name, d:Math.round(d), band:huntBand(d), heat:huntHeat(d), dir:bearing8(lat, lng, ...huntClosestArr(lat, lng, h.g)), trend: HS.lastD == null ? null : d < HS.lastD*.97 ? 1 : d > HS.lastD*1.03 ? -1 : 0, hit };
+  const d = huntClosest(lat, lng, h.g).d, same = x => x && norm(x) === norm(h.n), hit = huntIsHit(h.g, d, lat, z);
+  const entry = { pin:[lat, lng], name:null, d:Math.round(d), band:huntBand(d), heat:huntHeat(d), dir:bearing8(lat, lng, ...huntClosestArr(lat, lng, h.g)), trend: HS.lastD == null ? null : d < HS.lastD*.97 ? 1 : d > HS.lastD*1.03 ? -1 : 0, hit };
   HS.lastD = d; HS.z = z; HS.log.push(entry);
   const color = r.difficulty === 'hard' ? '#fff' : heatColor(entry.heat);
-  if (huntLayer){
-    if (j.geojson && j.geojson.type !== 'Point') L.geoJSON(j.geojson, { style:{ color, weight:3, opacity:.9, fillColor:color, fillOpacity:.22 }, interactive:false }).addTo(huntLayer);
-    const dot = L.marker(ll, { icon:L.divIcon({ className:'', html:`<div class="scanDot" style="--c:${color}"></div>`, iconSize:[16,16], iconAnchor:[8,8] }), interactive:false, keyboard:false }).addTo(huntLayer);
-    if (name) dot.bindTooltip(esc(name), { permanent:true, direction:'top', offset:[0,-9], className:'scanTip' });
-  }
+  const dot = huntLayer && L.marker(ll, { icon:L.divIcon({ className:'', html:`<div class="scanDot" style="--c:${color}"></div>`, iconSize:[16,16], iconAnchor:[8,8] }), interactive:false, keyboard:false }).addTo(huntLayer);
   beep(r.difficulty === 'hard' ? 520 : 260 + entry.heat*760, .09, 'triangle');
-  if (hit && !myAnswer){ toast(t('huntFound')); renderHunt(); huntLock(h.n, true); return; }
-  sendPin();
+  if (hit && !myAnswer){ toast(t('huntFound')); renderHunt(); huntLock(h.n, true); }
+  else { sendPin(); renderHunt(); }
+  const j = await look.catch(() => null);
+  if (!HS || HS.roundId !== roundId || !S || !S.round || S.round.id !== roundId) return;   // ronde is intussen voorbij
+  const { name, road } = j && !j.error ? huntLabel(j) : { name:'', road:'' };
+  entry.name = name;
+  if (huntLayer && j && j.geojson && j.geojson.type !== 'Point') L.geoJSON(j.geojson, { style:{ color, weight:3, opacity:.9, fillColor:color, fillOpacity:.22 }, interactive:false }).addTo(huntLayer);
+  if (dot && name) dot.bindTooltip(esc(name), { permanent:true, direction:'top', offset:[0,-9], className:'scanTip' });
+  // Raak op naam (een ander stuk van dezelfde straat): pin terug naar deze scan en vastzetten.
+  if (!entry.hit && (same(name) || same(road)) && !myAnswer && !r.answered.includes(me.id) && sabOutId !== r.id){
+    entry.hit = true; HS.pin = entry.pin; if (HS.marker) HS.marker.setLatLng(entry.pin);
+    toast(t('huntFound')); huntLock(h.n, true);
+  }
   renderHunt();
 }
 function huntLock(name, hit){
@@ -5156,14 +5184,14 @@ function renderHunt(){
   $('#huntScans').innerHTML = Array.from({ length:h.scans }, (_, i) => `<i class="${i < HS.left ? 'on' : ''}"></i>`).join('');
   const last = HS.log[HS.log.length-1];
   let html;
-  if (HS.busy) html = `<span class="tip">${t('huntScanning')}</span>`;
-  else if (!last) html = `<span class="tip">${t('huntTip')}</span>`;
+  if (!last) html = `<span class="tip">${t('huntTip')}</span>`;
   else {
     const hard = r.difficulty === 'hard', easy = r.difficulty === 'easy';
     const trend = last.trend == null ? t('huntFirst') : t(last.trend > 0 ? 'huntWarmer' : last.trend < 0 ? 'huntColder' : 'huntSame');
     const info = hard ? trend : easy ? `<svg class="ic" style="transform:rotate(${last.dir*45}deg)"><use href="#i-arrow"/></svg>${t('b'+last.band)}, ${last.d} m` : `${t('b'+last.band)}, ${trend}`;
-    html = `<b>${esc(last.name || t('huntNoName'))}</b><small>${info}</small>` + (hard ? '' : `<div class="heat"><i style="left:${(last.heat*100).toFixed(0)}%"></i></div>`);
-    if (HS.left === 0) html = `<b>${esc(last.name || t('huntNoName'))}</b><small>${t('huntNoScans')}</small>`;
+    const label = last.name == null ? `<span class="tip">${t('huntScanning')}</span>` : esc(last.name || t('huntNoName'));
+    html = `<b>${label}</b><small>${info}</small>` + (hard ? '' : `<div class="heat"><i style="left:${(last.heat*100).toFixed(0)}%"></i></div>`);
+    if (HS.left === 0) html = `<b>${label}</b><small>${t('huntNoScans')}</small>`;
   }
   $('#huntProbe').innerHTML = html;
   $('#huntLock').disabled = !HS.pin;
