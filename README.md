@@ -364,7 +364,7 @@ Zet in de lobby **Sabotage** aan (vanaf 2 spelers). Spelers krijgen kaarten en s
 * **Varianten:** willekeurige speler (gewone rand), kies een speler (zilver), iedereen (goud).
 * **Kaarten krijgen (lader):** elke speler heeft een lader van 0 tot 100, het lege kaartje naast je hand. Hij begint op 60 en krijgt er na elke ronde 30 (koploper) tot 50 (laatste) bij, ertussen gelijkmatig. Vol is een kaart, wat over is schuift door. Hoogstens 3 kaarten in je hand: is die vol, dan blijft de lader vol staan tot er plek is.
 * **Hoe vaak:** niemand heeft een kaart in ronde 1. Over 10 rondes krijgt de koploper er 3, het midden 4 en de laatste 5 (was 5 voor iedereen). Over 5 rondes: 1 voor de koploper, 2 voor de rest (was 3). Na de laatste ronde komt er niets meer.
-* **Instellen:** `CONFIG.sab.charge` (`start`, `lead`, `last`). Hogere getallen is vaker kaarten. Wie achter staat krijgt ook vaker een sterke variant (`CONFIG.sab.odds`).
+* **Instellen:** `CONFIG.sab.charge` (`start`, `lead`, `last`). Hogere getallen is vaker kaarten. In de lobby kies je Veel (standaard) of Minder: bij Minder telt de lading voor `CONFIG.sab.less` procent (45), dus 55% minder vaak een kaart. Wie achter staat krijgt ook vaker een sterke variant (`CONFIG.sab.odds`).
 * **Spelen:** hoogstens één kaart per ronde. Tik op een kaartje naast de chatknop.
 * De tekenaar is niet te raken: een kaart die op hem wacht, wacht een ronde langer.
 * **Plunder instellen:** `CONFIG.sab.loot` is het percentage, `CONFIG.sab.maxLoot` het aantal kapers dat hetzelfde doelwit in één ronde kan raken (2, samen dus hoogstens 60%). Het doelwit ziet het aan zijn score in beeld, de buit staat op het uitslagscherm bij de punten.
