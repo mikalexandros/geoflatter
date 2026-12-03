@@ -1916,7 +1916,7 @@ const CONFIG = {
   // hintCut: alle hints gezien kost zoveel. giveaway: factor na een hint die het antwoord verklapt (naam).
   // nearShare/nearKm/nlNearKm: fout maar dichtbij, max deel en afvalafstand. latencyMs: zoveel vertraging compenseert de host.
   // resendMs: zo lang na een hostwissel mag een speler zijn eerdere antwoord met eigen tijd en hints opnieuw sturen.
-  streak: { max: 10, step: 25 },   // vuurreeks: elke goede op rij +step, vanaf max blijft de bonus vast
+  streak: { max: 10, step: 25, steal: 1 },   // vuurreeks: elke goede op rij +step, vanaf max blijft de bonus vast. steal: deel van de bonus dat naar wie je reeks breekt gaat
   score: { max: 1000, timeBase: 0.7, timeWeight: 0.3, hintCut: 0.5, giveaway: 0.1, nearShare: 0.25, nearKm: 400, nlNearKm: 10, latencyMs: 1500, resendMs: 10000 },
   zoom: { easy: 6, normal: 7, hard: 8 },
   pan:  { easy: 3, normal: 1.2, hard: 0 },
@@ -2053,7 +2053,7 @@ const I18N = {
   left:'links', right:'rechts', landlocked:'geen kust', coast:'aan zee', island:'geen landgrenzen', nbCount:'{n} buurlanden',
   pop0:'minder dan 1 miljoen', pop1:'1 tot 10 miljoen', pop2:'10 tot 50 miljoen', pop3:'50 tot 150 miljoen', pop4:'meer dan 150 miljoen',
   capLetter:'begint met {l}', nameLetter:'begint met {l}, {n} letters',
-  chat:'Chat', chatPh:'Bericht...', chatEmpty:'Nog geen berichten', emotes:'Emotes', em_hit:'Raak!', em_lost:'Waar?!', em_hurry:'Schiet op', em_splash:'Plons!', em_king:'Kaartkoning', appSettings:'Instellingen', theme:'Thema', ui_gui:'Weergave', ui_hud:'HUD', ui_size:'HUD grootte', ui_opa:'HUD doorzichtigheid', ui_acc:'Accentkleur', ui_fx:'Animaties', ui_round:'Ronde', ui_score:'Score', ui_net:'Verbinding', ui_zoom:'Zoomknoppen', ui_chat:'Chat en emotes', ui_hints:'Hints open bij start', ui_show:'Tonen in HUD', ui_reset:'Standaard herstellen', hintMin:'Houd minstens één soort aan', hintOn:'{g}: aan', hintOff:'{g}: uit', streakTip:'Vuurreeks {n}: +{b}', roundLbl:'Ronde', scoreLbl:'Score', timeLbl:'Tijd', hintsTitle:'Hints', hintNow:'Hint nu', hintNowVote:'Hint nu ({a}/{b})', hintVoted:'Wachten ({a}/{b})',
+  chat:'Chat', chatPh:'Bericht...', chatEmpty:'Nog geen berichten', emotes:'Emotes', em_hit:'Raak!', em_lost:'Waar?!', em_hurry:'Schiet op', em_splash:'Plons!', em_king:'Kaartkoning', appSettings:'Instellingen', theme:'Thema', ui_gui:'Weergave', ui_hud:'HUD', ui_size:'HUD grootte', ui_opa:'HUD doorzichtigheid', ui_acc:'Accentkleur', ui_fx:'Animaties', ui_round:'Ronde', ui_score:'Score', ui_net:'Verbinding', ui_zoom:'Zoomknoppen', ui_chat:'Chat en emotes', ui_hints:'Hints open bij start', ui_show:'Tonen in HUD', ui_reset:'Standaard herstellen', hintMin:'Houd minstens één soort aan', hintOn:'{g}: aan', hintOff:'{g}: uit', streakTip:'Vuurreeks {n}: +{b}', ssTipWon:'Reeks gebroken: +{x} van de vuurreeks van een ander', ssTipLost:'Je vuurreeks is gebroken: -{x}', roundLbl:'Ronde', scoreLbl:'Score', timeLbl:'Tijd', hintsTitle:'Hints', hintNow:'Hint nu', hintNowVote:'Hint nu ({a}/{b})', hintVoted:'Wachten ({a}/{b})',
   hintCount:'Aantal hints', hintTypes:'Soorten hints',
   dutch:'Nederland', nlPlaces:'Plaatsen', nlView:'Beeld', all:'Alle', big:'Steden', towns:'Dorpen', sat:'Satelliet', photo:'Straatbeeld',
   guessPhNl:'Plaats...', unknownNl:'Kies een plaats uit de lijst',
@@ -2138,7 +2138,7 @@ const I18N = {
    <li>Je eerste antwoord telt.</li>
    <li><b>Punten</b> per ronde, in elke modus: ${CONFIG.score.max} maal hoe goed je zit, maal je hints, maal je tijd.</li>
    <li><b>Hints</b>: de eerste is gratis. Alle hints gezien kost ${pc(CONFIG.score.hintCut)}, sterkere hints kosten meer. Dat geldt ook bij 4 of 8 hints. Na de hint met de naam zelf krijg je nog ${pc(CONFIG.score.giveaway)}.</li>
-   <li><b>Vuurreeks</b>: vanaf 2 goed op rij krijg je ${CONFIG.streak.step} extra per goede op rij. De reeks stopt bij ${CONFIG.streak.max}, daarna blijft de bonus ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Fout of geen antwoord zet hem op 0.</li>
+   <li><b>Vuurreeks</b>: vanaf 2 goed op rij krijg je ${CONFIG.streak.step} extra per goede op rij. De reeks stopt bij ${CONFIG.streak.max}, daarna blijft de bonus ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Fout of geen antwoord zet hem op 0, en wie die ronde de meeste punten haalt pakt de bonus van die reeks af (gelijk: delen).</li>
    <li><b>Tijd</b>: ${pc(CONFIG.score.timeBase)} plus ${pc(CONFIG.score.timeWeight)} van je resterende tijd.</li>
    <li><b>Fout land</b>: hoe dichter je land bij de plek ligt, hoe meer, tot ${pc(CONFIG.score.nearShare)}. Elke ${halfKm(CONFIG.score.nearKm)} km verder halveert het. Op hetzelfde moment wint goed altijd van fout.</li>
    <li><b>Makkelijk</b> is ver uitgezoomd en bewegen mag. <b>Moeilijk</b> is ver ingezoomd en niet bewegen.</li>
@@ -2187,7 +2187,7 @@ const I18N = {
   left:'left', right:'right', landlocked:'landlocked', coast:'coastal', island:'no land borders', nbCount:'{n} neighbours',
   pop0:'under 1 million', pop1:'1 to 10 million', pop2:'10 to 50 million', pop3:'50 to 150 million', pop4:'over 150 million',
   capLetter:'starts with {l}', nameLetter:'starts with {l}, {n} letters',
-  chat:'Chat', chatPh:'Message...', chatEmpty:'No messages yet', emotes:'Emotes', em_hit:'Bullseye!', em_lost:'Where?!', em_hurry:'Hurry up', em_splash:'Splash!', em_king:'Map king', appSettings:'Settings', theme:'Theme', ui_gui:'Display', ui_hud:'HUD', ui_size:'HUD size', ui_opa:'HUD opacity', ui_acc:'Accent color', ui_fx:'Animations', ui_round:'Round', ui_score:'Score', ui_net:'Connection', ui_zoom:'Zoom buttons', ui_chat:'Chat and emotes', ui_hints:'Hints open at start', ui_show:'Show in HUD', ui_reset:'Reset to default', hintMin:'Keep at least one type on', hintOn:'{g}: on', hintOff:'{g}: off', streakTip:'Fire streak {n}: +{b}', roundLbl:'Round', scoreLbl:'Score', timeLbl:'Time', hintsTitle:'Hints', hintNow:'Hint now', hintNowVote:'Hint now ({a}/{b})', hintVoted:'Waiting ({a}/{b})',
+  chat:'Chat', chatPh:'Message...', chatEmpty:'No messages yet', emotes:'Emotes', em_hit:'Bullseye!', em_lost:'Where?!', em_hurry:'Hurry up', em_splash:'Splash!', em_king:'Map king', appSettings:'Settings', theme:'Theme', ui_gui:'Display', ui_hud:'HUD', ui_size:'HUD size', ui_opa:'HUD opacity', ui_acc:'Accent color', ui_fx:'Animations', ui_round:'Round', ui_score:'Score', ui_net:'Connection', ui_zoom:'Zoom buttons', ui_chat:'Chat and emotes', ui_hints:'Hints open at start', ui_show:'Show in HUD', ui_reset:'Reset to default', hintMin:'Keep at least one type on', hintOn:'{g}: on', hintOff:'{g}: off', streakTip:'Fire streak {n}: +{b}', ssTipWon:'Streak broken: +{x} from someone else\'s fire streak', ssTipLost:'Your fire streak was broken: -{x}', roundLbl:'Round', scoreLbl:'Score', timeLbl:'Time', hintsTitle:'Hints', hintNow:'Hint now', hintNowVote:'Hint now ({a}/{b})', hintVoted:'Waiting ({a}/{b})',
   hintCount:'Number of hints', hintTypes:'Hint types',
   dutch:'Netherlands', nlPlaces:'Places', nlView:'View', all:'All', big:'Cities', towns:'Villages', sat:'Satellite', photo:'Street view',
   guessPhNl:'Place...', unknownNl:'Pick a place from the list',
@@ -2272,7 +2272,7 @@ const I18N = {
    <li>Your first answer counts.</li>
    <li><b>Points</b> per round, in every mode: ${CONFIG.score.max} times how close you are, times your hints, times your time.</li>
    <li><b>Hints</b>: the first is free. Seeing all hints costs ${pc(CONFIG.score.hintCut)}, stronger hints cost more. Same with 4 or 8 hints. After the hint that shows the name itself you get ${pc(CONFIG.score.giveaway)}.</li>
-   <li><b>Fire streak</b>: from 2 right in a row you get ${CONFIG.streak.step} extra per right answer in a row. The streak caps at ${CONFIG.streak.max}, after that the bonus stays ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Wrong or no answer resets it to 0.</li>
+   <li><b>Fire streak</b>: from 2 right in a row you get ${CONFIG.streak.step} extra per right answer in a row. The streak caps at ${CONFIG.streak.max}, after that the bonus stays ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Wrong or no answer resets it to 0, and whoever scores the most points that round takes the bonus of the streak they broke (a tie shares it).</li>
    <li><b>Time</b>: ${pc(CONFIG.score.timeBase)} plus ${pc(CONFIG.score.timeWeight)} of your remaining time.</li>
    <li><b>Wrong country</b>: the closer your country is to the spot, the more, up to ${pc(CONFIG.score.nearShare)}. It halves every ${halfKm(CONFIG.score.nearKm)} km further. At the same moment, right always beats wrong.</li>
    <li><b>Easy</b> is zoomed out and moving is allowed. <b>Hard</b> is zoomed in with no moving.</li>
@@ -5229,6 +5229,22 @@ function streakBonus(p, kind){
   p.stk = kind === 'good' ? Math.min(C.max, (p.stk || 0) + 1) : 0;
   return p.stk >= 2 ? C.step * (p.stk - 1) : 0;
 }
+// Reeks breken: had iemand een bonus (reeks vanaf 2) en is die reeks nu op 0 gezet, dan gaat die bonus (steal) naar wie de ronde met meer punten
+// won dan hij: de speler met de meeste punten, bij gelijk delen ze. Is er niemand die hem versloeg, dan vervalt de bonus zonder dief.
+// fin: per speler { s, had }, vóór Plunder. Uitkomst per speler: lost en got, de punten zijn nog niet verwerkt.
+function streakSteal(fin){
+  const C = CONFIG.streak, out = {}, at = id => out[id] = out[id] || { lost: 0, got: 0 };
+  for (const [vid, f] of Object.entries(fin)){
+    if (f.had < 2 || f.s.kind === 'good') continue;
+    const n = Math.round(C.step * (f.had - 1) * C.steal); if (!n) continue;
+    const top = Math.max(...Object.entries(fin).filter(([id]) => id !== vid).map(([, x]) => x.s.pts));
+    const by = Object.entries(fin).filter(([id, x]) => id !== vid && x.s.pts === top && top > f.s.pts).map(([id]) => id);
+    if (!by.length) continue;
+    at(vid).lost += n;
+    for (const id of by) at(id).got += Math.round(n / by.length);
+  }
+  return out;
+}
 /* ================= BLITZ ================= */
 // Eén ronde van CONFIG.blitz.ms. De host maakt een rij landen; iedereen werkt dezelfde rij in eigen tempo af.
 // Per vraag k: 'f' vlag of 's' silhouet. Voortgang per speler in blitz.p: i (bij welke vraag), ok, sk (overgeslagen), log ('o' goed, 's' overgeslagen).
@@ -5300,13 +5316,15 @@ function endRound(){
     let s = base[p.id];
     const win = p.id === winner ? CONFIG.duel.win : 0, cl = p.id === closest ? CONFIG.drop.closest : 0;
     if (mult !== 1 || win || cl) s = { ...s, pts: Math.round((s.pts + win + cl) * mult) };   // toernooifinale telt dubbel, duel: bonus en inzet, Capital Drop: dichtst bij
-    const sb = streakBonus(p, s.kind); if (sb) s = { ...s, pts: s.pts + sb };
-    fin[p.id] = { s, win, sb, cl };
+    const had = p.stk || 0, sb = streakBonus(p, s.kind); if (sb) s = { ...s, pts: s.pts + sb };
+    fin[p.id] = { s, win, sb, cl, had };
   }
+  const stolen = streakSteal(fin);   // wie een reeks breekt pakt de bonus van die reeks
   const loot = sabLoot(r, fin);   // Plunder: buit verdelen
   const rows = H.players.map(p => {
-    const a = p.id === by ? undefined : ansOf(p), { win, sb, cl } = fin[p.id], pl = loot[p.id];
+    const a = p.id === by ? undefined : ansOf(p), { win, sb, cl } = fin[p.id], pl = loot[p.id], ss = stolen[p.id];
     let s = fin[p.id].s;
+    if (ss) s = { ...s, pts: s.pts - ss.lost + ss.got };
     if (pl) s = { ...s, pts: s.pts - pl.lost + pl.got };
     p.score += s.pts;
     if (H.settings.mode === 'tour'){ p.bm = p.bm || {}; p.bm[r.mode] = (p.bm[r.mode] || 0) + s.pts; }
@@ -5314,7 +5332,7 @@ function endRound(){
     if (s.pts > p.best) p.best = s.pts;
     return { id:p.id, guess: a && !pinMode ? a.code : null, ms: a ? a.ms : null, hints: a ? a.hintsSeen : null, pts: s.pts, kind: s.kind, total: p.score, order: a ? a.order : 99, pin: a && pinMode && !r.trace ? a.pin : null, dist: pinMode && !r.trace ? s.dist : null, scans: a && r.hunt ? a.scans : null,
       ring: r.darts || r.drop ? s.ring : null, dbl: !!(r.darts && a && a.dbl), drew: s.drew || null, ...(win ? { win } : {}), ...(cl ? { cl } : {}), ...(p.stk >= 2 ? { stk: p.stk, sb } : {}),
-      ...(r.trace ? { tr: a && a.tr ? a.tr : null, pct: s.pct != null ? s.pct : null } : {}), ...(r.ac && r.ac[p.id] ? { ac: r.ac[p.id] } : {}), ...(pl ? { pl } : {}) };
+      ...(r.trace ? { tr: a && a.tr ? a.tr : null, pct: s.pct != null ? s.pct : null } : {}), ...(r.ac && r.ac[p.id] ? { ac: r.ac[p.id] } : {}), ...(pl ? { pl } : {}), ...(ss ? { ss } : {}) };
   }).sort((a,b)=> b.pts-a.pts || a.order-b.order);
   const mid = r.hunt ? huntMid(r.hunt.g) : [r.lat, r.lng];
   H.result = { roundId: r.id, n: r.n, mode: r.mode, final: !!r.final, code: r.code, lat: mid[0], lng: mid[1], photo: r.photo, rows, last: H.roundN >= roundsOf(H.settings), nextAt: CONFIG.resultAutoMs, darts: !!r.darts,
@@ -6372,6 +6390,9 @@ function renderResult(){
   // Plunder: wat een speler deze ronde aan buit kreeg of inleverde. Het staat al in de punten van de rij verwerkt.
   const plTag = (n, lost) => n ? `<span class="fbadge plu${lost ? ' lost' : ''}" title="${esc(t(lost ? 'plTipLost' : 'plTipWon', { x: n }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-pl"/></svg><small>${lost ? '-' : '+'}${n}</small></span>` : '';
   const plBadge = pl => pl ? plTag(pl.got) + plTag(pl.lost, true) : '';
+  // Reeks gebroken: de bonus van een gebroken vuurreeks, naar wie de ronde won. Zit al in de punten van de rij.
+  const ssTag = (n, lost) => n ? `<span class="fbadge ss${lost ? ' lost' : ''}" title="${esc(t(lost ? 'ssTipLost' : 'ssTipWon', { x: n }))}">${flameHtml(lost ? 0 : 6)}<small>${lost ? '-' : '+'}${n}</small></span>` : '';
+  const ssBadge = ss => ss ? ssTag(ss.got) + ssTag(ss.lost, true) : '';
   $('#resBody').innerHTML = R.rows.map((row, i) => {
     const p = playerById(row.id) || { name:'?', color:'#888' };
     const g = row.bz ? `<span class="${row.kind}">${esc(t('bzRes', { a: row.bz.ok, b: row.bz.sk }))}</span>` : R.trace ? (row.tr ? `<span class="${row.kind}">${esc(t('traceMatch', { p: row.pct || 0 }))}</span>` : `<span class="sub">${t('noAnswer')}</span>`)
@@ -6380,7 +6401,7 @@ function renderResult(){
       : row.dist != null && R.drop ? `<span class="${row.kind}">${row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB')} km</span>${row.cl ? ` <b class="x2">${esc(t('dropClosest', { n: row.cl }))}</b>` : ''}`
       : row.dist != null ? `<span class="${row.kind}">${row.dist} m</span>`
       : row.guess ? `<span class="${row.kind}">${flagImg(row.guess,20)}${esc(cname(row.guess))}</span>` : `<span class="sub">${t('noAnswer')}</span>`;
-    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}${row.fast ? `<span class="fbadge fast" title="${esc(t('fastTip', { n: row.fast }))}"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><small>+${row.fast}</small></span>` : ''}${row.ac ? `<span class="fbadge acpen" title="${esc(t('acTip', { n: row.ac }))}">-${row.ac}</span>` : ''}${plBadge(row.pl)}</td><td class="n">${row.total}</td></tr>`;
+    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}${row.fast ? `<span class="fbadge fast" title="${esc(t('fastTip', { n: row.fast }))}"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><small>+${row.fast}</small></span>` : ''}${row.ac ? `<span class="fbadge acpen" title="${esc(t('acTip', { n: row.ac }))}">-${row.ac}</span>` : ''}${plBadge(row.pl)}${ssBadge(row.ss)}</td><td class="n">${row.total}</td></tr>`;
   }).join('');
   const host = isMeHost();
   $('#nextBtn').style.display = host ? '' : 'none';
