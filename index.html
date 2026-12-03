@@ -693,7 +693,14 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%) translateY(calc(-100% - 40px));z-index:3000;background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 16px;transition:transform .3s;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:var(--shadow-up)}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .leaflet-container{font-family:var(--font);background:#131618}
-.areaRing{width:100%;height:100%;border:3px solid #ffb48f;border-radius:50%;box-sizing:border-box;pointer-events:none;background:rgba(232,85,42,.1);box-shadow:0 0 0 2px rgba(14,14,12,.7),inset 0 0 0 2px rgba(14,14,12,.7)}
+.areaRing{position:relative;width:100%;height:100%;border:2px solid #ffb48f;border-radius:50%;box-sizing:border-box;pointer-events:none;background:rgba(232,85,42,.08);box-shadow:0 0 0 1.5px rgba(14,14,12,.65),inset 0 0 0 1.5px rgba(14,14,12,.65)}
+.areaRing.tight{border-color:transparent;background:none;box-shadow:none}
+/* Zonder ring (grens vlakbij) pulst de speld een paar keer, zodat je hem op de satellietfoto vindt. */
+.areaRing.tight i::after{content:'';position:absolute;inset:-6px;border:2px solid #ffb48f;border-radius:50%;opacity:0;animation:ringPing 1.6s ease-out 3}
+@keyframes ringPing{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+[data-fx=off] .areaRing.tight i::after{animation:none}
+@media (prefers-reduced-motion:reduce){.areaRing.tight i::after{animation:none}}
+.areaRing i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#e8552a;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1.5px rgba(14,14,12,.7),0 1px 4px rgba(0,0,0,.5)}
 .leaflet-control-attribution{font-size:9px!important;background:var(--glass)!important;color:var(--mute)!important;border-radius:4px 0 0 0}
 .leaflet-control-attribution a{color:var(--mute)!important}
 /* In het spel staat de bronvermelding boven: onderin ligt het paneel eroverheen. */
@@ -2370,18 +2377,59 @@ function countryPool(s, used){
   return pool.length ? pool : Object.keys(GEO).filter(fits);
 }
 const pickCountry = (s, pool) => s.weighting==='area' ? pickWeighted(pool, c=>GEO[c].area) : rnd(pool);
-function pointIn(code){
+// wantKm: liefst een plek met zoveel ruimte tot de grens, zodat de ring op de kaart helemaal in het land valt.
+// Lukt dat niet binnen een paar pogingen (klein land, smalle strook), dan de ruimste plek die we vonden.
+function pointIn(code, wantKm = 0){
   const poly = pickWeighted(GEO[code].polys, p=>p.area), [a,b,c,d] = poly.bbox;
-  for (let i=0;i<200;i++){
+  let best = null, bd = -1, n = 0;
+  for (let i=0;i<200 && n<12;i++){
     const lng = a + Math.random()*(c-a), lat = b + Math.random()*(d-b);
-    if (inPoly(lng, lat, poly)) return { code, lat:+lat.toFixed(4), lng:+lng.toFixed(4), poly };
+    if (!inPoly(lng, lat, poly)) continue;
+    n++;
+    const e = wantKm ? edgeKm(lat, lng, poly) : 0;
+    if (e > bd){ bd = e; best = { code, lat:+lat.toFixed(4), lng:+lng.toFixed(4), poly }; }
+    if (e >= wantKm) break;
   }
-  return null;
+  return best;
 }
+// Afstand in km van een punt tot de dichtstbijzijnde rand van een deel (buitenrand en gaten), plat benaderd rond het punt.
+function edgeKm(lat, lng, p){
+  const kx = 111.32*Math.cos(lat*Math.PI/180), ky = 110.57;
+  let best = Infinity;
+  for (const ring of p.rings) for (let i=0, j=ring.length-1; i<ring.length; j=i++){
+    const ax = (ring[j][0]-lng)*kx, ay = (ring[j][1]-lat)*ky, dx = (ring[i][0]-ring[j][0])*kx, dy = (ring[i][1]-ring[j][1])*ky, l2 = dx*dx + dy*dy;
+    const t = l2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy)/l2)) : 0, d = Math.hypot(ax + t*dx, ay + t*dy);
+    if (d < best) best = d;
+  }
+  return best;
+}
+// Km per schermpixel op dit zoomniveau en deze breedte (webmercator, 256px tegels).
+const kmPerPx = (zoom, lat) => 156.543*Math.cos(lat*Math.PI/180)/Math.pow(2, zoom);
+// Hoe groot de ring om de plek mag zijn: alles binnen die straal hoort bij hetzelfde antwoord.
+// Land: tot de grens of kust. Plaats in Nederland: tot waar een andere plaats dichterbij ligt, en niet over de landsgrens.
+function ringKm(code, lat, lng){
+  const city = CITIES[code];
+  if (city){
+    const kx = 111.32*Math.cos(lat*Math.PI/180), ky = 110.57, ax = (city.lng-lng)*kx, ay = (city.lat-lat)*ky;
+    let r = Infinity;
+    for (const o of CITY_LIST){
+      if (o === city) continue;
+      const bx = (o.lng-lng)*kx, by = (o.lat-lat)*ky, ab = Math.hypot(bx-ax, by-ay);
+      if (ab) r = Math.min(r, (bx*bx + by*by - ax*ax - ay*ay)/(2*ab));
+    }
+    const nl = GEO.NL && GEO.NL.polys.find(p => inPoly(lng, lat, p));
+    if (nl) r = Math.min(r, edgeKm(lat, lng, nl));
+    return Math.max(0, r === Infinity ? 0 : r);
+  }
+  const g = GEO[code], p = g && g.polys.find(p => inPoly(lng, lat, p));
+  return p ? edgeKm(lat, lng, p) : 0;
+}
+// De ring op de kaart is RING_PX breed (straal) of kleiner als de grens dichterbij ligt. Bij het kiezen van een plek mikken we op zoveel ruimte.
+const RING_PX = 44, ringWant = (zoom, lat) => RING_PX*kmPerPx(zoom, lat);
 function randomLocation(s, used){
   let pool = countryPool(s, used);
   while (pool.length){
-    const code = pickCountry(s, pool), spot = pointIn(code);
+    const code = pickCountry(s, pool), g = GEO[code], spot = pointIn(code, ringWant(CONFIG.zoom[s.difficulty], (g.polys[0].bbox[1] + g.polys[0].bbox[3])/2));
     if (spot) return spot;
     pool = pool.filter(x=>x!==code);
   }
@@ -2733,18 +2781,27 @@ function nlPool(s, used){
   return pool.length ? pool : base;
 }
 // Willekeurige plek rond de plaats, zo dat de plaats ook echt de dichtstbijzijnde is.
-function nlSpot(city){
+// wantKm: liefst een plek waar de ring op de kaart helemaal binnen het gebied van deze plaats valt (zie ringKm).
+function nlSpot(city, wantKm = 0){
   const radius = Math.min(5, Math.max(0.8, 0.6 + Math.sqrt(city.pop)*0.25));
-  for (let i=0; i<40; i++){
+  let best = null, bd = -1, n = 0;
+  for (let i=0; i<40 && n<10; i++){
     const a = Math.random()*2*Math.PI, d = radius*Math.sqrt(Math.random());
     const lat = city.lat + d*Math.sin(a)/110.57, lng = city.lng + d*Math.cos(a)/(111.32*Math.cos(city.lat*Math.PI/180));
-    if (nlOnLand(lng, lat) && nlNearest(lat, lng).id === city.id) return { code: city.id, lat:+lat.toFixed(4), lng:+lng.toFixed(4) };
+    if (!nlOnLand(lng, lat) || nlNearest(lat, lng).id !== city.id) continue;
+    n++;
+    const spot = { code: city.id, lat:+lat.toFixed(4), lng:+lng.toFixed(4) };
+    if (!wantKm) return spot;
+    const e = ringKm(city.id, spot.lat, spot.lng);
+    if (e > bd){ bd = e; best = spot; }
+    if (e >= wantKm) break;
   }
-  return { code: city.id, lat: city.lat, lng: city.lng };
+  return best || { code: city.id, lat: city.lat, lng: city.lng };
 }
 function nlLocation(s, used){
   const pool = nlPool(s, used);
-  return nlSpot(pickWeighted(pool, c => Math.sqrt(c.pop) + 1));
+  const city = pickWeighted(pool, c => Math.sqrt(c.pop) + 1);
+  return nlSpot(city, ringWant(CONFIG.nl.zoom[s.difficulty], city.lat));
 }
 async function nlPhotoNear(city){
   const r = CONFIG.nl.photoRadius, dl = r / Math.cos(city.lat*Math.PI/180);
@@ -4450,6 +4507,7 @@ async function nextRound(){
     hunt: loc.hunt || null, darts, pins: {}, shape: shape ? shapeSpec(s.difficulty) : null, trace: trace ? traceSpec(s.difficulty, loc.code) : null, duel: duelStake(H.roundN, total),
     // Tekenaar: makkelijk met de echte vlag als voorbeeld, moeilijk alleen de kwast (geen rechthoek of rondje).
     draw: drawer ? { by:drawer.id, ref:s.difficulty === 'easy', brush:s.difficulty === 'hard' } : null,
+    ring: loc.hunt || shape || drawer || trace ? 0 : +ringKm(loc.code, loc.lat, loc.lng).toFixed(3),
     zoom: loc.hunt ? 14 : (nl ? CONFIG.nl.zoom : CONFIG.zoom)[s.difficulty], pan: loc.hunt ? 1 : shape || drawer || trace ? 0 : (nl ? CONFIG.nl.pan : CONFIG.pan)[s.difficulty], difficulty: s.difficulty,
     durationMs, hintIntervalMs, hintTotal, hintKeys, hints: [], startAt: now(), answers: {}, order: 0, forced: 0, wants: {}, skips: {}, redo: !!H.redo };
   H.redo = false;
@@ -4842,7 +4900,7 @@ function publicState(){
     // Sabotage: hand (cards), lader (ch), in welke ronde je voor het laatst speelde (played), wat op de volgende ronde wacht (fx) en de tellers voor het eindscherm.
     players: H.players.map(({id,peerId,name,color,avatar,joinIdx,score,connected,correct,best,fastest,op,bm,drew,drewAt,cards,played,fx,sp,sh,ch,stk}) => ({id,peerId,name,color,avatar,joinIdx,score,connected,correct,best,fastest,op:!!op,stk:stk||0,...(bm ? {bm} : {}),...(drew ? {drew,drewAt} : {}),
       ...(sab ? { cards: cards || [], ch: ch ?? CONFIG.sab.charge.start, played: played || 0, fx: fx || [], sp: sp || 0, sh: sh || 0 } : {})})),
-    round: r ? { id:r.id, n:r.n, mode:r.mode, continent:r.continent, final:!!r.final, lat:r.lat, lng:r.lng, photo:r.photo, hunt:r.hunt||null, darts:!!r.darts, shape:r.shape||null, trace:r.trace||null, duel:r.duel||null, draw:r.draw||null, drawN: r.draw && DR && DR.roundId === r.id ? DR.ops.length : 0, zoom:r.zoom, pan:r.pan, difficulty:r.difficulty, durationMs:r.durationMs, hintIntervalMs:r.hintIntervalMs, hintTotal:r.hintTotal, ...(r.blitz ? { blitz:r.blitz } : {}),
+    round: r ? { id:r.id, n:r.n, mode:r.mode, continent:r.continent, final:!!r.final, lat:r.lat, lng:r.lng, photo:r.photo, hunt:r.hunt||null, darts:!!r.darts, shape:r.shape||null, trace:r.trace||null, duel:r.duel||null, draw:r.draw||null, drawN: r.draw && DR && DR.roundId === r.id ? DR.ops.length : 0, ring:r.ring||0, zoom:r.zoom, pan:r.pan, difficulty:r.difficulty, durationMs:r.durationMs, hintIntervalMs:r.hintIntervalMs, hintTotal:r.hintTotal, ...(r.blitz ? { blitz:r.blitz } : {}),
       hints: r.hints, remainingMs: Math.max(0, r.durationMs - (now()-r.startAt)), answered: Object.keys(r.answers), wants: Object.keys(r.wants||{}), skips: Object.keys(r.skips||{}), redo: !!r.redo,
       ...(r.fx ? { fx: r.fx, alt: r.alt || {} } : {}) } : null,
     ...(sab && H.ev && H.ev.length ? { ev: H.ev } : {}),
@@ -5056,9 +5114,14 @@ function showMap(r){
   m.invalidateSize();
   m.setMinZoom(0); m.setMaxZoom(18); m.setMaxBounds(null);
   m.setView([r.lat, r.lng], r.zoom, { animate:false });
-  // Ring om de exacte plek. Gewone HTML-laag (geen vectorlaag, die kan onzichtbaar blijven) die met het zoomniveau meeschaalt.
+  // Speld op de exacte plek, met een ring die met de kaart meeschaalt maar nooit over de grens van het antwoord gaat:
+  // alles binnen de ring is hetzelfde land of dezelfde plaats. Gewone HTML-laag (geen vectorlaag, die kan onzichtbaar blijven).
   if (areaRing){ areaRing.remove(); areaRing = null; }
-  const R0 = 80, ringIcon = () => { const d = Math.round(2*R0*Math.pow(2, m.getZoom() - r.zoom)); return L.divIcon({ className:'', html:'<div class="areaRing"></div>', iconSize:[d,d], iconAnchor:[d/2,d/2] }); };
+  const ringIcon = () => {
+    const z = m.getZoom(), safe = r.ring ? 0.92*r.ring/kmPerPx(z, r.lat) : Infinity, px = Math.min(RING_PX*Math.pow(2, z - r.zoom), RING_PX*1.6, safe);
+    const d = 2*Math.max(9, Math.round(px)), tight = px < 14;
+    return L.divIcon({ className:'', html:`<div class="areaRing${tight ? ' tight' : ''}"><i></i></div>`, iconSize:[d,d], iconAnchor:[d/2,d/2] });
+  };
   areaRing = L.marker([r.lat, r.lng], { icon: ringIcon(), interactive:false, keyboard:false, zIndexOffset:500 }).addTo(m);
   if (m._ringFix) m.off('zoom zoomend', m._ringFix);
   m._ringFix = () => { if (areaRing) areaRing.setIcon(ringIcon()); }; m.on('zoom zoomend', m._ringFix);
