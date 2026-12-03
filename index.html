@@ -2070,10 +2070,12 @@ const CONFIG = {
   duel: { win: 200, rise: 2, step: .25 },
   // Wedden (experimenteel, vanaf drie spelers): ms: zo lang heeft de wedder om te kiezen, daarna kiest het spel. x: "wel geraden" en gelijk = x keer de punten van de rader.
   // "Niet geraden" en gelijk = de punten van de tekenaar. min: een goede inzet levert altijd minstens zoveel op. max: punten van de tekenaar bij een tekening die helemaal klopt.
-  // Gelijkenis: tekening en echte vlag op een raster van grid breed, elke pixel naar de kwastkleuren. near: een kwastkleur telt als goed tot zoveel keer de afstand van de dichtstbijzijnde
-  // (donkerrood mag rood zijn). tol: zoveel pixels mag een rand verschoven zijn. Daarna gaat eraf wat een vel in één kleur al zou halen, zodat een leeg vel 0 is.
+  // Gelijkenis (zie betSim): tekening en echte vlag op een raster van grid vakjes breed, elk vakje sub x sub pixels, elke pixel naar de kwastkleuren.
+  // near: een kwastkleur telt als goed tot zoveel keer de afstand van de dichtstbijzijnde (donkerrood mag rood zijn). cut: een kleur onder dit deel van het vel telt niet (randjes).
+  // wmin: per kleur de overlap; een kleur weegt even zwaar als de rest vanaf dit deel van het vel, kleiner weegt minder. scales: [straal in vakjes, gewicht], fijn voor vormen, grof voor de indeling.
+  // Eraf gaat wat een leeg vel al haalt, en minstens one keer wat het beste vel in één kleur haalt.
   // full en pow: punten = max x (gelijkenis / full) tot de macht pow, hoogstens max (een wapen in het midden hoef je niet te tekenen). good, half: zo'n gelijkenis telt als goed of half.
-  bet: { ms: 15000, x: 1.5, min: 100, max: 1000, grid: 75, tol: 2, near: 1.35, full: .85, pow: 1.2, good: .6, half: .3 },
+  bet: { ms: 15000, x: 1.5, min: 100, max: 1000, grid: 75, sub: 4, near: 1.35, cut: .01, wmin: .2, scales: [[1, .4], [4, .3], [10, .3]], one: .5, full: .8, pow: 1.3, good: .6, half: .3 },
   // Uit het hoofd: iedereen tekent dezelfde vlag op een eigen vel, de punten komen uit dezelfde gelijkenis als bij Wedden (CONFIG.bet).
   // De tekening gaat in haar geheel naar de host en naar het uitslagscherm, dus grover (step) en kleiner (maxPts punten, maxOps stukjes) dan bij Tekenen.
   memo: { step: 8, maxPts: 3000, maxOps: 400 },
@@ -3962,32 +3964,103 @@ function betLab(r, g, b){
   return [(116*y - 16) / 2, 500*(x - y), 200*(y - z)];
 }
 const BET_PAL = DRAW_HEX.map(h => betLab(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))));
-const betDist = (r, g, b, q) => { const p = betLab(r, g, b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
-// Welke kwastkleuren bij deze pixel passen, als bits. near 1: alleen de dichtstbijzijnde.
+// Welke kwastkleuren bij deze kleur passen, als bits. near 1: alleen de dichtstbijzijnde. Per kleur onthouden: een vlag of tekening heeft er maar een paar.
+const BET_BITS = new Map();
 function betBits(d, i, near){
-  const ds = BET_PAL.map(q => betDist(d[i], d[i+1], d[i+2], q)), lim = Math.min(...ds) * near + (near > 1 ? 10 : 0);
-  return ds.reduce((a, x, k) => x <= lim ? a | 1 << k : a, 0);
+  const key = (d[i] << 16 | d[i+1] << 8 | d[i+2]) * 2 + (near > 1 ? 1 : 0);
+  let b = BET_BITS.get(key);
+  if (b == null){
+    const p = betLab(d[i], d[i+1], d[i+2]), ds = BET_PAL.map(q => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])), lim = Math.min(...ds) * near + (near > 1 ? 10 : 0);
+    b = ds.reduce((a, x, k) => x <= lim ? a | 1 << k : a, 0);
+    if (BET_BITS.size < 1e5) BET_BITS.set(key, b);
+  }
+  return b;
 }
+// Het raster: grid vakjes breed, elk vakje sub x sub pixels. Per vakje telt het deel van elke kleur, zodat de zachte randen van het tekenen
+// en van de vlag geen eigen kleur worden.
 const betGrid = () => [CONFIG.bet.grid, Math.round(CONFIG.bet.grid * CONFIG.draw.h / CONFIG.draw.w)];
 function betCanvas(){
-  const [w, h] = betGrid(), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const [w, h] = betGrid(), q = CONFIG.bet.sub, cv = document.createElement('canvas'); cv.width = w*q; cv.height = h*q;
   const cx = cv.getContext('2d', { willReadFrequently:true });
-  cx.fillStyle = DRAW_HEX[1]; cx.fillRect(0, 0, w, h);
+  cx.fillStyle = DRAW_HEX[1]; cx.fillRect(0, 0, w*q, h*q);
   return cx;
 }
-// De echte vlag, uitgerekt naar het vel. Per pixel: de kleuren die daar of binnen tol pixels goed zijn. Laden duurt even, dus de host begint bij de start van de ronde.
+// De echte vlag, per pixel: de dichtstbijzijnde kwastkleur (lab) en de kwastkleuren die er ook voor door kunnen gaan (ok, als bits: donkerrood mag rood zijn).
+function betMask(d){
+  const n = d.length / 4, lab = new Uint8Array(n), ok = new Uint8Array(n);
+  for (let i = 0; i < n; i++){ lab[i] = 31 - Math.clz32(betBits(d, i*4, 1)); ok[i] = betBits(d, i*4, CONFIG.bet.near); }
+  return { lab, ok };
+}
+// Van pixels naar vakjes: per kleur het deel van elk vakje, daarna uitgesmeerd over rad vakjes (een vierkant venster, aan de rand korter).
+// Kleuren onder CONFIG.bet.cut van het vel tellen niet: dat zijn randjes, geen deel van de vlag.
+function betMaps(lab, rad){
+  const [w, h] = betGrid(), q = CONFIG.bet.sub, W = w*q, K = BET_PAL.length, cell = new Float32Array(K*w*h);
+  for (let i = 0; i < lab.length; i++){ const x = i % W / q | 0, y = i / W / q | 0; cell[lab[i]*w*h + y*w + x] += 1 / (q*q); }
+  const out = [];
+  for (let k = 0; k < K; k++){
+    const a = cell.subarray(k*w*h, (k+1)*w*h);
+    let sum = 0; for (let i = 0; i < w*h; i++) sum += a[i];
+    if (sum < CONFIG.bet.cut * w*h){ out.push(null); continue; }
+    if (!rad){ out.push(a); continue; }
+    const tmp = new Float32Array(w*h), b = new Float32Array(w*h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      let s = 0, n = 0;
+      for (let u = Math.max(0, x-rad); u <= Math.min(w-1, x+rad); u++){ s += a[y*w + u]; n++; }
+      tmp[y*w + x] = s / n;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      let s = 0, n = 0;
+      for (let v = Math.max(0, y-rad); v <= Math.min(h-1, y+rad); v++){ s += tmp[v*w + x]; n++; }
+      b[y*w + x] = s / n;
+    }
+    out.push(b);
+  }
+  return out;
+}
+// Gelijkenis op één schaal. Per kleur de overlap (Dice: 2 x gedeeld / (echt + getekend)). Elke kleur weegt even zwaar, alleen kleuren onder wmin van het vel minder:
+// zo telt een veld in de goede kleur, maar niet als de hele vlag. Een kleur die je tekent maar die niet in de vlag zit, telt mee als 0.
+function betScale(R, D){
+  let num = 0, den = 0;
+  for (let k = 0; k < R.length; k++){
+    const r = R[k], d = D[k]; if (!r && !d) continue;
+    const n = (r || d).length;
+    let sr = 0, sd = 0, sm = 0;
+    for (let i = 0; i < n; i++){ const a = r ? r[i] : 0, b = d ? d[i] : 0; sr += a; sd += b; sm += Math.min(a, b); }
+    const wt = Math.min(1, Math.max(sr, sd) / n / CONFIG.bet.wmin) ** .5;
+    num += wt * 2 * sm / (sr + sd); den += wt;
+  }
+  return den ? num / den : 0;
+}
+// Over alle schalen (CONFIG.bet.scales: [straal in vakjes, gewicht]). Grof telt de indeling (welke kleur waar), fijn de vormen.
+function betLayers(ref, lab){
+  let s = 0, wt = 0;
+  for (const [rad, g] of CONFIG.bet.scales){
+    const key = 'r' + rad, R = ref[key] || (ref[key] = betMaps(ref.lab, rad));
+    const v = betScale(R, betMaps(lab, rad)); s += g * v; wt += g;
+  }
+  return s / wt;
+}
+// 0 tot 1. De tekening op hetzelfde raster, elke pixel naar de dichtstbijzijnde kwastkleur; past die ook bij de echte vlag (ok), dan telt hij als de echte kleur.
+// Daarna gaat eraf wat een leeg vel al zou halen (een vlag met veel wit), zodat een leeg vel 0 is, en minstens het deel one van wat het beste vel
+// in één kleur haalt: het veld in de goede kleur levert wat op, maar het wapen erin ook. Niet te berekenen: null.
+function betSim(ref, ops){
+  if (!ref) return null;
+  try {
+    const [w, h] = betGrid(), q = CONFIG.bet.sub, cx = betCanvas(), N = w*h*q*q, lab = new Uint8Array(N);
+    cx.scale(w*q / CONFIG.draw.w, h*q / CONFIG.draw.h); drawOnCtx(cx, drawStrokes(ops).st);
+    const d = cx.getImageData(0, 0, w*q, h*q).data;
+    for (let i = 0; i < N; i++){ const k = 31 - Math.clz32(betBits(d, i*4, 1)); lab[i] = ref.ok[i] >> k & 1 ? ref.lab[i] : k; }
+    if (ref.base == null){
+      const one = k => betLayers(ref, ref.lab.map((v, i) => ref.ok[i] >> k & 1 ? v : k));
+      ref.base = Math.max(one(1), CONFIG.bet.one * Math.max(...BET_PAL.map((_, k) => one(k))));
+    }
+    const s = betLayers(ref, lab);
+    return Math.max(0, Math.min(1, (s - ref.base) / Math.max(.05, 1 - ref.base)));
+  } catch(e){ return null; }
+}
+// De echte vlag, uitgerekt naar het vel (zie betMask). Laden duurt even, dus de host begint bij de start van de ronde.
 // Lukt het laden of het uitlezen niet, dan blijft mask leeg en krijgt de tekenaar punten zoals bij Tekenen (zie betScores).
 let BF = null;
-function betMask(d, w, h){
-  const T = CONFIG.bet.tol, own = new Uint8Array(w*h), m = new Uint8Array(w*h);
-  for (let i = 0; i < w*h; i++) own[i] = betBits(d, i*4, CONFIG.bet.near);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
-    let b = 0;
-    for (let v = Math.max(0, y-T); v <= Math.min(h-1, y+T); v++) for (let u = Math.max(0, x-T); u <= Math.min(w-1, x+T); u++) b |= own[v*w + u];
-    m[y*w + x] = b;
-  }
-  return m;
-}
 function betFlag(code){
   if (BF && BF.code === code) return;
   const f = BF = { code, mask:null }, img = new Image();
@@ -3995,7 +4068,7 @@ function betFlag(code){
   // Twee bronnen: flagcdn (dezelfde vlag als op het scherm), en als die het uitlezen niet toelaat de vlaggen van flag-icons via jsDelivr.
   const c = code.toLowerCase(), srcs = [`https://flagcdn.com/w320/${c}.png`, `https://cdn.jsdelivr.net/npm/flag-icons@7/flags/4x3/${c}.svg`];
   const next = () => { if (srcs.length) img.src = srcs.shift(); };
-  img.onload = () => { try { const [w, h] = betGrid(), cx = betCanvas(); cx.drawImage(img, 0, 0, w, h); f.mask = betMask(cx.getImageData(0, 0, w, h).data, w, h); } catch(e){ next(); } };
+  img.onload = () => { try { const cx = betCanvas(), { width:w, height:h } = cx.canvas; cx.drawImage(img, 0, 0, w, h); f.mask = betMask(cx.getImageData(0, 0, w, h).data); } catch(e){ next(); } };
   img.onerror = next;
   next();
 }
@@ -4013,19 +4086,6 @@ function memoScores(r, ansOf){
   }
   if (!mask) toast(t('memoFail'));
   return out;
-}
-// 0 tot 1: het deel van het vel waar de tekening een passende kleur heeft, min wat een vel in één kleur al zou halen. Niet te berekenen: null.
-function betSim(mask, ops){
-  if (!mask) return null;
-  try {
-    const [w, h] = betGrid(), cx = betCanvas(), N = w*h, fill = new Array(BET_PAL.length).fill(0);
-    cx.scale(w / CONFIG.draw.w, h / CONFIG.draw.h); drawOnCtx(cx, drawStrokes(ops).st);
-    const d = cx.getImageData(0, 0, w, h).data;
-    let hit = 0;
-    for (let i = 0; i < N; i++){ if (mask[i] & betBits(d, i*4, 1)) hit++; for (let k = 0; k < fill.length; k++) if (mask[i] >> k & 1) fill[k]++; }
-    const base = Math.max(...fill) / N;
-    return Math.max(0, Math.min(1, (hit / N - base) / Math.max(.03, 1 - base)));
-  } catch(e){ return null; }
 }
 
 
