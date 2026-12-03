@@ -2038,10 +2038,11 @@ const CONFIG = {
   // Punten: vol binnen de roos, daarna e^(-afstand/afval). afval = falloffKm x continent (darts.scale) x diff x (1 + obscure x onbekendheid) x landgrootte.
   // Landgrootte: wortel(grootte van het land of eiland / spanKm), tussen span[0] en span[1]: 300 km ernaast is in Rusland knap en in Nederland ver mis.
   // bull: de roos als deel van de afval. marks: de ringen op de uitslagkaart liggen waar je nog dit deel van de punten krijgt. good en half: vanaf dit deel telt het als goed of half.
+  // mix: per moeilijkheid de kans dat de stad van de ronde gekozen wordt alsof het makkelijk is (hoofdsteden en wereldsteden). Afval, roos en hints blijven die van het eigen niveau.
   // closest: bonus voor wie als enige het dichtst bij zit (met minstens twee spelden, niet in een duel: daar is de rondewinst er al).
   drop: { falloffKm: 700, bull: .05, diff: { easy: 1.35, normal: 1, hard: .75 }, obscure: .8, spanKm: 700, span: [.6, 1.6], marks: [.75, .5, .25, .1], good: .7, half: .2, closest: 150,
     fame: { rank: .45, pop: .35, cap: .2, sub: .3, popMin: 2e4, popMax: 2e7 },
-    pick: { easy: { at: 1, w: .13 }, normal: { at: .62, w: .13 }, hard: { at: .36, w: .13 } }, known: .12, spread: .5 },
+    pick: { easy: { at: 1, w: .13 }, normal: { at: .62, w: .13 }, hard: { at: .36, w: .13 } }, known: .12, spread: .5, mix: { normal: .25, hard: .15 } },
   // Silhouet: welke delen van het land meedoen en hoe de vorm draait. reach: eilanden binnen reach x de grootte van het hoofddeel
   // (in graden, tussen reachMin en reachMax) doen mee, als ze minstens keep x de oppervlakte van het hoofddeel hebben.
   // rot: graden. Normaal draait tussen de twee waarden, links of rechts. Moeilijk draait willekeurig en spiegelt de helft van de keren.
@@ -3545,8 +3546,8 @@ function dropSpec(x, s){
 }
 function dropLocation(s, used){
   const pool = dropPool(s, used); if (!pool.length) return null;
-  const w = new Map(), mass = {};
-  for (const x of pool){ const v = dropWeight(x.fame, s.difficulty); w.set(x, v); mass[x.c] = (mass[x.c] || 0) + v; }
+  const w = new Map(), mass = {}, as = Math.random() < (CONFIG.drop.mix[s.difficulty] || 0) ? 'easy' : s.difficulty;   // af en toe een makkelijke stad
+  for (const x of pool){ const v = dropWeight(x.fame, as); w.set(x, v); mass[x.c] = (mass[x.c] || 0) + v; }
   for (const x of pool) w.set(x, w.get(x) * Math.pow(mass[x.c], -CONFIG.drop.spread));
   const x = pickWeighted(pool, x => w.get(x));
   return { code: x.c, lat: x.lat, lng: x.lng, drop: dropSpec(x, s) };
