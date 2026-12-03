@@ -824,6 +824,35 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 #bkIn{width:100%;min-height:62px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:10px 12px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:inherit;word-break:break-all;outline:none}
 #bkIn:focus{border-color:var(--acc)}
 .modal ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+/* Uitleg: drie tabbladen. Kop, tabs en sluitknop blijven staan, alleen de inhoud schuift. */
+#ovRules .card{height:min(85vh,640px);height:min(85dvh,640px);overflow:hidden;gap:12px}
+#rulesBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+#rulesBody::-webkit-scrollbar{display:none}
+/* Punten als som: max x raak x hints x tijd. */
+.rf{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:11px 8px 10px;margin-bottom:2px;background:var(--card2);border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink2)}
+.rf b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;letter-spacing:.015em;color:var(--acc-hi)}
+.rf i{font-style:normal;color:var(--mute)}
+/* Rijen: links het onderwerp, rechts de regel (zelfde opbouw als een hint). */
+.rr{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.rr .k{flex:none;width:88px;font-size:13px;font-weight:700;color:var(--mute)}
+.rr .v,.rm .rt,.rp{font-size:14px;line-height:1.4;color:var(--ink2)}
+.rr .v{min-width:0}
+/* Modi en extra's: het tegeltje van de modus of de kaart, de naam en de regel. */
+.rm{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rr:last-child,.rm:last-child{border-bottom:0}
+.rm .mi,.rm .sab-ic{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:4px}
+.rm .mi{color:color-mix(in srgb,var(--mc) 78%,var(--ink));background:color-mix(in srgb,var(--mc) 16%,transparent)}
+.rm .mi svg{width:26px;height:26px;fill:currentColor;stroke:none}
+.rm .mi svg.ic{width:21px;height:21px;fill:none;stroke:currentColor}
+.rm.cur .mi{color:#fff;background:var(--mc)}
+.rm .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rm .rt>b{font-size:15px;line-height:1.2;color:var(--ink)}
+.rd{display:flex;gap:7px;align-items:baseline;font-size:13px;line-height:1.35;color:var(--mute)}
+.rd b{flex:none;color:color-mix(in srgb,var(--dc) 70%,var(--ink))}
+.rd[data-val=easy]{--dc:var(--d-easy)}.rd[data-val=normal]{--dc:var(--d-normal)}.rd[data-val=hard]{--dc:var(--d-hard)}
+.rh{margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--mute)}
+.rh:first-child{margin-top:2px}
+.rp{margin:0 0 4px}
 .toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%) translateY(calc(-100% - 40px));z-index:3000;background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 16px;transition:transform .3s;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:var(--shadow-up)}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .leaflet-container{font-family:var(--font);background:#131618}
@@ -1815,6 +1844,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 <div class="ov" id="ovLoad"><div class="card"><div class="ldr" id="ovAni"></div><b id="ovText"></b><p class="sub" id="ovSub"></p><button class="btn sec" id="ovCancel" style="display:none" data-i="cancel"></button></div></div>
 <div class="ov modal" id="ovRules"><div class="card">
   <h2 data-i="rules"></h2>
+  <div class="seg" id="rulesTabs"></div>
   <div id="rulesBody"></div>
   <button class="btn pri" id="rulesClose" data-i="close"></button>
 </div></div>
@@ -2221,34 +2251,42 @@ const I18N = {
   cl0:'tropisch', cl1:'subtropisch', cl2:'gematigd', cl3:'koud', cl4:'poolgebied',
   s0:'kleiner dan 10.000 km²', s1:'10.000 tot 100.000 km²', s2:'100.000 tot 500.000 km²', s3:'500.000 tot 2 miljoen km²', s4:'groter dan 2 miljoen km²',
   curOnly:'alleen hier', curShared:'ook in {n} andere gebieden', curShared1:'ook in 1 ander gebied', nameLen:'{n} letters', borders:'{c}',
-  rulesHtml:`<ul>
-   <li>Iedereen ziet dezelfde plek, op satelliet of Street View.</li>
-   <li>Hints komen vanzelf vrij, van vaag naar concreet. <b>Hint nu</b> werkt als iedereen het wil. Hoe moeilijker, hoe minder een hint naar de naam wijst: op Moeilijk geen taal als Thai en geen Thaise baht, alleen baht.</li>
-   <li>Slechte straatfoto? <b>Andere foto</b> begint de ronde opnieuw op een andere plek, als iedereen het wil.</li>
-   <li>Je eerste antwoord telt.</li>
-   <li><b>Punten</b> per ronde, in elke modus: ${CONFIG.score.max} maal hoe goed je zit, maal je hints, maal je tijd.</li>
-   <li><b>Hints</b>: de eerste is gratis. Alle hints gezien kost ${pc(CONFIG.score.hintCut)}, sterkere hints kosten meer. Dat geldt ook bij 4 of 8 hints. Na de hint met de naam zelf krijg je nog ${pc(CONFIG.score.giveaway)}.</li>
-   <li><b>Vuurreeks</b>: vanaf 2 goed op rij krijg je ${CONFIG.streak.step} extra per goede op rij. De reeks stopt bij ${CONFIG.streak.max}, daarna blijft de bonus ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Fout of geen antwoord zet hem op 0, en wie die ronde de meeste punten haalt pakt de bonus van die reeks af (gelijk: delen).</li>
-   <li><b>Tijd</b>: ${pc(CONFIG.score.timeBase)} plus ${pc(CONFIG.score.timeWeight)} van je resterende tijd.</li>
-   <li><b>Fout land</b>: hoe dichter je land bij de plek ligt, hoe meer, tot ${pc(CONFIG.score.nearShare)}. Elke ${halfKm(CONFIG.score.nearKm)} km verder halveert het. Op hetzelfde moment wint goed altijd van fout.</li>
-   <li><b>Makkelijk</b> is ver uitgezoomd en bewegen mag. <b>Moeilijk</b> is ver ingezoomd en niet bewegen.</li>
-   <li><b>Street View</b> gebruikt beelden van Panoramax. Op moeilijk kun je niet rondkijken.</li>
-   <li><b>Nederland</b>: een willekeurige plek in Nederland, jij raadt de plaats. Dichtstbijzijnde plaats uit de lijst is het juiste antwoord. Fout telt naar afstand tot de plek, tot ${pc(CONFIG.score.nearShare)}, halveert per ${halfKm(CONFIG.score.nlNearKm)} km.</li>
-   <li><b>Street Hunt</b>: je krijgt een straat of gebouw en een kaart zonder namen. Elke tik is een scan: je ziet wat daar ligt en hoe warm je zit. Raak je het doel, dan ben je klaar. Anders telt je laatste pin: hoe dichterbij, hoe meer, in verhouding tot de grootte van het gebied. Ongebruikte scans tellen voor ${pc(CONFIG.hunt.scanShare)}. Op moeilijk krijg je minder scans en alleen warmer of kouder.</li>
-   <li><b>Darts</b>: je ziet de plek, opent de <b>kaart</b> en gooit een pijltje. Punten lopen vloeiend af met de afstand: op de wereld halveert het per ${halfKm(CONFIG.darts.falloffKm)} km. De ringen schalen met het continent (roos: wereld ${CONFIG.darts.km[0]} km, Europa ${Math.round(CONFIG.darts.km[0]*CONFIG.darts.scale.EU)} km). <b>x2</b> is dubbel of niks: roos of binnenring telt dubbel, daarbuiten krijg je 0. Alleen op makkelijk staan er namen op de kaart. Niet gegooid? Dan telt je pijltje bij het einde van de tijd, zonder tijdbonus.</li>
-   <li><b>Capital Drop</b>: je krijgt de naam van een stad en zet je speld op een lege kaart. Makkelijk geeft vooral hoofdsteden en wereldsteden, normaal ook grote steden, moeilijk vooral onbekende plaatsen. Bekende steden blijven op elk niveau af en toe komen. Wat moeilijk is volgt uit de stad zelf: inwoners, hoe groot hij op kaarten staat en of het een hoofdstad is. De roos en de ringen passen zich aan: ruimer bij een onbekende stad en in een groot land, strenger bij een bekende stad, in een klein land en op moeilijk. Binnen de roos krijg je alles, daarna lopen de punten vloeiend af. Hints (werelddeel, vlag, land, ligging) kosten punten zoals overal; op makkelijk krijg je het land meteen. Met meer spelers krijgt wie als enige het dichtst bij zit <b>+${CONFIG.drop.closest}</b>. Op moeilijk staan er geen landsgrenzen op de kaart. Niet vastgezet? Dan telt je speld bij het einde van de tijd, zonder tijdbonus.</li>
-   <li><b>Toernooi</b>: jij kiest welke modi meedoen, ${CONFIG.tour.min} tot ${CONFIG.tour.max} rondes, de volgorde, continenten en provincies. <b>Oplopend</b> gaat van makkelijk naar moeilijk. Met <b>finale</b> telt de laatste ronde dubbel. Elke ronde telt zoals in zijn eigen modus. Op het eindscherm zie je de punten per modus.</li>
-   <li><b>Silhouet</b>: je ziet alleen de omtrek van een land. <b>Makkelijk</b>: noord boven, met lengte en breedtelijnen en een schaal. <b>Normaal</b>: ${CONFIG.shape.rot[0]} tot ${CONFIG.shape.rot[1]} graden gedraaid, kleine eilanden weg. <b>Moeilijk</b>: willekeurig gedraaid, soms gespiegeld, alleen het grootste deel. Punten zoals bij Satelliet.</li>
-   <li><b>Tekenen</b>: één speler ziet de naam van een land en tekent de vlag uit het hoofd, met acht kleuren, een kwast, een rechthoek, een rondje, een emmer en een roller die de hele vlag in één kleur zet. De rest ziet de vlag ontstaan en raadt het land, met hints en punten zoals bij Satelliet: sneller is meer. De hint met de vlag vervalt. Geen letters of cijfers tekenen. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders: hoe minder het raden, hoe minder punten. Raadt minstens ${pc(CONFIG.draw.half)}, dan telt het voor de tekenaar als goed. <b>Makkelijk</b>: de tekenaar ziet de vlag als voorbeeld. <b>Moeilijk</b>: alleen de kwast en de roller, geen vormen en geen emmer. Iedereen tekent om de beurt. Met één speler wordt het Silhouet.</li>
-   <li><b>Similar</b>: iedereen ziet dezelfde landnaam en tekent de vlag uit het hoofd, elk op een eigen vel, met dezelfde kleuren en gereedschappen als bij Tekenen (de emmer alleen op makkelijk en normaal). Niemand ziet de tekening van een ander. Druk op Klaar, of teken door tot de tijd om is: dan telt wat er staat. De host vergelijkt elke tekening met de echte vlag: de goede kleuren op de goede plek. Wat een vel in één kleur al zou halen gaat eraf, dus een leeg vel is 0. De punten lopen mee met de gelijkenis, tot ${CONFIG.bet.max} bij ${pc(CONFIG.bet.full)} of meer (een wapen in het midden hoef je niet te tekenen). Vanaf ${pc(CONFIG.bet.good)} telt het als goed. Geen hints en geen tijdbonus. Bij de uitslag zie je ieders vlag naast de echte. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is, net als bij Wedden.</li>
-   <li><b>Wedden</b> (experimenteel, vanaf 3 spelers): elke ronde zijn er drie rollen, die doorschuiven. De <b>wedder</b> ziet het land en de vlag en zegt binnen ${CONFIG.bet.ms/1000} seconden of het land geraden wordt. Kiest de wedder niet, dan kiest het spel. Daarna tekent de <b>tekenaar</b> de vlag, met de echte vlag als voorbeeld, en de rest raadt het land, zonder hints. Raders krijgen punten zoals bij Tekenen: sneller is meer. De tekenaar krijgt punten voor hoe goed de tekening op de echte vlag lijkt, tot ${CONFIG.bet.max}. De wedder krijgt alleen punten bij een goede inzet: bij "wel geraden" ${String(CONFIG.bet.x).replace('.', ',')} keer de punten van de rader, bij "niet geraden" de punten van de tekenaar, en altijd minstens ${CONFIG.bet.min}. Met meer raders telt het als geraden als minstens ${pc(CONFIG.draw.half)} het land raadt. De anderen zien de inzet pas bij de uitslag. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is: het best, het middelste of het slechtst herkende derde van de vlaggen, volgens de cijfers van de Sporcle-quiz Flags of the World (ruim 14 miljoen keer gespeeld). Het aantal rondes gaat naar boven tot iedereen elke rol even vaak heeft. Valt het aantal spelers onder de 3, dan wordt het gewoon Tekenen. In een toernooi doet Wedden alleen mee met 3 of meer spelers.</li>
-   <li><b>Blitz</b>: één ronde van ${CONFIG.blitz.ms/1000} seconden. Iedereen krijgt dezelfde rij landen en werkt die in eigen tempo af. Elk goed antwoord is ${CONFIG.blitz.pts} punten, fout kost alleen tijd, overslaan mag. <b>Makkelijk</b>: vlaggen. <b>Normaal</b>: vlaggen en silhouetten door elkaar. <b>Moeilijk</b>: gedraaide silhouetten.</li>
-   <li><b>Grens trekken</b>: iedereen ziet dezelfde landnaam en een lege kaart van de omgeving: land en zee, zonder grenzen. Teken de grens van het land op de goede plek. Elke lus is een eigen vlak, dus eilanden teken je los. De host meet de overlap met het echte land: plek en grootte tellen dus mee. Zestig procent van je punten komt uit je eigen overlap, veertig procent uit hoe dicht je bij de beste tekening van de ronde zit. Geen hints en geen tijdbonus. Klaar zet je tekening vast, anders telt hij bij het einde van de tijd. <b>Makkelijk</b>: grote landen, kaart dicht op het land. <b>Moeilijk</b>: ook kleine landen, een veel ruimere kaart. Landen zonder landgrens doen niet mee.</li>
-   <li><b>Sabotage</b> zet de host aan in de lobby, vanaf 2 spelers. Kaarten komen uit je lader, het lege kaartje naast je hand. Die begint op ${CONFIG.sab.charge.start}% en krijgt er na elke ronde ${CONFIG.sab.charge.lead} tot ${CONFIG.sab.charge.last}% bij: wie achter staat het meest. Vol is een nieuwe kaart, hoogstens ${CONFIG.sab.hand} in je hand. Je speelt hoogstens één kaart per ronde. <b>Blackout</b>: het doelwit ziet de kaart niet meer. <b>Delusion</b>: de hele volgende ronde gaan de hints van het doelwit over een ander land, en dat krijgt het doelwit niet te horen. Het komt pas uit op het uitslagscherm. <b>Plunder</b>: je kaapt ${CONFIG.sab.loot}% van de punten die het doelwit die ronde haalt, ook als het al geantwoord heeft. Blackout en Plunder werken meteen, of de hele volgende ronde als je ze op het uitslagscherm speelt. Elke kaart bestaat in drie varianten: een willekeurige speler, een speler die jij kiest, of iedereen. Wie achter staat krijgt vaker een sterke variant. De tekenaar is niet te raken.</li>
-   <li><b>Citroenvloek</b> (standaard aan): zetten twee of meer spelers hun antwoord binnen ${CONFIG.lemon.ms} ms van elkaar vast, dan spat er een citroen over het scherm en verliezen ze allemaal wat de beste andere speler die ronde haalde. Is er geen andere speler, zoals met z'n tweeën, dan is het -${CONFIG.lemon.fixed}. Een speld die pas vastgaat als de tijd op is telt niet, en Blitz en de snelle ronde doen niet mee.</li>
-   <li><b>Snelle ronde</b> zet de host aan in de lobby. Na elke ronde is er ${Math.round(CONFIG.fast.chance*100)}% kans op een bonusvraag over het land (of de plaats) van die ronde: een buurland, de hoofdstad, het werelddeel, de vlag, een officiële taal of de provincie. Vier keuzes, ${CONFIG.fast.ms/1000} seconden. Goed is ${CONFIG.fast.pts/2} tot ${CONFIG.fast.pts} punten, hoe sneller hoe meer. Fout kost niets.</li>
-   <li><b>Gelijke stand</b>: meeste goed wint, daarna het snelste goede antwoord.</li>
-  </ul>`,
+  ru:{ tabs:['Basis','Modi','Extra\'s'], f:['raak','hints','tijd'], lobby:'Aan te zetten in de lobby',
+   base:[
+    ['Antwoord', 'Je eerste antwoord telt.'],
+    ['Hints', `De eerste is gratis. Alle hints gezien kost ${pc(CONFIG.score.hintCut)}, sterke hints kosten het meest. Na de naam zelf krijg je nog ${pc(CONFIG.score.giveaway)}.`],
+    ['Tijd', `Hoe sneller, hoe meer. Op de laatste seconde krijg je nog ${pc(CONFIG.score.timeBase)}.`],
+    ['Tijd op', 'Een speld, pijltje of tekening die er al staat telt gewoon mee.'],
+    ['Fout land', `Dichtbij levert nog tot ${pc(CONFIG.score.nearShare)} op. Elke ${halfKm(CONFIG.score.nearKm)} km verder halveert dat.`],
+    ['Vuurreeks', `Vanaf 2 goed op rij: +${CONFIG.streak.step} per goede, tot +${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Fout zet hem op 0 en wie die ronde wint pakt je bonus.`],
+    ['Niveau', 'Makkelijk is uitgezoomd en bewegen mag. Moeilijk is ingezoomd, zonder bewegen en met vagere hints.'],
+    ['Stemmen', '<b>Hint nu</b> en <b>Andere foto</b> werken als iedereen het wil.'],
+    ['Gelijke stand', 'Meeste goed wint, daarna het snelste goede antwoord.'],
+   ],
+   modes:{
+    map:['Raad het land op een satellietbeeld.'],
+    street:['Raad het land op een straatfoto van Panoramax.', { h:'niet rondkijken' }],
+    dutch:[`Raad de Nederlandse plaats. De dichtstbijzijnde plaats is goed. Ernaast telt naar afstand: tot ${pc(CONFIG.score.nearShare)}, halveert per ${halfKm(CONFIG.score.nlNearKm)} km.`],
+    hunt:[`Vind een straat of gebouw op een kaart zonder namen. Elke tik is een scan: je ziet wat er ligt en hoe warm je zit. Niet gevonden? Dan telt je laatste pin. Ongebruikte scans zijn ${pc(CONFIG.hunt.scanShare)} van je punten.`, { h:'minder scans, alleen warmer of kouder' }],
+    darts:[`Gooi een pijltje zo dicht mogelijk bij de plek. Op de wereldkaart halveren je punten per ${halfKm(CONFIG.darts.falloffKm)} km, op een continent sneller. <b>x2</b> is dubbel of niks: roos of binnenring telt dubbel, anders 0.`, { e:'namen op de kaart' }],
+    drop:[`Je krijgt een stad en zet je speld op een lege kaart. In de roos krijg je alles, daarna loopt het af. De roos is ruimer bij een onbekende stad en in een groot land. Wie als enige het dichtst zit krijgt +${CONFIG.drop.closest}.`, { e:'hoofdsteden en wereldsteden, het land staat erbij', h:'onbekende plaatsen, geen landsgrenzen' }],
+    shape:['Raad het land aan alleen zijn omtrek.', { e:'noord boven, met schaal', n:`${CONFIG.shape.rot[0]} tot ${CONFIG.shape.rot[1]} graden gedraaid`, h:'willekeurig gedraaid, soms gespiegeld' }],
+    draw:[`Eén speler tekent een vlag uit het hoofd, de rest raadt het land. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders. Geen letters of cijfers. Iedereen tekent om de beurt.`, { e:'de tekenaar ziet de vlag', h:'alleen kwast en roller' }],
+    memo:[`Iedereen tekent dezelfde vlag uit het hoofd, op een eigen vel. Goede kleur op de goede plek levert punten op, tot ${CONFIG.bet.max}. Een leeg of effen vel is 0. Geen hints, geen tijdbonus.`, { e:'bekende vlaggen', h:'onbekende vlaggen, geen emmer' }],
+    trace:[`Teken de grens van het land op een lege kaart. Plek en grootte tellen. ${pc(1 - CONFIG.trace.rel)} komt uit je eigen overlap, ${pc(CONFIG.trace.rel)} uit hoe dicht je bij de beste tekening zit. Eilanden teken je los. Geen hints, geen tijdbonus.`, { e:'grote landen', h:'ook kleine landen, op een ruimere kaart' }],
+    blitz:[`Eén ronde van ${CONFIG.blitz.ms/1000} seconden, iedereen dezelfde rij landen. Goed is ${CONFIG.blitz.pts} punten, fout kost alleen tijd, overslaan mag.`, { e:'vlaggen', n:'vlaggen en silhouetten', h:'gedraaide silhouetten' }],
+    bet:[`Experimenteel, vanaf 3 spelers. De wedder ziet land en vlag en zegt binnen ${CONFIG.bet.ms/1000} seconden of het land geraden wordt. De tekenaar tekent de vlag na en scoort op gelijkenis, de rest raadt zonder hints. Goed gewed is ${String(CONFIG.bet.x).replace('.', ',')} keer de punten van de rader, of bij "niet geraden" de punten van de tekenaar, en altijd minstens ${CONFIG.bet.min}. De rollen schuiven door.`, { e:'bekende vlaggen', h:'onbekende vlaggen' }],
+    tour:[`Modi door elkaar in één potje. Jij kiest welke, ${CONFIG.tour.min} tot ${CONFIG.tour.max} rondes en waar. <b>Oplopend</b> gaat van makkelijk naar moeilijk. Met <b>finale</b> telt de laatste ronde dubbel.`],
+   },
+   sab:`Vanaf 2 spelers. Je lader vult na elke ronde, het snelst als je achter staat. Vol is een kaart: hoogstens ${CONFIG.sab.hand} in je hand, één per ronde spelen. Een kaart raakt een willekeurige speler, een speler die jij kiest of iedereen.`,
+   bo:'Het doelwit ziet de kaart niet meer.',
+   de:'De volgende ronde gaan de hints van het doelwit over een ander land. Dat komt pas uit bij de uitslag.',
+   pl:`Je kaapt ${CONFIG.sab.loot}% van de punten die het doelwit die ronde haalt.`,
+   lemon:`Zetten spelers hun antwoord binnen ${CONFIG.lemon.ms} ms van elkaar vast, dan verliezen ze allemaal wat de beste andere speler die ronde haalde. Met z'n tweeën is het -${CONFIG.lemon.fixed}.`,
+   fast:`Na een ronde ${pc(CONFIG.fast.chance)} kans op een bonusvraag over dat land. Vier keuzes, ${CONFIG.fast.ms/1000} seconden. Goed is ${CONFIG.fast.pts/2} tot ${CONFIG.fast.pts} punten, fout kost niets.`,
+   duel:`Met precies 2 spelers. De rondewinnaar krijgt +${CONFIG.duel.win} en elke ronde telt zwaarder, tot x${CONFIG.duel.rise} in de laatste.`,
+   ac:`Ga je tijdens een vraag naar een ander tabblad of een andere app, dan kost dat ${CONFIG.ac.pts} punten per ${CONFIG.ac.everyMs/1000} seconden.`,
+  },
  },
  en: {
   yourName:'Name', yourColor:'Color', yourAvatar:'Avatar', av_letter:'Letter', av_angler:'Anglerfish', av_shroom:'Toadstool', av_face:'Silly face', av_wisp:'Wisp', av_snail:'Star snail', av_apple:'Apple', av_ufo:'UFO', av_duck:'Rubber duck', av_cactus:'Cactus', av_owl:'Owl', av_ghost:'Ghost', av_robot:'Robot', av_skull:'Skull', av_toast:'Toast', av_octo:'Dapper octopus', av_onion:'Crying onion', av_gnome:'Gnome', av_clog:'Clog with tulip', av_jelly:'Jellyfish', av_clops:'Cyclops', av_cloud:'Cloud in boots', av_xavi:'Xavi', av_joe:'Joe', customColor:'Pick your own color', create:'Create room', join:'Join', solo:'Solo',
@@ -2366,34 +2404,42 @@ const I18N = {
   cl0:'tropical', cl1:'subtropical', cl2:'temperate', cl3:'cold', cl4:'polar',
   s0:'under 10,000 km²', s1:'10,000 to 100,000 km²', s2:'100,000 to 500,000 km²', s3:'500,000 to 2 million km²', s4:'over 2 million km²',
   curOnly:'only here', curShared:'also in {n} other territories', curShared1:'also in 1 other area', nameLen:'{n} letters', borders:'{c}',
-  rulesHtml:`<ul>
-   <li>Everyone sees the same spot, on satellite or Street View.</li>
-   <li>Hints unlock over time, vague to specific. <b>Hint now</b> works when everyone wants it. The harder, the less a hint points at the name: on Hard no language like Thai and no Thai baht, just baht.</li>
-   <li>Bad street photo? <b>Other photo</b> restarts the round on a different spot, when everyone wants it.</li>
-   <li>Your first answer counts.</li>
-   <li><b>Points</b> per round, in every mode: ${CONFIG.score.max} times how close you are, times your hints, times your time.</li>
-   <li><b>Hints</b>: the first is free. Seeing all hints costs ${pc(CONFIG.score.hintCut)}, stronger hints cost more. Same with 4 or 8 hints. After the hint that shows the name itself you get ${pc(CONFIG.score.giveaway)}.</li>
-   <li><b>Fire streak</b>: from 2 right in a row you get ${CONFIG.streak.step} extra per right answer in a row. The streak caps at ${CONFIG.streak.max}, after that the bonus stays ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Wrong or no answer resets it to 0, and whoever scores the most points that round takes the bonus of the streak they broke (a tie shares it).</li>
-   <li><b>Time</b>: ${pc(CONFIG.score.timeBase)} plus ${pc(CONFIG.score.timeWeight)} of your remaining time.</li>
-   <li><b>Wrong country</b>: the closer your country is to the spot, the more, up to ${pc(CONFIG.score.nearShare)}. It halves every ${halfKm(CONFIG.score.nearKm)} km further. At the same moment, right always beats wrong.</li>
-   <li><b>Easy</b> is zoomed out and moving is allowed. <b>Hard</b> is zoomed in with no moving.</li>
-   <li><b>Street View</b> uses photos from Panoramax. On hard you cannot look around.</li>
-   <li><b>Netherlands</b>: a random spot in the Netherlands, you guess the place. The nearest place on the list is the right answer. A wrong guess counts by distance to the spot, up to ${pc(CONFIG.score.nearShare)}, halving every ${halfKm(CONFIG.score.nlNearKm)} km.</li>
-   <li><b>Street Hunt</b>: you get a street or building and a map without names. Every tap is a scan: you see what is there and how warm you are. Hit the target and you are done. Otherwise your last pin counts: the closer, the more, relative to the size of the area. Unused scans count for ${pc(CONFIG.hunt.scanShare)}. On hard you get fewer scans and only warmer or colder.</li>
-   <li><b>Darts</b>: you see the spot, open the <b>map</b> and throw a dart. Points drop smoothly with distance: on the world map they halve every ${halfKm(CONFIG.darts.falloffKm)} km. The rings scale with the continent (bullseye: world ${CONFIG.darts.km[0]} km, Europe ${Math.round(CONFIG.darts.km[0]*CONFIG.darts.scale.EU)} km). <b>x2</b> is double or nothing: bullseye or inner ring counts double, anything else scores 0. Only easy shows names on the map. Did not throw? Your dart counts when time runs out, without time bonus.</li>
-   <li><b>Capital Drop</b>: you get the name of a city and drop your pin on an empty map. Easy is mostly capitals and world cities, normal adds big cities, hard is mostly lesser-known places. Well-known cities still turn up now and then at every level. How hard a city is comes from the city itself: its population, how prominent it is on maps and whether it is a capital. The bullseye and rings adapt: wider for an obscure city and in a big country, tighter for a famous city, in a small country and on hard. Inside the bullseye you get everything, after that points drop smoothly. Hints (continent, flag, country, location) cost points as usual; on easy you get the country right away. With more players, whoever is closest on their own gets <b>+${CONFIG.drop.closest}</b>. Hard shows no country borders on the map. Did not lock in? Your pin counts when time runs out, without time bonus.</li>
-   <li><b>Tournament</b>: you pick which modes take part, ${CONFIG.tour.min} to ${CONFIG.tour.max} rounds, the order, continents and provinces. <b>Rising</b> goes from easy to hard. With the <b>final</b> on, the last round counts double. Each round scores as in its own mode. The final screen shows points per mode.</li>
-   <li><b>Silhouette</b>: you only see the outline of a country. <b>Easy</b>: north up, with grid lines and a scale. <b>Normal</b>: rotated ${CONFIG.shape.rot[0]} to ${CONFIG.shape.rot[1]} degrees, small islands left out. <b>Hard</b>: random rotation, sometimes mirrored, only the largest part. Points work as in Satellite.</li>
-   <li><b>Draw</b>: one player sees the name of a country and draws its flag from memory, with eight colors, a brush, a rectangle, a circle, a paint bucket and a roller that fills the whole flag with one color. The others watch the flag appear and guess the country, with hints and points as in Satellite: faster is more. The flag hint is left out. No letters or numbers. The drawer gets ${pc(CONFIG.draw.share)} of the average of the guessers: the fewer get it, the fewer points. If at least ${pc(CONFIG.draw.half)} get it, it counts as correct for the drawer. <b>Easy</b>: the drawer sees the flag as an example. <b>Hard</b>: brush and roller only, no shapes and no bucket. Everyone takes turns. With one player it becomes Silhouette.</li>
-   <li><b>Similar</b>: everyone sees the same country name and draws its flag from memory, each on their own sheet, with the same colors and tools as in Draw (the bucket only on easy and normal). Nobody sees anyone else's drawing. Press Done, or keep drawing until time runs out: then whatever is on the sheet counts. The host compares each drawing with the real flag: the right colors in the right place. What a single-color sheet would already score is taken off, so an empty sheet is 0. Points follow the similarity, up to ${CONFIG.bet.max} at ${pc(CONFIG.bet.full)} or more (you do not have to draw a coat of arms). From ${pc(CONFIG.bet.good)} it counts as correct. No hints and no time bonus. The result shows everyone's flag next to the real one. Easy, normal and hard set how well known the flag is, as in Bet.</li>
-   <li><b>Bet</b> (experimental, from 3 players): every round has three roles, which rotate. The <b>bettor</b> sees the country and its flag and has ${CONFIG.bet.ms/1000} seconds to say whether the country will be guessed. If the bettor does not choose, the game does. Then the <b>drawer</b> draws the flag, with the real flag as an example, and the rest guess the country, without hints. Guessers score as in Draw: faster is more. The drawer scores for how closely the drawing matches the real flag, up to ${CONFIG.bet.max}. The bettor only scores when the bet is right: for "guessed" ${CONFIG.bet.x} times the guesser's points, for "not guessed" the drawer's points, and always at least ${CONFIG.bet.min}. With more guessers it counts as guessed if at least ${pc(CONFIG.draw.half)} get the country. The others only see the bet on the result screen. Easy, normal and hard set how well known the flag is: the best, middle or worst recognised third of all flags, from the statistics of the Sporcle quiz Flags of the World (played over 14 million times). The number of rounds is rounded up until everyone has each role equally often. If fewer than 3 players are left, it becomes plain Draw. In a tournament Bet only takes part with 3 or more players.</li>
-   <li><b>Blitz</b>: one round of ${CONFIG.blitz.ms/1000} seconds. Everyone gets the same row of countries and works through it at their own pace. Each right answer is ${CONFIG.blitz.pts} points, wrong only costs time, skipping is allowed. <b>Easy</b>: flags. <b>Normal</b>: flags and silhouettes mixed. <b>Hard</b>: rotated silhouettes.</li>
-   <li><b>Outline</b>: everyone sees the same country name and an empty map of the region: land and sea, no borders. Draw the border of the country in the right place. Each loop is its own area, so draw islands separately. The host measures the overlap with the real country, so position and size count. Sixty percent of your points come from your own overlap, forty percent from how close you are to the best drawing of the round. No hints and no time bonus. Done locks your drawing, otherwise it counts when time runs out. <b>Easy</b>: large countries, map close to the country. <b>Hard</b>: small countries too, a much wider map. Countries without a land border are left out.</li>
-   <li><b>Sabotage</b> is switched on by the host in the lobby, from 2 players. Cards come from your charger, the empty card next to your hand. It starts at ${CONFIG.sab.charge.start}% and gains ${CONFIG.sab.charge.lead} to ${CONFIG.sab.charge.last}% after every round: most for whoever is behind. Full means a new card, with at most ${CONFIG.sab.hand} in your hand. You play at most one card per round. <b>Blackout</b>: the target can no longer see the map. <b>Delusion</b>: for the whole next round the hints of the target are about a different country, and they are not told. It only comes out on the results screen. <b>Plunder</b>: you steal ${CONFIG.sab.loot}% of the points the target scores that round, even if they already answered. Blackout and Plunder work right away, or for the whole next round when you play them on the results screen. Every card comes in three variants: a random player, a player you pick, or everyone. Players who are behind get the strong variants more often. The drawer cannot be hit.</li>
-   <li><b>Citroenvloek</b> (lemon curse, on by default): when two or more players lock in within ${CONFIG.lemon.ms} ms of each other, a lemon splashes across the screen and they all lose what the best other player got that round. With no other player, as with two, it is -${CONFIG.lemon.fixed}. A pin that only locks when time runs out does not count, and Blitz and the fast round are left out.</li>
-   <li><b>Fast Round</b> is switched on by the host in the lobby. After every round there is a ${Math.round(CONFIG.fast.chance*100)}% chance of a bonus question about that round's country (or place): a neighbour, the capital, the continent, the flag, an official language or the province. Four choices, ${CONFIG.fast.ms/1000} seconds. Right earns ${CONFIG.fast.pts/2} to ${CONFIG.fast.pts} points, faster earns more. Wrong costs nothing.</li>
-   <li><b>Ties</b>: most correct wins, then the fastest correct answer.</li>
-  </ul>`,
+  ru:{ tabs:['Basics','Modes','Extras'], f:['accuracy','hints','time'], lobby:'Switched on in the lobby',
+   base:[
+    ['Answer', 'Your first answer counts.'],
+    ['Hints', `The first is free. Seeing all hints costs ${pc(CONFIG.score.hintCut)}, strong hints cost the most. After the name itself you still get ${pc(CONFIG.score.giveaway)}.`],
+    ['Time', `Faster is more. In the last second you still get ${pc(CONFIG.score.timeBase)}.`],
+    ['Time up', 'A pin, dart or drawing that is already there still counts.'],
+    ['Wrong country', `Close still earns up to ${pc(CONFIG.score.nearShare)}. That halves every ${halfKm(CONFIG.score.nearKm)} km further.`],
+    ['Fire streak', `From 2 right in a row: +${CONFIG.streak.step} per right answer, up to +${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Wrong resets it to 0 and whoever wins that round takes your bonus.`],
+    ['Level', 'Easy is zoomed out and you can move. Hard is zoomed in, no moving and vaguer hints.'],
+    ['Votes', '<b>Hint now</b> and <b>Other photo</b> work when everyone wants it.'],
+    ['Ties', 'Most correct wins, then the fastest correct answer.'],
+   ],
+   modes:{
+    map:['Guess the country from a satellite view.'],
+    street:['Guess the country from a Panoramax street photo.', { h:'no looking around' }],
+    dutch:[`Guess the Dutch town. The nearest town is right. A miss counts by distance: up to ${pc(CONFIG.score.nearShare)}, halving every ${halfKm(CONFIG.score.nlNearKm)} km.`],
+    hunt:[`Find a street or building on a map without names. Every tap is a scan: you see what is there and how warm you are. Not found? Your last pin counts. Unused scans are ${pc(CONFIG.hunt.scanShare)} of your points.`, { h:'fewer scans, only warmer or colder' }],
+    darts:[`Throw a dart as close to the spot as you can. On the world map your points halve every ${halfKm(CONFIG.darts.falloffKm)} km, faster on a continent. <b>x2</b> is double or nothing: bullseye or inner ring counts double, anything else is 0.`, { e:'names on the map' }],
+    drop:[`You get a city and drop your pin on an empty map. Inside the bullseye you get everything, after that it drops off. The bullseye is wider for an obscure city and in a big country. Whoever is closest on their own gets +${CONFIG.drop.closest}.`, { e:'capitals and world cities, the country is shown', h:'lesser-known places, no country borders' }],
+    shape:['Guess the country from its outline alone.', { e:'north up, with a scale', n:`rotated ${CONFIG.shape.rot[0]} to ${CONFIG.shape.rot[1]} degrees`, h:'random rotation, sometimes mirrored' }],
+    draw:[`One player draws a flag from memory, the rest guess the country. The drawer gets ${pc(CONFIG.draw.share)} of the guessers' average. No letters or numbers. Everyone takes turns.`, { e:'the drawer sees the flag', h:'brush and roller only' }],
+    memo:[`Everyone draws the same flag from memory, on their own sheet. The right color in the right place earns points, up to ${CONFIG.bet.max}. An empty or single-color sheet is 0. No hints, no time bonus.`, { e:'well-known flags', h:'obscure flags, no bucket' }],
+    trace:[`Draw the border of the country on an empty map. Position and size count. ${pc(1 - CONFIG.trace.rel)} comes from your own overlap, ${pc(CONFIG.trace.rel)} from how close you are to the best drawing. Draw islands separately. No hints, no time bonus.`, { e:'large countries', h:'small countries too, on a wider map' }],
+    blitz:[`One round of ${CONFIG.blitz.ms/1000} seconds, everyone gets the same row of countries. Right is ${CONFIG.blitz.pts} points, wrong only costs time, skipping is allowed.`, { e:'flags', n:'flags and silhouettes', h:'rotated silhouettes' }],
+    bet:[`Experimental, from 3 players. The bettor sees the country and flag and has ${CONFIG.bet.ms/1000} seconds to say whether the country will be guessed. The drawer copies the flag and scores on similarity, the rest guess without hints. A right bet is ${CONFIG.bet.x} times the guesser's points, or for "not guessed" the drawer's points, and always at least ${CONFIG.bet.min}. The roles rotate.`, { e:'well-known flags', h:'obscure flags' }],
+    tour:[`Modes mixed in one game. You pick which, ${CONFIG.tour.min} to ${CONFIG.tour.max} rounds and where. <b>Rising</b> goes from easy to hard. With the <b>final</b> on, the last round counts double.`],
+   },
+   sab:`From 2 players. Your charger fills after every round, fastest when you are behind. Full means a card: at most ${CONFIG.sab.hand} in your hand, one played per round. A card hits a random player, a player you pick or everyone.`,
+   bo:'The target can no longer see the map.',
+   de:'Next round the target\'s hints are about a different country. It only comes out on the results screen.',
+   pl:`You steal ${CONFIG.sab.loot}% of the points the target scores that round.`,
+   lemon:`When players lock in within ${CONFIG.lemon.ms} ms of each other, they all lose what the best other player got that round. With two players it is -${CONFIG.lemon.fixed}.`,
+   fast:`After a round, a ${pc(CONFIG.fast.chance)} chance of a bonus question about that country. Four choices, ${CONFIG.fast.ms/1000} seconds. Right is ${CONFIG.fast.pts/2} to ${CONFIG.fast.pts} points, wrong costs nothing.`,
+   duel:`With exactly 2 players. The round winner gets +${CONFIG.duel.win} and every round counts for more, up to x${CONFIG.duel.rise} in the last.`,
+   ac:`Leaving for another tab or app during a question costs ${CONFIG.ac.pts} points per ${CONFIG.ac.everyMs/1000} seconds.`,
+  },
  }
 };
 const SUB_NL = {'Australia and New Zealand':'Australië en Nieuw-Zeeland','Caribbean':'Caribisch gebied','Central America':'Midden-Amerika','Central Asia':'Centraal-Azië','Central Europe':'Centraal-Europa','Eastern Africa':'Oost-Afrika','Eastern Asia':'Oost-Azië','Eastern Europe':'Oost-Europa','Melanesia':'Melanesië','Micronesia':'Micronesië','Middle Africa':'Centraal-Afrika','North America':'Noord-Amerika','Northern Africa':'Noord-Afrika','Northern Europe':'Noord-Europa','Polynesia':'Polynesië','South America':'Zuid-Amerika','South-Eastern Asia':'Zuidoost-Azië','Southeast Europe':'Zuidoost-Europa','Southern Africa':'Zuidelijk Afrika','Southern Asia':'Zuid-Azië','Southern Europe':'Zuid-Europa','Western Africa':'West-Afrika','Western Asia':'West-Azië','Western Europe':'West-Europa'};
@@ -2425,7 +2471,7 @@ function applyI18n(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
   $('#guess').placeholder = t(nlNow() ? 'guessPhNl' : 'guessPh'); $('#chatIn').placeholder = t('chatPh'); renderChat(); renderEmoBar(); $('#emoBtn').setAttribute('aria-label', t('emotes'));
-  $('#rulesBody').innerHTML = I18N[lang].rulesHtml;
+  if ($('#ovRules').classList.contains('on')) renderRules();
   document.querySelectorAll('[data-ti]').forEach(el => { const x = t(el.dataset.ti); el.title = x; el.setAttribute('aria-label', x); });
   applyUi();
   document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
@@ -7189,7 +7235,8 @@ $('#hideTiles').addEventListener('click', e => {
   saveUi(); applyUi(); beep(i < 0 ? 440 : 660, .04); toast(t(i < 0 ? 'hintOff' : 'hintOn', { g: t('ui_' + k) }));
 });
 $('#uiReset').addEventListener('click', () => { ui = cleanUi(); sound = true; store.set('lr_sound', '1'); saveUi(); applyUi(); beep(); });
-['#rulesBtn','#rulesBtn2'].forEach(s => $(s).addEventListener('click', () => $('#ovRules').classList.add('on')));
+['#rulesBtn','#rulesBtn2'].forEach(s => $(s).addEventListener('click', () => { renderRules(); $('#rulesBody').scrollTop = 0; $('#ovRules').classList.add('on'); }));
+$('#rulesTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rulesTab = b.dataset.tab; renderRules(); $('#rulesBody').scrollTop = 0; });
 // Thema als zonlamp: zon en maan draaien boven de schijf. Wie vooraan hangt is aan: de zon bij licht, de maan bij donker.
 let lampAt = 0, lampRaf = 0;
 function lampDraw(a){
@@ -7443,6 +7490,36 @@ if (window.visualViewport){ visualViewport.addEventListener('resize', fitKeyboar
 document.addEventListener('focusin', fitKeyboard);
 document.addEventListener('focusout', () => { setTimeout(() => { fitKeyboard(); if (document.body.dataset.screen === 'game') scrollTo(0,0); }, 60); });
 window.addEventListener('orientationchange', () => { fullH = innerHeight; });
+
+/* ================= UITLEG ================= */
+// Drie tabbladen: de basis, de modi en wat de host in de lobby kan aanzetten. De tekst staat per taal in I18N.ru, de opbouw hier.
+// De modus van de kamer staat bovenaan in de lijst met modi, met een gevuld tegeltje.
+let rulesTab = 'base';
+function renderRules(){
+  const R = I18N[lang].ru, cur = S && S.settings ? S.settings.mode : '';
+  $('#rulesTabs').innerHTML = ['base','modes','extra'].map((k, i) => `<button type="button" data-tab="${k}"${k === rulesTab ? ' class="on"' : ''}>${esc(R.tabs[i])}</button>`).join('');
+  const row = (ic, name, txt, attr = '', more = '', cls = '') => `<div class="rm${cls}"${attr}>${ic}<div class="rt"><b>${esc(name)}</b><span>${txt}</span>${more}</div></div>`;
+  const tile = (id, cls = '') => `<span class="mi"><svg${cls} viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg></span>`;
+  let h = '';
+  if (rulesTab === 'base'){
+    h = `<div class="rf"><b>${CONFIG.score.max}</b>${R.f.map(x => `<i>x</i><span>${esc(x)}</span>`).join('')}</div>`
+      + R.base.map(([k, v]) => `<div class="rr"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`).join('');
+  } else if (rulesTab === 'modes'){
+    const all = document.querySelector('.seg.modes').dataset.opts.split(',');
+    h = [...all.filter(m => m === cur), ...all.filter(m => m !== cur)].map(m => { const [txt, d] = R.modes[m] || [''];
+      const lv = d ? ['easy','normal','hard'].filter(k => d[k[0]]).map(k => `<span class="rd" data-val="${k}"><b>${esc(t(k))}</b>${esc(d[k[0]])}</span>`).join('') : '';
+      return row(tile('m-' + m), t(m), txt, ` data-m="${m}"`, lv, m === cur ? ' cur' : ''); }).join('');
+  } else {
+    const card = k => row(`<span class="sab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-${k}"/></svg></span>`, t('sab_' + k), esc(R[k]), ` data-k="${k}"`);
+    h = `<div class="rh">${esc(t('sabotage'))}</div><p class="rp">${esc(R.sab)}</p>` + ['bo','de','pl'].map(card).join('')
+      + `<div class="rh">${esc(R.lobby)}</div>`
+      + row('<span class="sab-ic lem-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#s-lemon"/></svg></span>', t('lemon'), esc(R.lemon))
+      + row(tile('m-blitz'), t('fast'), esc(R.fast), ' data-m="blitz"')
+      + row(tile('i-users', ' class="ic"'), t('duel'), esc(R.duel), ' data-m="x"')
+      + row(tile('i-eye', ' class="ic"'), t('anticheat'), esc(R.ac), ' data-m="x"');
+  }
+  $('#rulesBody').innerHTML = h;
+}
 
 /* ================= CHAT (peer to peer, geen regels) ================= */
 let sendChat = null, chatLog = [], unread = 0;
