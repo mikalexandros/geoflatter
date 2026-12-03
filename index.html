@@ -1738,7 +1738,7 @@ const CONFIG = {
   // Straatjacht: namen van OpenStreetMap via Nominatim (geen key, max 1 verzoek per seconde). hit/good in meters.
   // falloffFrac en halfFrac zijn een deel van de straal, zodat elke moeilijkheid even streng is. scanShare: zoveel hangt af van ongebruikte scans.
   hunt: { radius: { easy: 800, normal: 1200, hard: 1700 }, scans: { easy: 8, normal: 6, hard: 4 }, timeoutMs: 9000, gapMs: 1100, tries: 6, poiChance: .3,
-    hitStreet: 18, hitPoi: 25, goodM: 30, halfFrac: .25, falloffFrac: .17, scanShare: .15, circleM: 220 },
+    hitPx: 22, hitStreet: [25, 45], hitPoi: [35, 60], goodM: 30, halfFrac: .25, falloffFrac: .17, scanShare: .15, circleM: 220 },
   // Darts: ringen in km rond de plek (wereld). Punten lopen vloeiend af: vol tot plateauKm, daarna e^(-afstand/falloffKm).
   // scale: ringen en afval per continent, zodat afstand overal evenveel uitmaakt. dblRings: zoveel binnenste ringen tellen dubbel bij x2.
   darts: { km: [150, 400, 800, 1600, 3200], plateauKm: 25, falloffKm: 1500, dblRings: 2, scale: { ALL: 1, AM: .85, AS: .75, AF: .6, OC: .55, EU: .33 } },
@@ -2859,7 +2859,7 @@ function huntClosest(lat, lng, g){
     }
     return best;
   }
-  if (g.b && lat>=g.b[0] && lat<=g.b[2] && lng>=g.b[1] && lng<=g.b[3]) return { d:0, lat, lng };
+  if (g.b){ const y = Math.max(g.b[0], Math.min(g.b[2], lat)), x = Math.max(g.b[1], Math.min(g.b[3], lng)); return { d: metres(lat, lng, y, x), lat:y, lng:x }; }  // afstand tot de rand van het gebouw of park
   return { d: metres(lat, lng, g.p[0], g.p[1]), lat:g.p[0], lng:g.p[1] };
 }
 function huntClosestArr(lat, lng, g){ const c = huntClosest(lat, lng, g); return [c.lat, c.lng]; }
@@ -2868,7 +2868,14 @@ function huntMid(g){
   const line = g.l.reduce((a,b)=>b.length>a.length?b:a), i = Math.floor(line.length/4)*2;
   return [line[i], line[i+1]];
 }
-const huntIsHit = (g, d) => d <= (g.l ? CONFIG.hunt.hitStreet : CONFIG.hunt.hitPoi);
+// Raakstraal: zo groot als een vingertop (hitPx) op de zoom van de tik, binnen een vaste onder- en bovengrens.
+// Ingezoomd geldt de ondergrens, uitgezoomd groeit hij mee tot de bovengrens. De host kent de zoom alleen via de speler, de bovengrens houdt het eerlijk.
+function huntHitM(g, lat, z){
+  const c = CONFIG.hunt, [lo, hi] = g.l ? c.hitStreet : c.hitPoi;
+  if (!Number.isFinite(z)) return lo;
+  return Math.max(lo, Math.min(hi, c.hitPx * 156543.03 * Math.cos(lat*Math.PI/180) / 2**z));
+}
+const huntIsHit = (g, d, lat, z) => d <= huntHitM(g, lat, z);
 // Landmark uit de buurt (kerk, museum, station...)
 async function huntFindPoi(lat, lng, rad, used){
   const dl = rad/(111320*Math.cos(lat*Math.PI/180)), dy = rad/110570;
@@ -4347,7 +4354,7 @@ function hostHandle(msg, peerId){
       if (H.round.hunt){
         // Scans en "geraakt" komen van de speler: de host telt zelf mee en controleert een raak op naam.
         a.scans = huntCount(H.round, player.id, p.pin, p.scans);
-        a.hit = !!p.hit && huntIsHit(H.round.hunt.g, huntClosest(p.pin[0], p.pin[1], H.round.hunt.g).d);
+        a.hit = !!p.hit && huntIsHit(H.round.hunt.g, huntClosest(p.pin[0], p.pin[1], H.round.hunt.g).d, p.pin[0], +p.z);
         if (p.hit && !a.hit) huntVerify(H.round, a);
       }
       if (!checkAllAnswered()){ checkWants(); broadcast(); }
@@ -5105,7 +5112,7 @@ function huntLabel(j){
 async function huntTap(ll){
   const r = S.round, h = r.hunt;
   if (!HS || HS.roundId !== r.id || (myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id) || HS.busy || sabOutId === r.id) return;
-  const lat = R5(ll.lat), lng = R5(ll.lng), roundId = r.id;
+  const lat = R5(ll.lat), lng = R5(ll.lng), roundId = r.id, z = map.getZoom();
   if (metres(lat, lng, r.lat, r.lng) > h.rad){ toast(t('huntOutside')); return; }
   HS.pin = [lat, lng];
   if (HS.marker) HS.marker.setLatLng(ll); else HS.marker = L.marker(ll, { icon:huntPinIcon(), interactive:false, keyboard:false, zIndexOffset:900 }).addTo(huntLayer);
@@ -5118,9 +5125,9 @@ async function huntTap(ll){
   HS.busy = false;
   if (!j){ toast(t('huntScanFail')); sendPin(); renderHunt(); return; }  // kost geen scan
   HS.left--;
-  const { name, road } = huntLabel(j), d = huntClosest(lat, lng, h.g).d, same = x => x && norm(x) === norm(h.n), hit = huntIsHit(h.g, d) || same(name) || same(road);
+  const { name, road } = huntLabel(j), d = huntClosest(lat, lng, h.g).d, same = x => x && norm(x) === norm(h.n), hit = huntIsHit(h.g, d, lat, z) || same(name) || same(road);
   const entry = { name, d:Math.round(d), band:huntBand(d), heat:huntHeat(d), dir:bearing8(lat, lng, ...huntClosestArr(lat, lng, h.g)), trend: HS.lastD == null ? null : d < HS.lastD*.97 ? 1 : d > HS.lastD*1.03 ? -1 : 0, hit };
-  HS.lastD = d; HS.log.push(entry);
+  HS.lastD = d; HS.z = z; HS.log.push(entry);
   const color = r.difficulty === 'hard' ? '#fff' : heatColor(entry.heat);
   if (huntLayer){
     if (j.geojson && j.geojson.type !== 'Point') L.geoJSON(j.geojson, { style:{ color, weight:3, opacity:.9, fillColor:color, fillOpacity:.22 }, interactive:false }).addTo(huntLayer);
@@ -5136,7 +5143,7 @@ function huntLock(name, hit){
   const r = S && S.round;
   if (!r || !r.hunt || !HS || myAnswer || sabOutId === r.id) return;
   if (!HS.pin){ toast(t('huntNoPin')); return; }
-  myAnswer = { roundId:r.id, code:'pin', pin:HS.pin, scans:r.hunt.scans-HS.left, hintsSeen:r.hints.length, frac:Math.max(0, myRem(r)/r.durationMs), name: name || '', hit: !!hit };
+  myAnswer = { roundId:r.id, code:'pin', pin:HS.pin, scans:r.hunt.scans-HS.left, hintsSeen:r.hints.length, frac:Math.max(0, myRem(r)/r.durationMs), name: name || '', hit: !!hit, z: HS.z };
   beep(990,.08);
   act({ t:'answer', p: myAnswer });
   if (S.phase === 'round' && S.round) renderGame();
