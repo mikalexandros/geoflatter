@@ -160,7 +160,7 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .avatars button:active{transform:scale(.92)}
 .avatars button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .avatars button>*{pointer-events:none}
-.avatars button .av{width:68%;height:68%;flex:none}
+.avatars button .av{width:62%;height:62%;flex:none}
 .avatars .avPh{--c:var(--pc)}
 .nameRow{display:flex;gap:12px;align-items:center}
 .colors{display:flex;gap:8px;flex-wrap:wrap}
@@ -228,7 +228,7 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .seg.modes button:active{transform:translateY(var(--dz));box-shadow:0 0 0 var(--side)}
 /* Kleur per modus: knoppen, tegels, schema en HUD lezen allemaal --mc */
 [data-m]{--mc:var(--acc)}
-[data-m=map]{--mc:#3f78a8}[data-m=street]{--mc:#3e8a63}[data-m=dutch]{--mc:#c26c2e}[data-m=hunt]{--mc:#7563b0}[data-m=darts]{--mc:#b44f63}[data-m=shape]{--mc:#a8823a}[data-m=draw]{--mc:#23919a}[data-m=trace]{--mc:#808a2c}[data-m=blitz]{--mc:#d0452b}[data-m=bet]{--mc:#a14f93}[data-m=tour]{--mc:var(--gold)}
+[data-m=map]{--mc:#3f78a8}[data-m=street]{--mc:#3e8a63}[data-m=dutch]{--mc:#c26c2e}[data-m=hunt]{--mc:#7563b0}[data-m=darts]{--mc:#b44f63}[data-m=drop]{--mc:#a84a96}[data-m=shape]{--mc:#a8823a}[data-m=draw]{--mc:#23919a}[data-m=trace]{--mc:#808a2c}[data-m=blitz]{--mc:#d0452b}[data-m=bet]{--mc:#a14f93}[data-m=tour]{--mc:var(--gold)}
 #modeDesc{font-size:13px;line-height:1.35}
 /* Wedden: pas vanaf drie spelers te kiezen, en gemerkt als experiment. */
 .seg.modes button:disabled{opacity:.45;pointer-events:none}
@@ -252,7 +252,9 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 .lrow .mini{min-height:22px;padding:2px 9px;font-size:11px;border-radius:4px}
 .chips.ico.c5{grid-template-columns:repeat(5,1fr)}
-#tourModes{grid-template-columns:repeat(8,1fr)}
+#tourModes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:270px;margin-inline:auto}
+#tourModes .chipbtn{flex:0 0 45px;height:auto;aspect-ratio:1/1}
+#tourModes .chipbtn svg{width:62%;height:62%}
 #hintChips{grid-template-columns:repeat(9,1fr)}
 .chips.ico .chipbtn.mc{color:color-mix(in srgb,var(--mc) 72%,var(--mute))}
 .chips.ico .chipbtn.mc svg{width:24px;height:24px;fill:currentColor}
@@ -598,6 +600,27 @@ body.kb #hintList{max-height:18vh;max-height:18dvh}
 #dmap .leaflet-top.leaflet-left .leaflet-control{margin:0 0 0 max(10px,env(safe-area-inset-left));border-radius:4px;max-width:60vw}
 body.chat-on #dmap .leaflet-top.leaflet-left{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}
 #dmap.leaflet-container{cursor:crosshair}
+/* Capital Drop: lege kaart in de kleuren van het thema. Zee, land, lijnen en het land onder Blackout. */
+:root{--dp-sea:#cddbe3;--dp-land:#fbfcfc;--dp-line:#a9b6bd;--dp-dim:#c3d2db}
+[data-theme=dark]{--dp-sea:#0e171d;--dp-land:#2b3238;--dp-line:#4d575e;--dp-dim:#131d24}
+#dmap.drop{background:var(--dp-sea);transition:background .35s}
+#dropBox .hicon{background:var(--mc)}
+#dropBox .hicon svg{width:27px;height:27px;fill:currentColor}
+#dropName{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.015em;font-size:clamp(20px,6.2vw,27px);line-height:1.05;overflow-wrap:anywhere;animation:dropName .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes dropName{from{opacity:0;transform:translateY(7px);letter-spacing:.12em}to{opacity:1;transform:none}}
+#dropLock{flex:none;min-height:46px;padding:10px 16px;font-size:16px;transition:transform .08s,box-shadow .08s,filter .2s,opacity .2s}
+#dropLock.wait{opacity:.5;filter:saturate(.5)}
+/* De speld valt van boven op de kaart, veert een keer en laat een kring achter op de plek waar hij landt. */
+.dropPin{position:relative;display:block;width:34px;height:44px;pointer-events:none}
+.dropPin svg{display:block;overflow:visible;transform-origin:17px 42px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));animation:pinDrop .44s cubic-bezier(.3,1.35,.5,1) both}
+.dropPin i{position:absolute;left:17px;top:42px;width:30px;height:13px;margin:-6.5px 0 0 -15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.4);opacity:0;animation:pinRipple .6s ease-out .2s both}
+@keyframes pinDrop{0%{transform:translateY(-46px) scale(.82,1.12);opacity:0}45%{opacity:1}68%{transform:translateY(0) scale(1.1,.86)}100%{transform:none}}
+@keyframes pinRipple{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+/* Uitslag: de ringen komen van binnen naar buiten op, de lijnen naar de stad trekken zich erachteraan. */
+.dropRing{animation:fade .4s ease-out both}
+.dropRing.rr1{animation-delay:.1s}.dropRing.rr2{animation-delay:.2s}.dropRing.rr3{animation-delay:.3s}.dropRing.rr4{animation-delay:.4s}
+.dropLine{animation:fade .5s ease-out .45s both}
+@media (prefers-reduced-motion:reduce){.dropPin svg,.dropPin i,#dropName,.dropRing,.dropLine{animation:none}}
 #dmap .leaflet-grab{cursor:crosshair}
 /* Silhouet: landvorm op papier met stippenraster. --shB en --shR houden de vorm vrij van het paneel (zet showShape). */
 #shape{position:absolute;inset:0;overflow:hidden;background:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 1px,transparent 1.5px) 0 0/22px 22px,var(--paper)}
@@ -1491,6 +1514,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
   <symbol id="m-hunt" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.4" fill-opacity=".45" stroke="currentColor" stroke-width="2.2"/><path d="M16.2 16.2l5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path fill-rule="evenodd" d="M10.5 15s3.1-2.6 3.1-5.2a3.1 3.1 0 1 0-6.2 0c0 2.6 3.1 5.2 3.1 5.2zM10.5 8.7a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></symbol>
   <symbol id="m-blitz" viewBox="0 0 24 24"><path d="M13.6 1.5L4.2 13.4h6.3l-1.6 9.1 9.9-12.4h-6.6z"/></symbol>
   <symbol id="m-darts" viewBox="0 0 24 24"><circle cx="10.5" cy="13.5" r="9.5" opacity=".45"/><path fill-rule="evenodd" d="M10.5 7a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm0 3.4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z"/><circle cx="10.5" cy="13.5" r="1.5"/><path d="M10.5 13.5l8.6-8.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M18.4 5.6l.3-4.4 2 2.1zM18.4 5.6l4.4-.3-2.1-2z"/></symbol>
+  <symbol id="m-drop" viewBox="0 0 24 24"><ellipse cx="12" cy="19.2" rx="10" ry="3.6" opacity=".45"/><path fill-rule="evenodd" d="M12 19.6s5.4-4.9 5.4-9.9a5.4 5.4 0 1 0-10.8 0c0 5 5.4 9.9 5.4 9.9zM12 7.4a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z"/><path d="M4 3.2v4.4M20 3.2v4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".45"/></symbol>
   <symbol id="m-trace" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 6.5 9 4l4 1.5 3-1 2.5 3-1 3.5 1.5 3-3 3.5-4-.5-3 2-3-2.5.5-4L3 10zM6.68 7.76 9.56 5.96 12.44 7.04 14.6 6.32 16.4 8.48 15.68 11 16.76 13.16 14.6 15.68 11.72 15.32 9.56 16.76 7.4 14.96 7.76 12.08 5.24 10.28z"/><path d="M13.5 22.5l1-3.6 6.3-6.3a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2l-6.3 6.3z"/></symbol>
   <symbol id="m-shape" viewBox="0 0 24 24"><path d="M19.4 9.7 18.5 9.9 17.1 12.4 18.2 12.0 18.6 13.0 18.3 13.3 18.8 14.0 18.0 14.6 18.6 15.4 18.4 16.0 19.5 16.6 19.2 17.2 17.9 18.4 16.9 18.6 15.9 17.9 15.4 18.0 14.3 17.7 13.2 18.9 13.4 19.9 12.6 20.1 11.7 20.0 11.3 19.6 10.0 19.1 9.7 19.4 8.2 19.2 7.0 18.7 7.1 18.3 6.5 18.0 7.0 17.7 7.5 15.4 7.3 15.5 7.5 13.8 8.1 14.6 7.9 13.9 7.4 13.4 7.6 13.3 7.4 12.2 6.6 11.8 6.1 11.1 6.1 10.4 6.6 10.4 5.6 10.2 5.7 9.9 5.2 9.6 3.1 9.2 2.6 8.8 3.1 8.5 2.8 8.3 3.2 8.3 2.5 8.0 2.8 7.6 4.6 7.2 5.3 7.8 7.1 7.6 6.5 5.5 7.3 5.5 7.4 6.1 8.8 6.3 9.6 6.0 9.2 5.9 9.3 5.5 10.9 4.7 11.2 3.3 11.6 2.9 12.4 2.7 12.8 3.4 13.2 3.4 14.0 4.3 14.7 4.4 14.7 5.0 15.6 4.6 15.6 5.3 16.5 5.9 17.5 5.9 18.2 6.6 20.1 6.9 19.4 8.5zM21.9 19.2 22.0 20.5 21.5 22.0 21.0 21.6 20.9 20.7 20.9 19.7 21.7 19.4 21.8 18.7z"/></symbol>
   <symbol id="m-bet" viewBox="0 0 24 24"><rect x="2" y="2" width="2.2" height="20" rx="1.1"/><path opacity=".45" d="M5.2 3.5h11.3a1 1 0 0 1 1 1v6.8a1 1 0 0 1-1 1H5.2z"/><path d="M5.2 3.5h11.3a1 1 0 0 1 1 1v2.1H5.2z"/><path fill-rule="evenodd" d="M16.3 11.2a5.6 5.6 0 1 1 0 11.2 5.6 5.6 0 0 1 0-11.2zm0 2.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><circle cx="16.3" cy="16.8" r="1.6"/></symbol>
@@ -1579,13 +1603,13 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="players" id="lobbyPlayers"></div>
     </div>
     <div class="card" id="settingsCard">
-      <div class="field"><label data-i="mode"></label><div class="seg modes" data-set="mode" data-opts="map,street,dutch,hunt,darts,shape,draw,trace,blitz,bet,tour"></div><p class="sub" id="modeDesc"></p></div>
+      <div class="field"><label data-i="mode"></label><div class="seg modes" data-set="mode" data-opts="map,street,dutch,hunt,darts,drop,shape,draw,trace,blitz,bet,tour"></div><p class="sub" id="modeDesc"></p></div>
       <div class="field" data-for="tour"><div class="lrow"><label data-i="tourModes"></label><button class="mini" data-all="tourModes" data-i="allOn"></button></div><div class="chips ico" id="tourModes" data-tset="tourModes" role="group"></div></div>
       <div class="field" data-for="tour"><label data-i="tourOrder"></label><div class="seg" data-set="tourOrder" data-opts="mix,cycle,block"></div></div>
       <div class="toggle" data-for="tour"><div class="tl"><label data-i="rounds"></label><small id="tourSplit"></small></div>
         <div class="stepper" id="tourStep"><button type="button" data-step="-1" aria-label="-1"><svg class="ic"><use href="#i-minus"/></svg></button><b id="tourRoundsVal" aria-live="polite"></b><button type="button" data-step="1" aria-label="+1"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
       <div class="field" data-for="tour"><label data-i="difficulty"></label><div class="seg diff" data-set="tourDiff" data-opts="easy,normal,hard,rise"></div></div>
-      <div class="field" data-for="tour" data-tm="map street darts shape draw trace"><div class="lrow"><label data-i="tourConts"></label><button class="mini" data-all="tourConts" data-i="allOn"></button></div><div class="chips ico c5" id="tourConts" data-tset="tourConts" role="group"></div></div>
+      <div class="field" data-for="tour" data-tm="map street darts drop shape draw trace"><div class="lrow"><label data-i="tourConts"></label><button class="mini" data-all="tourConts" data-i="allOn"></button></div><div class="chips ico c5" id="tourConts" data-tset="tourConts" role="group"></div></div>
       <div class="field" data-for="tour" data-tm="dutch hunt" id="tourProvsField"><div class="lrow"><label data-i="tourProvs"></label><button class="mini" data-all="tourProvs" data-i="allOn"></button></div><div class="provs" id="tourProvs" data-tset="tourProvs" role="group"></div></div>
       <div class="field" data-for="hunt tour" data-tm="hunt"><label id="huntCityLbl" data-i="huntCity" for="huntCity"></label><select id="huntCity"></select><div class="cityChips" id="huntCities" role="group"></div></div>
       <div class="field" data-for="dutch hunt tour" data-tm="dutch hunt" id="nlPlacesField"><label data-i="nlPlaces"></label><div class="seg" data-set="nlPlaces" data-opts="all,big,towns"></div></div>
@@ -1605,11 +1629,11 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="field" id="sabFreqField" hidden><label data-i="sabFreq"></label><div class="seg" data-set="sabFreq" data-opts="sabLots,sabLess"></div></div>
       <div class="sabdeck" id="sabDeck" hidden></div>
       <div class="toggle"><div class="tl"><label data-i="anticheat"></label><small data-i="anticheatSub"></small></div><button class="sw" data-sw="anticheat" aria-label="toggle"></button></div>
-      <div class="field" data-for="world tour" data-tm="map street darts shape draw trace"><label data-i="weighting"></label><div class="seg" data-set="weighting" data-opts="uniform,area"></div></div>
-      <div class="toggle" data-for="world tour" data-tm="map street darts shape draw trace"><label data-i="smallCountries"></label><button class="sw" data-sw="small" aria-label="toggle"></button></div>
+      <div class="field" data-for="world tour" data-tm="map street darts shape draw trace" data-not="drop"><label data-i="weighting"></label><div class="seg" data-set="weighting" data-opts="uniform,area"></div></div>
+      <div class="toggle" data-for="world tour" data-tm="map street darts shape draw trace" data-not="drop"><label data-i="smallCountries"></label><button class="sw" data-sw="small" aria-label="toggle"></button></div>
       <div class="field" data-not="trace blitz bet"><label data-i="hintCount"></label><div class="seg" data-set="hintCount" data-opts="4,6,8"></div></div>
       <div class="field" data-not="trace blitz bet"><label data-i="hintEvery"></label><div class="seg" data-set="hintEvery" data-opts="5,10,15,20" data-suf="s"></div></div>
-      <div class="field" data-for="world tour" data-tm="map street darts shape draw" data-not="trace blitz bet"><label data-i="hintTypes"></label><div class="chips ico" id="hintChips" role="group"></div></div>
+      <div class="field" data-for="world tour" data-tm="map street darts shape draw" data-not="trace blitz drop bet"><label data-i="hintTypes"></label><div class="chips ico" id="hintChips" role="group"></div></div>
       </div>
     </details>
     <button class="btn pri" id="startBtn"><svg class="ic"><use href="#i-play"/></svg><span id="startTxt"></span></button>
@@ -1654,6 +1678,10 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
     <div class="huntbox" id="huntBox" hidden>
       <div class="htarget"><span class="hicon" id="huntIcon"></span><div class="htxt"><small id="huntKind"></small><b id="huntName"></b></div><div class="scans" id="huntScans"></div></div>
       <div class="hfoot"><div class="probe" id="huntProbe"></div><button class="btn pri" id="huntLock"><svg class="ic"><use href="#i-lock"/></svg><span data-i="huntLock"></span></button></div>
+    </div>
+    <div class="huntbox" id="dropBox" data-m="drop" hidden>
+      <div class="htarget"><span class="hicon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-drop"/></svg></span><div class="htxt"><small data-i="dropWhere"></small><b id="dropName"></b></div></div>
+      <div class="hfoot"><div class="probe"><span class="tip" id="dropTip"></span></div><button class="btn pri" id="dropLock" type="button"><svg class="ic"><use href="#i-pin"/></svg><span data-i="dropLock"></span></button></div>
     </div>
     <div class="dartbar" id="dartBox" hidden>
       <button class="btn" id="dartView"></button>
@@ -1899,7 +1927,7 @@ const CONFIG = {
   // hintCut: alle hints gezien kost zoveel. giveaway: factor na een hint die het antwoord verklapt (naam).
   // nearShare/nearKm/nlNearKm: fout maar dichtbij, max deel en afvalafstand. latencyMs: zoveel vertraging compenseert de host.
   // resendMs: zo lang na een hostwissel mag een speler zijn eerdere antwoord met eigen tijd en hints opnieuw sturen.
-  streak: { max: 10, step: 25 },   // vuurreeks: elke goede op rij +step, vanaf max blijft de bonus vast
+  streak: { max: 10, step: 25, steal: 1 },   // vuurreeks: elke goede op rij +step, vanaf max blijft de bonus vast. steal: deel van de bonus dat naar wie je reeks breekt gaat
   score: { max: 1000, timeBase: 0.7, timeWeight: 0.3, hintCut: 0.5, giveaway: 0.1, nearShare: 0.25, nearKm: 400, nlNearKm: 10, latencyMs: 1500, resendMs: 10000 },
   zoom: { easy: 6, normal: 7, hard: 8 },
   pan:  { easy: 3, normal: 1.2, hard: 0 },
@@ -1914,6 +1942,18 @@ const CONFIG = {
   // Darts: ringen in km rond de plek (wereld). Punten lopen vloeiend af: vol tot plateauKm, daarna e^(-afstand/falloffKm).
   // scale: ringen en afval per continent, zodat afstand overal evenveel uitmaakt. dblRings: zoveel binnenste ringen tellen dubbel bij x2.
   darts: { km: [150, 400, 800, 1600, 3200], plateauKm: 25, falloffKm: 1500, dblRings: 2, scale: { ALL: 1, AM: .85, AS: .75, AF: .6, OC: .55, EU: .33 } },
+  // Capital Drop: je krijgt de naam van een stad en zet een speld op een lege kaart. Er staat geen lijst met makkelijke of moeilijke steden:
+  // alles volgt uit de gegevens van de stad (data/cities.json: inwoners, kaartrang van Natural Earth, hoofdstad of niet).
+  // fame: bekendheid 0..1 = rank x kaartrang + pop x inwoners (logaritmisch tussen popMin en popMax) + cap x hoofdstad (hoofdstad van een deelgebied telt voor sub).
+  // pick: per moeilijkheid de bekendheid waar de keuze omheen ligt (at) en hoe breed (w). Bekendere steden dan dat blijven meedoen met minstens kans known.
+  // spread: landen met heel veel steden (VS, Rusland) worden zoveel gedempt, zodat ze niet elke ronde vullen.
+  // Punten: vol binnen de roos, daarna e^(-afstand/afval). afval = falloffKm x continent (darts.scale) x diff x (1 + obscure x onbekendheid) x landgrootte.
+  // Landgrootte: wortel(grootte van het land of eiland / spanKm), tussen span[0] en span[1]: 300 km ernaast is in Rusland knap en in Nederland ver mis.
+  // bull: de roos als deel van de afval. marks: de ringen op de uitslagkaart liggen waar je nog dit deel van de punten krijgt. good en half: vanaf dit deel telt het als goed of half.
+  // closest: bonus voor wie als enige het dichtst bij zit (met minstens twee spelden, niet in een duel: daar is de rondewinst er al).
+  drop: { falloffKm: 700, bull: .05, diff: { easy: 1.35, normal: 1, hard: .75 }, obscure: .8, spanKm: 700, span: [.6, 1.6], marks: [.75, .5, .25, .1], good: .7, half: .2, closest: 150,
+    fame: { rank: .45, pop: .35, cap: .2, sub: .3, popMin: 2e4, popMax: 2e7 },
+    pick: { easy: { at: 1, w: .13 }, normal: { at: .62, w: .13 }, hard: { at: .36, w: .13 } }, known: .12, spread: .5 },
   // Silhouet: welke delen van het land meedoen en hoe de vorm draait. reach: eilanden binnen reach x de grootte van het hoofddeel
   // (in graden, tussen reachMin en reachMax) doen mee, als ze minstens keep x de oppervlakte van het hoofddeel hebben.
   // rot: graden. Normaal draait tussen de twee waarden, links of rechts. Moeilijk draait willekeurig en spiegelt de helft van de keren.
@@ -1989,7 +2029,7 @@ const avKey = a => (a === 'heart' ? 'xavi' : AVATARS.includes(a) ? a : 'letter')
 // Hintgroepen die de host aan/uit kan zetten in de lobby
 const HINT_GROUPS = ['geo','people','money','codes','nb','name','hist','econ','cult'];
 // Toernooi: welke modi meedoen en de continenten die je kunt aan- en uitzetten.
-const TOUR_MODES = ['map','street','dutch','hunt','darts','shape','draw','trace'], CONTS = ['EU','AM','AS','OC','AF'];
+const TOUR_MODES = ['map','street','dutch','hunt','darts','drop','shape','draw','trace'], CONTS = ['EU','AM','AS','OC','AF'];
 // Toernooi: vlak podium met een pin, zelfde stijl als de andere modusiconen (#m-tour).
 const TOUR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-tour"/></svg>`;
 const HINT_ICON = { geo:'g-geo', people:'g-people', money:'g-money', codes:'g-codes', nb:'g-nb', name:'g-name', hist:'g-hist', econ:'g-econ', cult:'g-cult' };
@@ -2030,7 +2070,7 @@ const I18N = {
   left:'links', right:'rechts', landlocked:'geen kust', coast:'aan zee', island:'geen landgrenzen', nbCount:'{n} buurlanden',
   pop0:'minder dan 1 miljoen', pop1:'1 tot 10 miljoen', pop2:'10 tot 50 miljoen', pop3:'50 tot 150 miljoen', pop4:'meer dan 150 miljoen',
   capLetter:'begint met {l}', nameLetter:'begint met {l}, {n} letters',
-  chat:'Chat', chatPh:'Bericht...', chatEmpty:'Nog geen berichten', emotes:'Emotes', em_hit:'Raak!', em_lost:'Waar?!', em_hurry:'Schiet op', em_splash:'Plons!', em_king:'Kaartkoning', appSettings:'Instellingen', theme:'Thema', ui_gui:'Weergave', ui_hud:'HUD', ui_size:'HUD grootte', ui_opa:'HUD doorzichtigheid', ui_acc:'Accentkleur', ui_fx:'Animaties', ui_round:'Ronde', ui_score:'Score', ui_net:'Verbinding', ui_zoom:'Zoomknoppen', ui_chat:'Chat en emotes', ui_hints:'Hints open bij start', ui_show:'Tonen in HUD', ui_reset:'Standaard herstellen', hintMin:'Houd minstens één soort aan', hintOn:'{g}: aan', hintOff:'{g}: uit', streakTip:'Vuurreeks {n}: +{b}', roundLbl:'Ronde', scoreLbl:'Score', timeLbl:'Tijd', hintsTitle:'Hints', hintNow:'Hint nu', hintNowVote:'Hint nu ({a}/{b})', hintVoted:'Wachten ({a}/{b})',
+  chat:'Chat', chatPh:'Bericht...', chatEmpty:'Nog geen berichten', emotes:'Emotes', em_hit:'Raak!', em_lost:'Waar?!', em_hurry:'Schiet op', em_splash:'Plons!', em_king:'Kaartkoning', appSettings:'Instellingen', theme:'Thema', ui_gui:'Weergave', ui_hud:'HUD', ui_size:'HUD grootte', ui_opa:'HUD doorzichtigheid', ui_acc:'Accentkleur', ui_fx:'Animaties', ui_round:'Ronde', ui_score:'Score', ui_net:'Verbinding', ui_zoom:'Zoomknoppen', ui_chat:'Chat en emotes', ui_hints:'Hints open bij start', ui_show:'Tonen in HUD', ui_reset:'Standaard herstellen', hintMin:'Houd minstens één soort aan', hintOn:'{g}: aan', hintOff:'{g}: uit', streakTip:'Vuurreeks {n}: +{b}', ssTipWon:'Reeks gebroken: +{x} van de vuurreeks van een ander', ssTipLost:'Je vuurreeks is gebroken: -{x}', roundLbl:'Ronde', scoreLbl:'Score', timeLbl:'Tijd', hintsTitle:'Hints', hintNow:'Hint nu', hintNowVote:'Hint nu ({a}/{b})', hintVoted:'Wachten ({a}/{b})',
   hintCount:'Aantal hints', hintTypes:'Soorten hints',
   dutch:'Nederland', nlPlaces:'Plaatsen', nlView:'Beeld', all:'Alle', big:'Steden', towns:'Dorpen', sat:'Satelliet', photo:'Straatbeeld',
   guessPhNl:'Plaats...', unknownNl:'Kies een plaats uit de lijst',
@@ -2043,6 +2083,10 @@ const I18N = {
   o0:'noorden', o1:'noordoosten', o2:'oosten', o3:'zuidoosten', o4:'zuiden', o5:'zuidwesten', o6:'westen', o7:'noordwesten',
   md_map:'Raad het land op een satellietbeeld.', md_street:'Raad het land op een straatfoto.', md_dutch:'Raad welke Nederlandse plaats dit is.', md_hunt:'Vind een straat of gebouw. Elke tik toont wat er ligt en hoe warm je zit.',
   darts:'Darts', md_darts:'Gooi een pijltje op de wereldkaart, zo dicht mogelijk bij de plek.',
+  drop:'Capital Drop', md_drop:'Je krijgt de naam van een stad en zet je speld op een lege kaart. Hoe dichterbij, hoe meer punten.',
+  dropWhere:'Waar ligt', dropLock:'Drop', dropTip:'Tik op de kaart waar de stad ligt', dropMove:'Tik ergens anders om je speld te verzetten', dropDone:'Speld staat', dropBlind:'het land is bijna niet te zien',
+  dropClosest:'dichtst bij +{n}', dropFail:'De stedenlijst laadt niet, deze ronde satelliet', dropMln:'{n} mln', dropCap:'Hoofdstad, {n} inwoners', dropSub:'Hoofdstad van een regio, {n} inwoners', dropTown:'Geen hoofdstad, {n} inwoners',
+  h_c_land:'Land', h_c_pop:'Stad', h_c_near:'Ligging',
   shape:'Silhouet', md_shape:'Raad het land aan alleen zijn omtrek.',
   draw:'Tekenen', md_draw:'Eén speler tekent een vlag uit het hoofd, de rest raadt het land.', drawYou:'Teken de vlag van', drawYouTour:'Jij tekent. Onderin zie je welke vlag.', drawIs:'{n} tekent een vlag', drawWaitTxt:'{n} gaat tekenen...', drawHere:'Teken hier de vlag',
   drawGot:'{a} van {b} geraden', drawBy:'Tekening van {n}', drawReal:'De echte vlag', drawSolo:'Geen raders, deze ronde silhouet', drawNeed2:'Met één speler wordt elke ronde Silhouet.', drawFull:'Het vel is vol',
@@ -2116,7 +2160,7 @@ const I18N = {
    <li>Je eerste antwoord telt.</li>
    <li><b>Punten</b> per ronde, in elke modus: ${CONFIG.score.max} maal hoe goed je zit, maal je hints, maal je tijd.</li>
    <li><b>Hints</b>: de eerste is gratis. Alle hints gezien kost ${pc(CONFIG.score.hintCut)}, sterkere hints kosten meer. Dat geldt ook bij 4 of 8 hints. Na de hint met de naam zelf krijg je nog ${pc(CONFIG.score.giveaway)}.</li>
-   <li><b>Vuurreeks</b>: vanaf 2 goed op rij krijg je ${CONFIG.streak.step} extra per goede op rij. De reeks stopt bij ${CONFIG.streak.max}, daarna blijft de bonus ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Fout of geen antwoord zet hem op 0.</li>
+   <li><b>Vuurreeks</b>: vanaf 2 goed op rij krijg je ${CONFIG.streak.step} extra per goede op rij. De reeks stopt bij ${CONFIG.streak.max}, daarna blijft de bonus ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Fout of geen antwoord zet hem op 0, en wie die ronde de meeste punten haalt pakt de bonus van die reeks af (gelijk: delen).</li>
    <li><b>Tijd</b>: ${pc(CONFIG.score.timeBase)} plus ${pc(CONFIG.score.timeWeight)} van je resterende tijd.</li>
    <li><b>Fout land</b>: hoe dichter je land bij de plek ligt, hoe meer, tot ${pc(CONFIG.score.nearShare)}. Elke ${halfKm(CONFIG.score.nearKm)} km verder halveert het. Op hetzelfde moment wint goed altijd van fout.</li>
    <li><b>Makkelijk</b> is ver uitgezoomd en bewegen mag. <b>Moeilijk</b> is ver ingezoomd en niet bewegen.</li>
@@ -2124,6 +2168,7 @@ const I18N = {
    <li><b>Nederland</b>: een willekeurige plek in Nederland, jij raadt de plaats. Dichtstbijzijnde plaats uit de lijst is het juiste antwoord. Fout telt naar afstand tot de plek, tot ${pc(CONFIG.score.nearShare)}, halveert per ${halfKm(CONFIG.score.nlNearKm)} km.</li>
    <li><b>Straatjacht</b>: je krijgt een straat of gebouw en een kaart zonder namen. Elke tik is een scan: je ziet wat daar ligt en hoe warm je zit. Raak je het doel, dan ben je klaar. Anders telt je laatste pin: hoe dichterbij, hoe meer, in verhouding tot de grootte van het gebied. Ongebruikte scans tellen voor ${pc(CONFIG.hunt.scanShare)}. Op moeilijk krijg je minder scans en alleen warmer of kouder.</li>
    <li><b>Darts</b>: je ziet de plek, opent de <b>kaart</b> en gooit een pijltje. Punten lopen vloeiend af met de afstand: op de wereld halveert het per ${halfKm(CONFIG.darts.falloffKm)} km. De ringen schalen met het continent (roos: wereld ${CONFIG.darts.km[0]} km, Europa ${Math.round(CONFIG.darts.km[0]*CONFIG.darts.scale.EU)} km). <b>x2</b> is dubbel of niks: roos of binnenring telt dubbel, daarbuiten krijg je 0. Alleen op makkelijk staan er namen op de kaart. Niet gegooid? Dan telt je pijltje bij het einde van de tijd, zonder tijdbonus.</li>
+   <li><b>Capital Drop</b>: je krijgt de naam van een stad en zet je speld op een lege kaart. Makkelijk geeft vooral hoofdsteden en wereldsteden, normaal ook grote steden, moeilijk vooral onbekende plaatsen. Bekende steden blijven op elk niveau af en toe komen. Wat moeilijk is volgt uit de stad zelf: inwoners, hoe groot hij op kaarten staat en of het een hoofdstad is. De roos en de ringen passen zich aan: ruimer bij een onbekende stad en in een groot land, strenger bij een bekende stad, in een klein land en op moeilijk. Binnen de roos krijg je alles, daarna lopen de punten vloeiend af. Hints (werelddeel, vlag, land, ligging) kosten punten zoals overal; op makkelijk krijg je het land meteen. Met meer spelers krijgt wie als enige het dichtst bij zit <b>+${CONFIG.drop.closest}</b>. Op moeilijk staan er geen landsgrenzen op de kaart. Niet vastgezet? Dan telt je speld bij het einde van de tijd, zonder tijdbonus.</li>
    <li><b>Toernooi</b>: jij kiest welke modi meedoen, ${CONFIG.tour.min} tot ${CONFIG.tour.max} rondes, de volgorde, continenten en provincies. <b>Oplopend</b> gaat van makkelijk naar moeilijk. Met <b>finale</b> telt de laatste ronde dubbel. Elke ronde telt zoals in zijn eigen modus. Op het eindscherm zie je de punten per modus.</li>
    <li><b>Silhouet</b>: je ziet alleen de omtrek van een land. <b>Makkelijk</b>: noord boven, met lengte en breedtelijnen en een schaal. <b>Normaal</b>: ${CONFIG.shape.rot[0]} tot ${CONFIG.shape.rot[1]} graden gedraaid, kleine eilanden weg. <b>Moeilijk</b>: willekeurig gedraaid, soms gespiegeld, alleen het grootste deel. Punten zoals bij Satelliet.</li>
    <li><b>Tekenen</b>: één speler ziet de naam van een land en tekent de vlag uit het hoofd, met acht kleuren, een kwast, een rechthoek en een rondje. De rest ziet de vlag ontstaan en raadt het land, met hints en punten zoals bij Satelliet: sneller is meer. De hint met de vlag vervalt. Geen letters of cijfers tekenen. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders: hoe minder het raden, hoe minder punten. Raadt minstens ${pc(CONFIG.draw.half)}, dan telt het voor de tekenaar als goed. <b>Makkelijk</b>: de tekenaar ziet de vlag als voorbeeld. <b>Moeilijk</b>: alleen de kwast, geen vormen. Iedereen tekent om de beurt. Met één speler wordt het Silhouet.</li>
@@ -2165,7 +2210,7 @@ const I18N = {
   left:'left', right:'right', landlocked:'landlocked', coast:'coastal', island:'no land borders', nbCount:'{n} neighbours',
   pop0:'under 1 million', pop1:'1 to 10 million', pop2:'10 to 50 million', pop3:'50 to 150 million', pop4:'over 150 million',
   capLetter:'starts with {l}', nameLetter:'starts with {l}, {n} letters',
-  chat:'Chat', chatPh:'Message...', chatEmpty:'No messages yet', emotes:'Emotes', em_hit:'Bullseye!', em_lost:'Where?!', em_hurry:'Hurry up', em_splash:'Splash!', em_king:'Map king', appSettings:'Settings', theme:'Theme', ui_gui:'Display', ui_hud:'HUD', ui_size:'HUD size', ui_opa:'HUD opacity', ui_acc:'Accent color', ui_fx:'Animations', ui_round:'Round', ui_score:'Score', ui_net:'Connection', ui_zoom:'Zoom buttons', ui_chat:'Chat and emotes', ui_hints:'Hints open at start', ui_show:'Show in HUD', ui_reset:'Reset to default', hintMin:'Keep at least one type on', hintOn:'{g}: on', hintOff:'{g}: off', streakTip:'Fire streak {n}: +{b}', roundLbl:'Round', scoreLbl:'Score', timeLbl:'Time', hintsTitle:'Hints', hintNow:'Hint now', hintNowVote:'Hint now ({a}/{b})', hintVoted:'Waiting ({a}/{b})',
+  chat:'Chat', chatPh:'Message...', chatEmpty:'No messages yet', emotes:'Emotes', em_hit:'Bullseye!', em_lost:'Where?!', em_hurry:'Hurry up', em_splash:'Splash!', em_king:'Map king', appSettings:'Settings', theme:'Theme', ui_gui:'Display', ui_hud:'HUD', ui_size:'HUD size', ui_opa:'HUD opacity', ui_acc:'Accent color', ui_fx:'Animations', ui_round:'Round', ui_score:'Score', ui_net:'Connection', ui_zoom:'Zoom buttons', ui_chat:'Chat and emotes', ui_hints:'Hints open at start', ui_show:'Show in HUD', ui_reset:'Reset to default', hintMin:'Keep at least one type on', hintOn:'{g}: on', hintOff:'{g}: off', streakTip:'Fire streak {n}: +{b}', ssTipWon:'Streak broken: +{x} from someone else\'s fire streak', ssTipLost:'Your fire streak was broken: -{x}', roundLbl:'Round', scoreLbl:'Score', timeLbl:'Time', hintsTitle:'Hints', hintNow:'Hint now', hintNowVote:'Hint now ({a}/{b})', hintVoted:'Waiting ({a}/{b})',
   hintCount:'Number of hints', hintTypes:'Hint types',
   dutch:'Netherlands', nlPlaces:'Places', nlView:'View', all:'All', big:'Cities', towns:'Villages', sat:'Satellite', photo:'Street view',
   guessPhNl:'Place...', unknownNl:'Pick a place from the list',
@@ -2178,6 +2223,10 @@ const I18N = {
   o0:'north', o1:'northeast', o2:'east', o3:'southeast', o4:'south', o5:'southwest', o6:'west', o7:'northwest',
   md_map:'Guess the country from a satellite view.', md_street:'Guess the country from a street photo.', md_dutch:'Guess which Dutch town this is.', md_hunt:'Find a street or building. Each tap shows what is there and how warm you are.',
   darts:'Darts', md_darts:'Throw a dart on the world map, as close to the spot as you can.',
+  drop:'Capital Drop', md_drop:'You get the name of a city and drop your pin on an empty map. The closer, the more points.',
+  dropWhere:'Where is', dropLock:'Drop', dropTip:'Tap the map where the city is', dropMove:'Tap somewhere else to move your pin', dropDone:'Pin dropped', dropBlind:'the land is barely visible',
+  dropClosest:'closest +{n}', dropFail:'The city list will not load, this round is satellite', dropMln:'{n} million', dropCap:'Capital, population {n}', dropSub:'Regional capital, population {n}', dropTown:'Not a capital, population {n}',
+  h_c_land:'Country', h_c_pop:'City', h_c_near:'Location',
   shape:'Silhouette', md_shape:'Guess the country from its outline alone.',
   draw:'Draw', md_draw:'One player draws a flag from memory, the rest guess the country.', drawYou:'Draw the flag of', drawYouTour:'You draw. The flag to draw is at the bottom.', drawIs:'{n} is drawing a flag', drawWaitTxt:'{n} is about to draw...', drawHere:'Draw the flag here',
   drawGot:'{a} of {b} guessed', drawBy:'Drawing by {n}', drawReal:'The real flag', drawSolo:'No one to guess, silhouette this round', drawNeed2:'With one player every round becomes Silhouette.', drawFull:'The sheet is full',
@@ -2251,7 +2300,7 @@ const I18N = {
    <li>Your first answer counts.</li>
    <li><b>Points</b> per round, in every mode: ${CONFIG.score.max} times how close you are, times your hints, times your time.</li>
    <li><b>Hints</b>: the first is free. Seeing all hints costs ${pc(CONFIG.score.hintCut)}, stronger hints cost more. Same with 4 or 8 hints. After the hint that shows the name itself you get ${pc(CONFIG.score.giveaway)}.</li>
-   <li><b>Fire streak</b>: from 2 right in a row you get ${CONFIG.streak.step} extra per right answer in a row. The streak caps at ${CONFIG.streak.max}, after that the bonus stays ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Wrong or no answer resets it to 0.</li>
+   <li><b>Fire streak</b>: from 2 right in a row you get ${CONFIG.streak.step} extra per right answer in a row. The streak caps at ${CONFIG.streak.max}, after that the bonus stays ${CONFIG.streak.step * (CONFIG.streak.max - 1)}. Wrong or no answer resets it to 0, and whoever scores the most points that round takes the bonus of the streak they broke (a tie shares it).</li>
    <li><b>Time</b>: ${pc(CONFIG.score.timeBase)} plus ${pc(CONFIG.score.timeWeight)} of your remaining time.</li>
    <li><b>Wrong country</b>: the closer your country is to the spot, the more, up to ${pc(CONFIG.score.nearShare)}. It halves every ${halfKm(CONFIG.score.nearKm)} km further. At the same moment, right always beats wrong.</li>
    <li><b>Easy</b> is zoomed out and moving is allowed. <b>Hard</b> is zoomed in with no moving.</li>
@@ -2259,6 +2308,7 @@ const I18N = {
    <li><b>Netherlands</b>: a random spot in the Netherlands, you guess the place. The nearest place on the list is the right answer. A wrong guess counts by distance to the spot, up to ${pc(CONFIG.score.nearShare)}, halving every ${halfKm(CONFIG.score.nlNearKm)} km.</li>
    <li><b>Street hunt</b>: you get a street or building and a map without names. Every tap is a scan: you see what is there and how warm you are. Hit the target and you are done. Otherwise your last pin counts: the closer, the more, relative to the size of the area. Unused scans count for ${pc(CONFIG.hunt.scanShare)}. On hard you get fewer scans and only warmer or colder.</li>
    <li><b>Darts</b>: you see the spot, open the <b>map</b> and throw a dart. Points drop smoothly with distance: on the world map they halve every ${halfKm(CONFIG.darts.falloffKm)} km. The rings scale with the continent (bullseye: world ${CONFIG.darts.km[0]} km, Europe ${Math.round(CONFIG.darts.km[0]*CONFIG.darts.scale.EU)} km). <b>x2</b> is double or nothing: bullseye or inner ring counts double, anything else scores 0. Only easy shows names on the map. Did not throw? Your dart counts when time runs out, without time bonus.</li>
+   <li><b>Capital Drop</b>: you get the name of a city and drop your pin on an empty map. Easy is mostly capitals and world cities, normal adds big cities, hard is mostly lesser-known places. Well-known cities still turn up now and then at every level. How hard a city is comes from the city itself: its population, how prominent it is on maps and whether it is a capital. The bullseye and rings adapt: wider for an obscure city and in a big country, tighter for a famous city, in a small country and on hard. Inside the bullseye you get everything, after that points drop smoothly. Hints (continent, flag, country, location) cost points as usual; on easy you get the country right away. With more players, whoever is closest on their own gets <b>+${CONFIG.drop.closest}</b>. Hard shows no country borders on the map. Did not lock in? Your pin counts when time runs out, without time bonus.</li>
    <li><b>Tournament</b>: you pick which modes take part, ${CONFIG.tour.min} to ${CONFIG.tour.max} rounds, the order, continents and provinces. <b>Rising</b> goes from easy to hard. With the <b>final</b> on, the last round counts double. Each round scores as in its own mode. The final screen shows points per mode.</li>
    <li><b>Silhouette</b>: you only see the outline of a country. <b>Easy</b>: north up, with grid lines and a scale. <b>Normal</b>: rotated ${CONFIG.shape.rot[0]} to ${CONFIG.shape.rot[1]} degrees, small islands left out. <b>Hard</b>: random rotation, sometimes mirrored, only the largest part. Points work as in Satellite.</li>
    <li><b>Draw</b>: one player sees the name of a country and draws its flag from memory, with eight colors, a brush, a rectangle and a circle. The others watch the flag appear and guess the country, with hints and points as in Satellite: faster is more. The flag hint is left out. No letters or numbers. The drawer gets ${pc(CONFIG.draw.share)} of the average of the guessers: the fewer get it, the fewer points. If at least ${pc(CONFIG.draw.half)} get it, it counts as correct for the drawer. <b>Easy</b>: the drawer sees the flag as an example. <b>Hard</b>: brush only, no shapes. Everyone takes turns. With one player it becomes Silhouette.</li>
@@ -3324,6 +3374,88 @@ function geoCircle(lat, lng, km, n = 96){
 // Startbeeld van de wereldkaart per continent-instelling.
 const DART_VIEW = { ALL:[[-56,-168],[75,190]], EU:[[34,-25],[71,45]], AF:[[-36,-19],[38,53]], AS:[[-11,25],[56,150]], AM:[[-56,-128],[72,-32]], OC:[[-48,110],[10,195]] };
 
+/* ================= CAPITAL DROP ================= */
+// Steden uit Natural Earth (tools/build-cities.py). Pas geladen als de modus voor het eerst gespeeld wordt: alleen de host heeft de lijst nodig,
+// de rest krijgt de stad van de ronde mee in de snapshot (r.drop).
+let DROP = [], dropReady = null;
+const clamp01 = x => Math.max(0, Math.min(1, x));
+function dropFame(x){
+  const F = CONFIG.drop.fame;
+  return F.rank*(1 - x.rank/10) + F.pop*clamp01(Math.log(x.pop/F.popMin)/Math.log(F.popMax/F.popMin)) + F.cap*(x.kind === 2 ? 1 : x.kind === 1 ? F.sub : 0);
+}
+const dropLoad = () => dropReady = dropReady || fetch('data/cities.json').then(r => r.json()).then(a => {
+  DROP = a.map(([en, nl, lat, lng, c, pop, rank, kind], i) => ({ i, en, nl: nl || en, lat, lng, c, pop, rank, kind })).filter(x => COUNTRIES[x.c] && GEO[x.c]);
+  for (const x of DROP) x.fame = dropFame(x);
+}).catch(e => { dropReady = null; throw e; });
+// Kans dat een stad met deze bekendheid komt. Onbekender dan het mikpunt valt snel weg, bekender blijft altijd een beetje meedoen.
+function dropWeight(fame, diff){
+  const C = CONFIG.drop, P = C.pick[diff] || C.pick.normal, x = (P.at - fame)/P.w, g = Math.exp(-x*x/2);
+  return x < 0 ? Math.max(g, C.known) : g;
+}
+// Steden die passen bij het continent. Met een vast continent ook alleen wat binnen het startbeeld van de kaart ligt (geen Siberië op de kaart van Europa).
+function dropPool(s, used){
+  const box = s.continent !== 'ALL' && DART_VIEW[s.continent];
+  const inBox = x => { if (!box) return true; const [[s0, w], [n, e]] = box, l = nearLng(x.lng, (w + e)/2); return x.lat >= s0 && x.lat <= n && l >= w && l <= e; };
+  const fits = x => (s.continent === 'ALL' || COUNTRIES[x.c].cont === s.continent) && inBox(x);
+  const pool = DROP.filter(x => fits(x) && !used.includes('@' + x.i));
+  return pool.length ? pool : DROP.filter(fits);
+}
+// Grootte (km) van het stuk land waar de stad op ligt: het deel van het land om de stad heen (vasteland, eiland), anders het hele land.
+function dropSpan(x){
+  const g = GEO[x.c], p = g && g.polys.find(p => { const [a, b, c, d] = p.bbox; return x.lng >= a && x.lng <= c && x.lat >= b && x.lat <= d && inPoly(x.lng, x.lat, p); });
+  return Math.sqrt(p ? p.area*111.2*111.2 : COUNTRIES[x.c].area || 0);
+}
+// Hint "ligging": afstand en richting vanaf de bekendste andere stad in hetzelfde land.
+function dropNear(x){
+  let best = null;
+  for (const o of DROP) if (o.c === x.c && o !== x && (!best || o.fame > best.fame) && gcKm(x.lat, x.lng, o.lat, o.lng) >= 30) best = o;
+  if (!best) return null;
+  const km = gcKm(x.lat, x.lng, best.lat, best.lng);
+  return { km: km < 100 ? Math.round(km/5)*5 : sig2(km), d: bearing8(best.lat, best.lng, x.lat, x.lng), n: [best.en, best.nl] };
+}
+// Alles wat de ronde over de stad moet weten. km: afval, bull: roos, rings: de ringen voor de uitslagkaart (roos en daarna CONFIG.drop.marks).
+function dropSpec(x, s){
+  const C = CONFIG.drop, km = C.falloffKm * dartScale(s) * (C.diff[s.difficulty] || 1) * (1 + C.obscure*(1 - x.fame)) * Math.min(C.span[1], Math.max(C.span[0], Math.sqrt(dropSpan(x)/C.spanKm)));
+  const bull = km*C.bull;
+  return { key: '@' + x.i, c: x.c, en: x.en, nl: x.nl, pop: x.pop, kind: x.kind, km: Math.round(km), bull: Math.round(bull),
+    rings: [Math.round(bull), ...C.marks.map(a => Math.round(bull + km*Math.log(1/a)))], near: dropNear(x) };
+}
+function dropLocation(s, used){
+  const pool = dropPool(s, used); if (!pool.length) return null;
+  const w = new Map(), mass = {};
+  for (const x of pool){ const v = dropWeight(x.fame, s.difficulty); w.set(x, v); mass[x.c] = (mass[x.c] || 0) + v; }
+  for (const x of pool) w.set(x, w.get(x) * Math.pow(mass[x.c], -CONFIG.drop.spread));
+  const x = pickWeighted(pool, x => w.get(x));
+  return { code: x.c, lat: x.lat, lng: x.lng, drop: dropSpec(x, s) };
+}
+// Hints: van vaag naar sterk. Makkelijk begint met het land, de rest met het werelddeel. Moeilijk krijgt geen ligging.
+// Zijn er minder hints dan soorten, dan vallen eerst de zwakste weg; de eerste (gratis) en het land blijven.
+function dropHintKeys(d, s, wanted){
+  const fixed = s.continent && s.continent !== 'ALL', sub = COUNTRIES[d.c] && COUNTRIES[d.c].sub;
+  let keys = s.difficulty === 'easy' ? ['c_land', 'c_pop', 'c_near'] : [...(fixed ? [] : ['cont']), 'sub', 'c_pop', 'flag', 'c_land', ...(s.difficulty === 'hard' ? [] : ['c_near'])];
+  keys = keys.filter(k => (k !== 'sub' || sub) && (k !== 'c_near' || d.near));
+  for (const k of ['c_pop', 'sub', 'c_near', 'flag']) if (keys.length > wanted && keys.indexOf(k) > 0) keys.splice(keys.indexOf(k), 1);
+  return keys.slice(0, Math.max(1, wanted));
+}
+function dropHintValue(k, d){
+  if (!d) return null;
+  return k === 'c_land' ? d.c : k === 'c_pop' ? { n: d.pop, k: d.kind } : k === 'c_near' ? d.near : null;
+}
+const dropName = d => d ? (lang === 'nl' ? d.nl : d.en) || d.en : '?';
+const dropPop = n => n >= 1e6 ? t('dropMln', { n: sig2(n/1e6).toLocaleString(lang) }) : sig2(n).toLocaleString(lang);
+function dropScore(ans, r){
+  if (!ans || !dartValidPin(ans.pin)) return { pts:0, kind:'none', dist:null, ring:null };
+  const C = CONFIG.drop, D = r.drop, dist = gcKm(ans.pin[0], ans.pin[1], r.lat, r.lng);
+  const acc = Math.exp(-Math.max(0, dist - D.bull) / D.km);
+  return { pts: roundPts(acc, hintFactor(r, ans.hintsSeen, false), timeFactor(ans.frac)), dist: Math.round(dist), ring: dartRing(dist, D.rings), kind: acc >= C.good ? 'good' : acc >= C.half ? 'half' : 'miss' };
+}
+// Wie als enige het dichtst bij de stad zit (en nog op het bord): die krijgt CONFIG.drop.closest erbij. Zo levert een gelukkige gok of een misser van de koploper ook iets op.
+function dropClosest(r, base){
+  if (!r.drop || r.duel) return null;
+  const ds = Object.keys(base).filter(id => base[id].dist != null).sort((a, b) => base[a].dist - base[b].dist);
+  return ds.length > 1 && base[ds[0]].dist < base[ds[1]].dist && base[ds[0]].dist <= r.drop.rings[r.drop.rings.length - 1] ? ds[0] : null;
+}
+
 /* ================= TEKENEN ================= */
 // Eén speler tekent de vlag van een land uit het hoofd, de rest kijkt live mee en raadt het land. De tekenaar stuurt zijn werk in stukjes (ops)
 // rechtstreeks naar iedereen. Elke op heeft een volgnummer i: mist iemand er een, of komt iemand terug na herladen, dan vraagt hij de hele tekening op.
@@ -4048,6 +4180,7 @@ function chooseHints(code, count, groups, cont, skip, diff){
 // Host: ruwe, taalneutrale waarde. Client: tekst in eigen taal.
 function hintValue(k, code, loc){
   if (k.startsWith('q_')) return huntHintValue(k, loc);
+  if (k.startsWith('c_')) return dropHintValue(k, loc && loc.drop);
   if (CITIES[code]) return nlHintValue(k, code, loc);
   const c = COUNTRIES[code];
   const nm = l => { const n = c[l] || c.en; return { l: n[0], n: n.replace(/[^\p{L}]/gu,'').length }; };
@@ -4083,6 +4216,9 @@ function renderHintValue(k, v){
     case 'q_dist': return t('qDist', { m: v });
     case 'q_hood': case 'q_pc': case 'q_near': return v;
     case 'q_circle': return t('qCircle');
+    case 'c_land': return cname(v);
+    case 'c_pop': return t(v.k === 2 ? 'dropCap' : v.k === 1 ? 'dropSub' : 'dropTown', { n: dropPop(v.n) });
+    case 'c_near': return t('nNear', { km: v.km.toLocaleString(lang), d: t('d'+v.d), c: v.n[lang === 'nl' ? 1 : 0] });
     case 'n_prov': return t('p'+v);
     case 'n_region': return t('rgTxt', { r: t('rg'+v) });
     case 'n_pop': return t('np'+v);
@@ -4152,7 +4288,7 @@ const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hin
 const TOUR_SETS = { tourModes:{ all:TOUR_MODES, name:m => t(m) }, tourConts:{ all:CONTS, name:c => t(c), solo:true }, tourProvs:{ all:PROV, name:p => t('p'+p), solo:true } };
 const roundsOf = s => s.mode === 'blitz' ? 1 : s.mode === 'tour' ? s.tourRounds || CONFIG.tour.rounds : s.mode === 'bet' && s.betRounds ? s.betRounds : s.rounds;   // betRounds: zet de host bij de start van Wedden
 // Toegestane waarden per instelling. Een OP stuurt instellingen over het netwerk, dus alles wat hier niet in staat wordt genegeerd.
-const SETTING_OPTS = { mode:['map','street','dutch','hunt','darts','shape','draw','trace','blitz','bet','tour'], tourOrder:['mix','cycle','block'], tourDiff:['easy','normal','hard','rise'], nlPlaces:['all','big','towns'], nlView:['sat','photo'], rounds:[5,10,15], roundTime:[30,60,90],
+const SETTING_OPTS = { mode:['map','street','dutch','hunt','darts','drop','shape','draw','trace','blitz','bet','tour'], tourOrder:['mix','cycle','block'], tourDiff:['easy','normal','hard','rise'], nlPlaces:['all','big','towns'], nlView:['sat','photo'], rounds:[5,10,15], roundTime:[30,60,90],
   difficulty:['easy','normal','hard'], continent:['ALL','EU','AM','AS','OC','AF'], weighting:['uniform','area'], hintCount:[4,6,8], hintEvery:[5,10,15,20], sabFreq:['sabLots','sabLess'] };
 function cleanSettings(p){
   const out = {};
@@ -4631,16 +4767,16 @@ function becomeHost(oldHostPeer){
   } else if (snap.phase === 'round' && snap.round){
     const r = snap.round;
     // De laatste uit "used" is het antwoord van deze ronde. Terugrekenen vanuit de coördinaten kan misgaan op een kustlijn.
-    const code = (snap.used || []).at(-1) || (isNL({ mode: r.mode || snap.settings.mode }) ? nlNearest(r.lat, r.lng).id : countryAt(r.lat, r.lng));
+    const code = r.drop ? r.drop.c : (snap.used || []).at(-1) || (isNL({ mode: r.mode || snap.settings.mode }) ? nlNearest(r.lat, r.lng).id : countryAt(r.lat, r.lng));
     const elapsed = r.durationMs - Math.max(0, r.remainingMs - (now()-recvAt));
-    const moreHints = r.hunt ? huntHintKeys(r.hunt, r.hintTotal) : chooseHints(code, r.hintTotal, snap.settings.hintGroups, r.continent, drawSkip(r), r.difficulty);
+    const moreHints = r.drop ? dropHintKeys(r.drop, r, r.hintTotal) : r.hunt ? huntHintKeys(r.hunt, r.hintTotal) : chooseHints(code, r.hintTotal, snap.settings.hintGroups, r.continent, drawSkip(r), r.difficulty);
     H.round = { ...r, code, pins: {}, hintKeys: [...r.hints.map(h=>h.k), ...moreHints.filter(k=>!r.hints.some(h=>h.k===k))].slice(0, r.hintTotal),
       startAt: now() - elapsed, answers: {}, order: 0, forced: r.hints.length, wants: {}, skips: {} };
     // Wedden: een open inzet loopt door met de tijd die er nog was, en de nieuwe host laadt de echte vlag voor de gelijkenis.
     if (r.bet){ if (!r.bet.pick) H.round.bet = { ...r.bet, endAt: now() + Math.max(0, (r.bet.leftMs || 0) - (now() - recvAt)) }; betFlag(code); }
     if (myAnswer && myAnswer.roundId === r.id) H.round.answers[me.id] = { ...myAnswer, ms: Math.round(r.durationMs*(1-myAnswer.frac)), order: H.round.order++ };
     else if (HS && HS.pin && HS.roundId === r.id) H.round.pins[me.id] = { pin:HS.pin, scans:r.hunt.scans-HS.left };
-    else if (DS && DS.pin && DS.roundId === r.id) H.round.pins[me.id] = { pin:DS.pin, dbl:DS.dbl };
+    else if (DS && DS.pin && DS.roundId === r.id) H.round.pins[me.id] = { pin:DS.pin, dbl:DS.dbl && !r.drop };
   }
   toast(t('youHost'));
   startHostLoop();
@@ -4692,6 +4828,7 @@ function hostHandle(msg, peerId){
       if (!player || H.phase !== 'round' || !r || p.roundId !== r.id || r.answers[player.id]) break;
       if (r.hunt && huntValidPin(p.pin)) r.pins[player.id] = { pin:p.pin, scans:huntCount(r, player.id, p.pin, p.scans) };
       else if (r.darts && dartValidPin(p.pin)) r.pins[player.id] = { pin:p.pin, dbl:!!p.dbl };
+      else if (r.drop && dartValidPin(p.pin)) r.pins[player.id] = { pin:p.pin };
       else if (r.trace){ const tr = traceClean(p.tr); if (tr && tr.length) r.pins[player.id] = { tr }; else if (tr) delete r.pins[player.id]; }
       break;
     }
@@ -4755,7 +4892,7 @@ function hostHandle(msg, peerId){
       if (H.round.answers[player.id]) return;  // eerste telt
       if (offGuess(H.round, player.id) || betOpen(H.round)) return;   // de tekenaar en de wedder raden niet, en niemand raadt voor de inzet er is
       const tr = H.round.trace ? traceClean(p.tr) : null;
-      if (H.round.trace ? !(tr && tr.length) : H.round.hunt ? !huntValidPin(p.pin) : H.round.darts ? !dartValidPin(p.pin) : !own(isNL({ mode: H.round.mode }) ? CITIES : COUNTRIES, p.code)) return;
+      if (H.round.trace ? !(tr && tr.length) : H.round.hunt ? !huntValidPin(p.pin) : H.round.darts || H.round.drop ? !dartValidPin(p.pin) : !own(isNL({ mode: H.round.mode }) ? CITIES : COUNTRIES, p.code)) return;
       // lagF: de vertraging die we compenseren, als deel van de ronde.
       const el = now() - H.round.startAt, lagF = CONFIG.score.latencyMs / H.round.durationMs;
       let hintsSeen = H.round.hints.length, frac = Math.max(0, (H.round.durationMs - el) / H.round.durationMs);
@@ -4770,7 +4907,7 @@ function hostHandle(msg, peerId){
         hintsSeen = Math.max(sure, Math.min(hintsSeen, cs));
         frac = Math.min(1, Math.max(frac, Math.min(cf, frac + lagF)));
       }
-      const a = H.round.answers[player.id] = { code: H.round.trace ? null : p.code, tr, hintsSeen, frac, ms: Math.round(H.round.durationMs*(1-frac)), order: H.round.order++, pin: p.pin, scans: 0, hit: false, dbl: !!p.dbl };
+      const a = H.round.answers[player.id] = { code: H.round.trace ? null : p.code, tr, hintsSeen, frac, ms: Math.round(H.round.durationMs*(1-frac)), order: H.round.order++, pin: p.pin, scans: 0, hit: false, dbl: !!p.dbl && !H.round.drop };
       if (H.round.hunt){
         // Scans en "geraakt" komen van de speler: de host telt zelf mee en controleert een raak op naam.
         a.scans = huntCount(H.round, player.id, p.pin, p.scans);
@@ -4848,7 +4985,7 @@ async function nextRound(){
   if (s.mode === 'bet' && !roles){ s = { ...s, mode:'draw' }; toast(t('betFew')); }
   // Tekenen vraagt twee spelers. Alleen wordt het een silhouet: hetzelfde soort ronde, zonder tekenaar.
   const drawer = roles ? roles.drawer : s.mode === 'draw' ? pickDrawer() : null, bettor = roles ? roles.bettor : null;
-  const nl = isNL(s), hunt = s.mode === 'hunt', darts = s.mode === 'darts', shape = s.mode === 'shape' || (s.mode === 'draw' && !drawer), trace = s.mode === 'trace';
+  const nl = isNL(s), hunt = s.mode === 'hunt', darts = s.mode === 'darts', drop = s.mode === 'drop', shape = s.mode === 'shape' || (s.mode === 'draw' && !drawer), trace = s.mode === 'trace';
   if (s.mode === 'draw' && !drawer) toast(t('drawSolo'));
   const photoMode = s.mode === 'street' || ((s.mode === 'dutch' || darts) && s.nlView === 'photo');
   if (photoMode || hunt){
@@ -4858,31 +4995,42 @@ async function nextRound(){
     if (H !== h) return;  // host is tijdens het zoeken vertrokken
     if (!loc) toast(t(hunt ? 'noArea' : 'noPhoto'));
   }
+  if (drop){
+    // De stedenlijst komt pas binnen als hij nodig is. Lukt dat niet, dan wordt het een gewone satellietronde.
+    if (!DROP.length){
+      h.finding = true; broadcast(); overlay(t('loading'));
+      await dropLoad().catch(()=>{});
+      overlay(null); h.finding = false;
+      if (H !== h) return;
+    }
+    loc = dropLocation(s, H.used);
+    if (!loc) toast(t('dropFail'));
+  }
   loc = loc || (nl ? nlLocation(s, H.used) : trace ? shapeLocation(s, H.used, traceOk(s.difficulty)) : bettor ? shapeLocation(s, H.used, c => betTier(c) === s.difficulty) : shape || drawer ? shapeLocation(s, H.used) : randomLocation(s, H.used));
   if (!loc) return finish();
   // Geen straatdata of foto: de ronde telt als wat er echt gespeeld wordt.
-  const mode = hunt && !loc.hunt ? 'dutch' : s.mode === 'street' && !loc.photo ? 'map' : s.mode === 'draw' && !drawer ? 'shape' : s.mode;
-  H.used.push(loc.code); H.roundN++;
+  const mode = drop && !loc.drop ? 'map' : hunt && !loc.hunt ? 'dutch' : s.mode === 'street' && !loc.photo ? 'map' : s.mode === 'draw' && !drawer ? 'shape' : s.mode;
+  H.used.push(loc.drop ? loc.drop.key : loc.code); H.roundN++;
   if (drawer){ drawer.drew = (drawer.drew || 0) + 1; drawer.drewAt = H.roundN; }
   if (H.plan) H.plan[H.roundN-1] = mode;
   const total = roundsOf(H.settings), final = H.settings.mode === 'tour' && !!H.settings.tourFinal && total > 1 && H.roundN === total;
   const durationMs = H.settings.roundTime*1000, hintIntervalMs = H.settings.hintEvery*1000;
   const wanted = Math.min(H.settings.hintCount || 6, Math.max(2, Math.ceil(durationMs / hintIntervalMs)));
   // Grens trekken: geen hints, de naam staat al op het vel. Wedden: ook geen hints, het gaat erom of de rader de vlag herkent.
-  const hintKeys = trace || bettor ? [] : loc.hunt ? huntHintKeys(loc.hunt, wanted) : chooseHints(loc.code, wanted, H.settings.hintGroups, s.continent, drawer ? ['flag'] : null, s.difficulty), hintTotal = hintKeys.length;
+  const hintKeys = trace || bettor ? [] : loc.drop ? dropHintKeys(loc.drop, s, wanted) : loc.hunt ? huntHintKeys(loc.hunt, wanted) : chooseHints(loc.code, wanted, H.settings.hintGroups, s.continent, drawer ? ['flag'] : null, s.difficulty), hintTotal = hintKeys.length;
   // Sabotage: bij de eerste ronde begint iedereen met een lege hand en een deels gevulde lader. Niet opnieuw als die ronde overnieuw begint (andere foto).
   if (sabOn(H.settings) && H.roundN === 1 && !H.redo){
     for (const p of H.players) Object.assign(p, { cards:[], fx:[], played:0, sp:0, sh:0, ch:CONFIG.sab.charge.start });
     H.ev = [];
   }
   H.round = { id: Math.random().toString(36).slice(2,9), n: H.roundN, mode, continent: s.continent, final, lat: loc.lat, lng: loc.lng, code: loc.code, photo: loc.photo || null,
-    hunt: loc.hunt || null, darts, pins: {}, shape: shape ? shapeSpec(s.difficulty) : null, trace: trace ? traceSpec(s.difficulty, loc.code) : null, duel: duelStake(H.roundN, total),
+    hunt: loc.hunt || null, darts, drop: loc.drop || null, pins: {}, shape: shape ? shapeSpec(s.difficulty) : null, trace: trace ? traceSpec(s.difficulty, loc.code) : null, duel: duelStake(H.roundN, total),
     // Tekenaar: makkelijk met de echte vlag als voorbeeld, moeilijk alleen de kwast (geen rechthoek of rondje).
     // Wedden: de tekenaar ziet altijd de echte vlag en heeft alle gereedschap. Moeilijkheid zit daar in hoe bekend de vlag is.
     draw: drawer ? { by:drawer.id, ref:!!bettor || s.difficulty === 'easy', brush:!bettor && s.difficulty === 'hard' } : null,
     bet: bettor ? { by:bettor.id, pick:null, auto:false, endAt: now() + CONFIG.bet.ms } : null,
-    ring: loc.hunt || shape || drawer || trace ? 0 : +ringKm(loc.code, loc.lat, loc.lng).toFixed(3),
-    zoom: loc.hunt ? 14 : (nl ? CONFIG.nl.zoom : CONFIG.zoom)[s.difficulty], pan: loc.hunt ? 1 : shape || drawer || trace ? 0 : (nl ? CONFIG.nl.pan : CONFIG.pan)[s.difficulty], difficulty: s.difficulty,
+    ring: loc.hunt || loc.drop || shape || drawer || trace ? 0 : +ringKm(loc.code, loc.lat, loc.lng).toFixed(3),
+    zoom: loc.hunt ? 14 : (nl ? CONFIG.nl.zoom : CONFIG.zoom)[s.difficulty], pan: loc.hunt || loc.drop ? 1 : shape || drawer || trace ? 0 : (nl ? CONFIG.nl.pan : CONFIG.pan)[s.difficulty], difficulty: s.difficulty,
     durationMs, hintIntervalMs, hintTotal, hintKeys, hints: [], startAt: now(), answers: {}, order: 0, forced: 0, wants: {}, skips: {}, redo: !!H.redo };
   H.redo = false;
   H.phase = 'round'; H.result = null;
@@ -5130,6 +5278,14 @@ function sabDecoy(r, s, by){
     }).catch(() => {});
     return de;
   }
+  if (r.drop){
+    // Capital Drop: een andere stad uit een ander land in hetzelfde werelddeel, ongeveer even bekend. De hints over land en ligging wijzen daarheen.
+    const me_ = DROP.find(x => '@' + x.i === r.drop.key), near = x => COUNTRIES[x.c].cont === COUNTRIES[r.code].cont;
+    let pool = DROP.filter(x => x.c !== r.code && near(x) && (!me_ || Math.abs(x.fame - me_.fame) < .15));
+    if (!pool.length) pool = DROP.filter(x => x.c !== r.code && near(x));
+    if (!pool.length) pool = DROP.filter(x => x.c !== r.code);
+    if (pool.length){ const x = rnd(pool); return { by, code: x.c, drop: { c: x.c, pop: x.pop, kind: x.kind, near: dropNear(x) } }; }
+  }
   if (CITIES[r.code]){
     const pool = nlPool(s, [r.code]).filter(c => c.id !== r.code);
     return { by, code: rnd(pool.length ? pool : CITY_LIST.filter(c => c.id !== r.code)).id };
@@ -5143,6 +5299,7 @@ function sabDecoy(r, s, by){
 // De valse versie van één hint. Kent het valse land deze hint niet (of staat mix aan), dan komt hij uit een willekeurig ander land dat hem wel heeft.
 function sabFake(r, de, k){
   if (r.hunt) return huntHintValue(k, r, de);
+  if (k.startsWith('c_')) return dropHintValue(k, de.drop) || dropHintValue(k, r.drop);
   if (CITIES[de.code]) return nlHintValue(k, de.code);
   const d = HINT_DEF[k], has = c => !!d && d.ok(COUNTRIES[c], c) && !hintGone(k, c, r.difficulty);
   if (!CONFIG.sab.mix && has(de.code)) return hintValue(k, de.code, r);
@@ -5154,7 +5311,7 @@ function sabFake(r, de, k){
 // Elke modus: punten = max x nauwkeurigheid (0..1) x hintfactor x tijdfactor. Fout telt met dezelfde factoren,
 // dus op hetzelfde moment wint goed altijd van fout.
 // Hintgewicht = 1 + rang (sterkere hints kosten meer). Straatjacht heeft eigen rangen.
-const HINT_RANK = Object.fromEntries([...HINT_DEFS, ...nlDefs].map(h => [h.k, h.r]).concat(Object.entries({ q_side:1, q_dist:1, q_hood:2, q_pc:2, q_near:2, q_circle:4 })));
+const HINT_RANK = Object.fromEntries([...HINT_DEFS, ...nlDefs].map(h => [h.k, h.r]).concat(Object.entries({ q_side:1, q_dist:1, q_hood:2, q_pc:2, q_near:2, q_circle:4, c_pop:2, c_land:5, c_near:6 })));
 const GIVEAWAY = new Set(['name', 'n_name']);   // hints die het antwoord zelf geven
 const hintW = k => 1 + (HINT_RANK[k] ?? 3);
 // De eerste hint is gratis (iedereen ziet hem bij de start). Alle hints gezien kost hintCut, ongeacht hoeveel hints er in de lobby staan.
@@ -5236,6 +5393,22 @@ function streakBonus(p, kind){
   p.stk = kind === 'good' ? Math.min(C.max, (p.stk || 0) + 1) : 0;
   return p.stk >= 2 ? C.step * (p.stk - 1) : 0;
 }
+// Reeks breken: had iemand een bonus (reeks vanaf 2) en is die reeks nu op 0 gezet, dan gaat die bonus (steal) naar wie de ronde met meer punten
+// won dan hij: de speler met de meeste punten, bij gelijk delen ze. Is er niemand die hem versloeg, dan vervalt de bonus zonder dief.
+// fin: per speler { s, had }, vóór Plunder. Uitkomst per speler: lost en got, de punten zijn nog niet verwerkt.
+function streakSteal(fin){
+  const C = CONFIG.streak, out = {}, at = id => out[id] = out[id] || { lost: 0, got: 0 };
+  for (const [vid, f] of Object.entries(fin)){
+    if (f.had < 2 || f.s.kind === 'good') continue;
+    const n = Math.round(C.step * (f.had - 1) * C.steal); if (!n) continue;
+    const top = Math.max(...Object.entries(fin).filter(([id]) => id !== vid).map(([, x]) => x.s.pts));
+    const by = Object.entries(fin).filter(([id, x]) => id !== vid && x.s.pts === top && top > f.s.pts).map(([id]) => id);
+    if (!by.length) continue;
+    at(vid).lost += n;
+    for (const id of by) at(id).got += Math.round(n / by.length);
+  }
+  return out;
+}
 /* ================= BLITZ ================= */
 // Eén ronde van CONFIG.blitz.ms. De host maakt een rij landen; iedereen werkt dezelfde rij in eigen tempo af.
 // Per vraag k: 'f' vlag of 's' silhouet. Voortgang per speler in blitz.p: i (bij welke vraag), ok, sk (overgeslagen), log ('o' goed, 's' overgeslagen).
@@ -5293,39 +5466,41 @@ function endRound(){
   if (r.blitz) return blitzEnd(r);
   if (r.draw && DR && DR.roundId === r.id) drawFlush();   // host tekent zelf: het laatste stukje lijn gaat nog mee
   // Straatjacht en darts: wie niet vastzette maar wel een pin had, krijgt die pin (zonder tijdbonus).
-  const pinMode = r.hunt || r.darts || r.trace, by = r.draw ? r.draw.by : null;
+  const pinMode = r.hunt || r.darts || r.drop || r.trace, by = r.draw ? r.draw.by : null;
   const ansOf = p => r.answers[p.id] || (pinMode && r.pins && r.pins[p.id] ? { ...r.pins[p.id], frac:0, ms:null, order:98, hintsSeen:r.hints.length } : undefined);
   const base = {};
   const tsc = r.trace ? traceScores(r, ansOf) : null;
-  for (const p of H.players) if (p.id !== by){ const a = ansOf(p); base[p.id] = tsc ? tsc[p.id] : r.hunt ? huntScore(a, r) : r.darts ? dartScore(a, r) : scoreFor(a, r); }
+  for (const p of H.players) if (p.id !== by){ const a = ansOf(p); base[p.id] = tsc ? tsc[p.id] : r.hunt ? huntScore(a, r) : r.drop ? dropScore(a, r) : r.darts ? dartScore(a, r) : scoreFor(a, r); }
   if (r.bet) betScores(r, base); else if (by) base[by] = drawerScore(r, base);
   // Duel: wie als enige de meeste punten heeft, wint de ronde.
   const mult = roundX(r), topPts = Math.max(0, ...H.players.map(p => base[p.id].pts));
   const winner = r.duel && topPts > 0 && H.players.filter(p => base[p.id].pts === topPts).length === 1 ? H.players.find(p => base[p.id].pts === topPts).id : null;
-  const fin = {};
+  const fin = {}, closest = dropClosest(r, base);
   for (const p of H.players){
     let s = base[p.id];
-    const win = p.id === winner ? CONFIG.duel.win : 0;
-    if (mult !== 1 || win) s = { ...s, pts: Math.round((s.pts + win) * mult) };   // toernooifinale telt dubbel, duel: bonus en inzet
-    const sb = streakBonus(p, s.kind); if (sb) s = { ...s, pts: s.pts + sb };
-    fin[p.id] = { s, win, sb };
+    const win = p.id === winner ? CONFIG.duel.win : 0, cl = p.id === closest ? CONFIG.drop.closest : 0;
+    if (mult !== 1 || win || cl) s = { ...s, pts: Math.round((s.pts + win + cl) * mult) };   // toernooifinale telt dubbel, duel: bonus en inzet, Capital Drop: dichtst bij
+    const had = p.stk || 0, sb = streakBonus(p, s.kind); if (sb) s = { ...s, pts: s.pts + sb };
+    fin[p.id] = { s, win, sb, cl, had };
   }
+  const stolen = streakSteal(fin);   // wie een reeks breekt pakt de bonus van die reeks
   const loot = sabLoot(r, fin);   // Plunder: buit verdelen
   const rows = H.players.map(p => {
-    const a = offGuess(r, p.id) ? undefined : ansOf(p), { win, sb } = fin[p.id], pl = loot[p.id];
+    const a = offGuess(r, p.id) ? undefined : ansOf(p), { win, sb, cl } = fin[p.id], pl = loot[p.id], ss = stolen[p.id];
     let s = fin[p.id].s;
+    if (ss) s = { ...s, pts: s.pts - ss.lost + ss.got };
     if (pl) s = { ...s, pts: s.pts - pl.lost + pl.got };
     p.score += s.pts;
     if (H.settings.mode === 'tour'){ p.bm = p.bm || {}; p.bm[r.mode] = (p.bm[r.mode] || 0) + s.pts; }
     if (s.kind==='good'){ p.correct++; if (a && a.ms != null && (p.fastest==null || a.ms < p.fastest)) p.fastest = a.ms; }
     if (s.pts > p.best) p.best = s.pts;
     return { id:p.id, guess: a && !pinMode ? a.code : null, ms: a ? a.ms : null, hints: a ? a.hintsSeen : null, pts: s.pts, kind: s.kind, total: p.score, order: a ? a.order : 99, pin: a && pinMode && !r.trace ? a.pin : null, dist: pinMode && !r.trace ? s.dist : null, scans: a && r.hunt ? a.scans : null,
-      ring: r.darts ? s.ring : null, dbl: !!(r.darts && a && a.dbl), drew: s.drew || null, ...(s.sim != null ? { sim: s.sim } : {}), ...(s.bet ? { bet: s.bet } : {}), ...(win ? { win } : {}), ...(p.stk >= 2 ? { stk: p.stk, sb } : {}),
-      ...(r.trace ? { tr: a && a.tr ? a.tr : null, pct: s.pct != null ? s.pct : null } : {}), ...(r.ac && r.ac[p.id] ? { ac: r.ac[p.id] } : {}), ...(pl ? { pl } : {}) };
+      ring: r.darts || r.drop ? s.ring : null, dbl: !!(r.darts && a && a.dbl), drew: s.drew || null, ...(s.sim != null ? { sim: s.sim } : {}), ...(s.bet ? { bet: s.bet } : {}), ...(win ? { win } : {}), ...(cl ? { cl } : {}), ...(p.stk >= 2 ? { stk: p.stk, sb } : {}),
+      ...(r.trace ? { tr: a && a.tr ? a.tr : null, pct: s.pct != null ? s.pct : null } : {}), ...(r.ac && r.ac[p.id] ? { ac: r.ac[p.id] } : {}), ...(pl ? { pl } : {}), ...(ss ? { ss } : {}) };
   }).sort((a,b)=> b.pts-a.pts || a.order-b.order);
   const mid = r.hunt ? huntMid(r.hunt.g) : [r.lat, r.lng];
   H.result = { roundId: r.id, n: r.n, mode: r.mode, final: !!r.final, code: r.code, lat: mid[0], lng: mid[1], photo: r.photo, rows, last: H.roundN >= roundsOf(H.settings), nextAt: CONFIG.resultAutoMs, darts: !!r.darts,
-    dkm: r.darts ? dartKm(r) : null, shape: r.shape || null, trace: r.trace || null, duel: r.duel || null,
+    dkm: r.darts ? dartKm(r) : null, drop: r.drop || null, shape: r.shape || null, trace: r.trace || null, duel: r.duel || null,
     draw: r.draw ? { by:r.draw.by, ops: DR && DR.roundId === r.id ? DR.ops.slice() : [], ...(r.bet && base[by].sim != null ? { sim: base[by].sim } : {}) } : null,
     hunt: r.hunt ? { n:r.hunt.n, k:r.hunt.k, city:r.hunt.city, g:r.hunt.g } : null,
     fx: r.fx || null };   // sabotage van deze ronde: hier komt ook Delusion uit, en wat Plunder opleverde
@@ -5357,7 +5532,7 @@ function publicState(){
     players: H.players.map(({id,peerId,name,color,avatar,joinIdx,score,connected,correct,best,fastest,op,bm,drew,drewAt,cards,played,fx,sp,sh,ch,stk,aw,ac}) => ({id,peerId,name,color,avatar,joinIdx,score,connected,correct,best,fastest,op:!!op,stk:stk||0,
       ...(H.settings.anticheat && aw ? { aw:true } : {}), ...(ac ? { ac } : {}),...(bm ? {bm} : {}),...(drew ? {drew,drewAt} : {}),
       ...(sab ? { cards: cards || [], ch: ch ?? CONFIG.sab.charge.start, played: played || 0, fx: fx || [], sp: sp || 0, sh: sh || 0 } : {})})),
-    round: r ? { id:r.id, n:r.n, mode:r.mode, continent:r.continent, final:!!r.final, lat:r.lat, lng:r.lng, photo:r.photo, hunt:r.hunt||null, darts:!!r.darts, shape:r.shape||null, trace:r.trace||null, duel:r.duel||null, draw:r.draw||null, ...(r.bet ? { bet: { by:r.bet.by, pick:r.bet.pick || null, auto:!!r.bet.auto, leftMs: r.bet.pick ? 0 : Math.max(0, (r.bet.endAt || 0) - now()) } } : {}), drawN: r.draw && DR && DR.roundId === r.id ? DR.ops.length : 0, ring:r.ring||0, zoom:r.zoom, pan:r.pan, difficulty:r.difficulty, durationMs:r.durationMs, hintIntervalMs:r.hintIntervalMs, hintTotal:r.hintTotal, ...(r.blitz ? { blitz:r.blitz } : {}),
+    round: r ? { id:r.id, n:r.n, mode:r.mode, continent:r.continent, final:!!r.final, lat:r.lat, lng:r.lng, photo:r.photo, hunt:r.hunt||null, darts:!!r.darts, drop:r.drop||null, shape:r.shape||null, trace:r.trace||null, duel:r.duel||null, draw:r.draw||null, ...(r.bet ? { bet: { by:r.bet.by, pick:r.bet.pick || null, auto:!!r.bet.auto, leftMs: r.bet.pick ? 0 : Math.max(0, (r.bet.endAt || 0) - now()) } } : {}), drawN: r.draw && DR && DR.roundId === r.id ? DR.ops.length : 0, ring:r.ring||0, zoom:r.zoom, pan:r.pan, difficulty:r.difficulty, durationMs:r.durationMs, hintIntervalMs:r.hintIntervalMs, hintTotal:r.hintTotal, ...(r.blitz ? { blitz:r.blitz } : {}),
       hints: r.hints, remainingMs: betOpen(r) ? r.durationMs : Math.max(0, r.durationMs - (now()-r.startAt)), answered: Object.keys(r.answers), wants: Object.keys(r.wants||{}), skips: Object.keys(r.skips||{}), redo: !!r.redo,
       ...(r.fx ? { fx: r.fx, alt: r.alt || {} } : {}) } : null,
     ...(sab && H.ev && H.ev.length ? { ev: H.ev } : {}),
@@ -5813,6 +5988,7 @@ function renderHunt(){
 /* Darts: wereldkaart, pijltje en gooien */
 const dartLocked = r => !!r && ((myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id));
 const dartOpen = () => !!(DS && DS.open && dmap);
+const pinRound = r => !!r && (!!r.darts || !!r.drop);   // Darts en Capital Drop delen de kaart, de speld en het vastzetten
 function dartIcon(color){
   // Punt linksonder (daar zit het anker), veren in de kleur van de speler rechtsboven.
   return L.divIcon({ className:'', iconSize:[48,48], iconAnchor:[4,44], tooltipAnchor:[20,-36], html:
@@ -5831,10 +6007,36 @@ function ensureDmap(){
   dmap.on('click', e => dartPlace(e.latlng));
   return dmap;
 }
+/* Capital Drop: een lege kaart uit onze eigen landvormen (geen tegels, dus ook geen namen). Makkelijk en normaal tonen de landsgrenzen, moeilijk alleen land en zee.
+   Blackout: het land zakt bijna weg in de zee en de grenzen verdwijnen. Op de wereldkaart drie keer naast elkaar, zodat de kaart over de datumgrens doorloopt. */
+let dropRend = null;
+function dropLand(r){
+  const css = getComputedStyle(document.documentElement), v = k => css.getPropertyValue(k).trim() || '#888';
+  const blind = !!myFx(r).bo, borders = r.difficulty !== 'hard' && !blind, land = v(blind ? '--dp-dim' : '--dp-land'), line = v('--dp-line');
+  const rend = dropRend = dropRend || L.canvas({ padding: .4 }), feats = Object.values(GEO).map(g => g.feature), grp = L.layerGroup();
+  const grid = [];
+  for (let x = -540; x <= 540; x += 30) grid.push([[-85, x], [85, x]]);
+  for (let y = -60; y <= 60; y += 30) grid.push([[y, -540], [y, 540]]);
+  L.polyline(grid, { renderer: rend, color: line, weight: 1, opacity: .28, interactive: false }).addTo(grp);
+  // De kopieën links en rechts zijn alleen nodig waar het beeld over de datumgrens kan (wereld, Oceanië).
+  for (const k of (r.continent === 'ALL' || r.continent === 'OC' ? [-1, 0, 1] : [0])) L.geoJSON(feats, { renderer: rend, interactive: false, coordsToLatLng: c => L.latLng(c[1], c[0] + 360*k),
+    style: { fillColor: land, fillOpacity: 1, color: borders ? line : land, weight: borders ? 1 : .6, opacity: 1, lineJoin: 'round' } }).addTo(grp);
+  return grp;
+}
 // Alleen op makkelijk staan er namen op de kaart: anders moet je zelf weten waar het land ligt.
 function dartTiles(r){
   const dark = document.documentElement.dataset.theme === 'dark', labels = r.difficulty === 'easy';
   const style = dark ? (labels ? 'dark_all' : 'dark_nolabels') : (labels ? 'rastertiles/voyager' : 'rastertiles/voyager_nolabels');
+  if (r.drop){
+    const key = ['drop', dark, r.difficulty, r.continent, !!myFx(r).bo].join();
+    $('#dmap').classList.add('drop');
+    if (!dmap || key === dmapKey) return;
+    dmapKey = key;
+    if (dmapTiles) dmapTiles.remove();
+    dmapTiles = dropLand(r).addTo(dmap);
+    return;
+  }
+  $('#dmap').classList.remove('drop');
   if (!dmap || style === dmapKey) return;
   dmapKey = style;
   if (dmapTiles) dmapTiles.remove();
@@ -5855,8 +6057,22 @@ function dartFit(animate){
 }
 function dartReset(r){
   if (DS && DS.marker) DS.marker.remove();
-  DS = r && r.darts ? { roundId:r.id, pin:null, marker:null, dbl:false, open:false, fitted:false } : null;
+  DS = pinRound(r) ? { roundId:r.id, pin:null, marker:null, dbl:false, open:false, fitted:false } : null;
   $('#dmap').hidden = true;
+}
+// Capital Drop: de kaart is het hele speelveld en staat meteen open.
+function showDrop(r){
+  $('#map').hidden = true; $('#pano').hidden = true;
+  if (!DS) dartReset(r);
+  DS.open = true; DS.fitted = true; $('#dmap').hidden = false;
+  ensureDmap(); dartTiles(r); dmap.invalidateSize(); dartFit(false);
+  // Het paneel krijgt pas na deze beurt zijn hoogte (naam van de stad, hints): daarna nog een keer passend maken.
+  requestAnimationFrame(() => { if (DS && DS.roundId === r.id && !DS.pin && dmap && S && S.phase === 'round'){ dmap.invalidateSize(); dartFit(false); } });
+}
+function dropIcon(color){
+  // Speld in de kleur van de speler. De punt is het anker; de kring eronder is de plons bij het neerkomen.
+  return L.divIcon({ className:'', iconSize:[34,44], iconAnchor:[17,42], tooltipAnchor:[0,-40], html:
+    `<span class="dropPin"><i></i><svg width="34" height="44" viewBox="0 0 34 44"><path d="M17 42S31 29.5 31 16.5a14 14 0 1 0-28 0C3 29.5 17 42 17 42z" fill="${color}" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16.5" r="5" fill="#fff"/></svg></span>` });
 }
 function dartView(open){
   const r = S && S.round; if (!r || !r.darts || !DS) return;
@@ -5870,18 +6086,19 @@ function dartView(open){
 }
 function dartPlace(ll){
   const r = S && S.round;
-  if (!r || !r.darts || !DS || DS.roundId !== r.id || dartLocked(r) || S.phase !== 'round') return;
+  if (!pinRound(r) || !DS || DS.roundId !== r.id || dartLocked(r) || S.phase !== 'round') return;
   DS.pin = [+ll.lat.toFixed(3), +wrapLng(ll.lng).toFixed(3)];
   if (DS.marker) DS.marker.remove();   // opnieuw toevoegen speelt de inslag opnieuw af
-  DS.marker = L.marker(ll, { icon:dartIcon(me.color), interactive:false, keyboard:false, zIndexOffset:900 }).addTo(dmap);
-  beep(170 + Math.random()*40, .07, 'triangle', .1);
+  DS.marker = L.marker(ll, { icon:(r.drop ? dropIcon : dartIcon)(me.color), interactive:false, keyboard:false, zIndexOffset:900 }).addTo(dmap);
+  if (r.drop){ beep(620, .05, 'sine', .06); setTimeout(() => beep(196, .09, 'triangle', .1), 150); }
+  else beep(170 + Math.random()*40, .07, 'triangle', .1);
   act({ t:'pin', p:{ roundId:r.id, pin:DS.pin, dbl:DS.dbl } });
   renderDarts();
 }
 function dartThrow(){
   const r = S && S.round;
-  if (!r || !r.darts || !DS || dartLocked(r)) return;
-  if (!DS.pin){ toast(t('dartNoPin')); if (!DS.open) dartView(true); return; }
+  if (!pinRound(r) || !DS || dartLocked(r)) return;
+  if (!DS.pin){ toast(t(r.drop ? 'dropTip' : 'dartNoPin')); if (!DS.open) dartView(true); return; }
   myAnswer = { roundId:r.id, code:'pin', pin:DS.pin, dbl:DS.dbl, hintsSeen:r.hints.length, frac:Math.max(0, remNow(r)/r.durationMs) };
   beep(150, .1, 'square', .05); setTimeout(() => beep(990, .07), 110);
   act({ t:'answer', p: myAnswer });
@@ -5895,8 +6112,18 @@ function dartDouble(){
   if (DS.pin) act({ t:'pin', p:{ roundId:r.id, pin:DS.pin, dbl:DS.dbl } });
   renderDarts();
 }
+// Capital Drop: de naam van de stad groot in het paneel, daaronder wat je moet doen en de knop om de speld vast te zetten.
+function renderDrop(r){
+  const nm = $('#dropName'), name = plain(dropName(r.drop)), has = !!DS.pin;
+  if (nm.textContent !== name) nm.textContent = name;
+  $('#dropTip').textContent = t(has ? 'dropMove' : 'dropTip');
+  $('#dropLock').classList.toggle('wait', !has);
+  dartTiles(r);   // thema gewisseld of Blackout gekregen: de kaart kleurt mee
+  $('#mapctl').classList.remove('off');
+}
 function renderDarts(){
-  const r = S && S.round; if (!r || !r.darts || !DS) return;
+  const r = S && S.round; if (!pinRound(r) || !DS) return;
+  if (r.drop) return renderDrop(r);
   const locked = dartLocked(r), mine = myAnswer && myAnswer.roundId === r.id;
   $('#dartView').innerHTML = `<svg class="ic"><use href="#i-${DS.open ? 'eye' : 'globe'}"/></svg><span>${t(DS.open ? 'dartSpot' : 'dartMap')}</span>`;
   const dbl = $('#dartDbl'); dbl.hidden = locked; dbl.classList.toggle('on', DS.dbl); dbl.setAttribute('aria-pressed', String(DS.dbl)); dbl.title = t('dartDbl'); dbl.setAttribute('aria-label', t('dartDbl'));
@@ -5966,13 +6193,14 @@ function renderGame(){
     else if (r.draw){ dropPano(); showDraw(r); }
     else if (r.shape){ dropPano(); showShape(r); }
     else if (r.hunt){ dropPano(); huntReset(r); showHuntMap(r); }
+    else if (r.drop){ dropPano(); showDrop(r); }
     else if (r.photo) showPano(r);
     else { dropPano(); showMap(r); }
     if (r.redo) toast(t(r.photo ? 'skipDone' : 'noPhoto'));
     $('#guess').placeholder = t(nlNow() ? 'guessPhNl' : 'guessPh');
     $('#guess').value = ''; closeAc(); $('#hintList').innerHTML = ''; delete $('#hintList').dataset.sig;
     // In Straatjacht is de kaart het spel: op een telefoon de hints standaard inklappen tot de nieuwste.
-    $('#hintsBox').classList.toggle('shut', ui.hide.includes('hints') || (!!r.hunt && innerHeight < 900));
+    $('#hintsBox').classList.toggle('shut', ui.hide.includes('hints') || ((!!r.hunt || !!r.drop) && innerHeight < 900));
     if (matchMedia('(pointer:fine)').matches && !offGuess(r, me.id)) setTimeout(()=>$('#guess').focus(), 100);
     if (S.settings.mode === 'tour') tourIntro(r); else $('#tourCard').classList.remove('go');
     beep(520,.12,'triangle');
@@ -5987,13 +6215,13 @@ function renderGame(){
   // Sabotage op mij. Blackout: het beeld gaat op zwart (in Straatjacht alleen het satellietbeeld: de kaart blijft daar het speelveld).
   // Plunder: een vlag op mijn score, want een deel van wat ik deze ronde haal gaat naar de kaper. Delusion: mijn hints komen uit myHints, zonder dat er iets aan te zien is.
   // Grens trekken: Blackout laat het vel staan, maar je ziet je eigen lijnen niet meer (blind tekenen).
-  const fx = myFx(r), dark = !!fx.bo && !r.hunt && !r.trace, bx = $('#blackout'), boBy = fx.bo && playerById(fx.bo.by);
+  const fx = myFx(r), dark = !!fx.bo && !r.hunt && !r.trace && !r.drop, bx = $('#blackout'), boBy = fx.bo && playerById(fx.bo.by);
   if (fx.bo && boShown !== r.id){ boShown = r.id; bx.classList.toggle('hit', !first); beep(196, .3, 'sawtooth', .05); setTimeout(() => beep(98, .45, 'sawtooth', .05), 170); }
   bx.hidden = !dark; $('#map').classList.toggle('dark', !!fx.bo && !!r.hunt);
   $('#boBy').textContent = boBy ? t('sabBy', { n: boBy.name }) : '';
-  const ft = $('#fxTag'); ft.hidden = !(fx.bo && (r.hunt || r.trace));
+  const ft = $('#fxTag'); ft.hidden = !(fx.bo && (r.hunt || r.trace || r.drop));
   $('#trace').classList.toggle('blind', !!(fx.bo && r.trace));
-  if (!ft.hidden) ft.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-bo"/></svg><span>${esc(t('sab_bo') + (boBy ? ' ' + t('sabBy', { n: boBy.name }) : '') + (r.trace ? ': ' + t('traceBlind') : ''))}</span>`;
+  if (!ft.hidden) ft.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-bo"/></svg><span>${esc(t('sab_bo') + (boBy ? ' ' + t('sabBy', { n: boBy.name }) : '') + (r.trace ? ': ' + t('traceBlind') : r.drop ? ': ' + t('dropBlind') : ''))}</span>`;
   if (r.shape) $('#shapeTag').hidden = dark;
   const sc = $('#scoreChip').parentElement, plN = fx.pl ? fx.pl.bys.length : 0, plBy = fx.pl && playerById(fx.pl.by);
   sc.classList.toggle('plu', !!fx.pl);
@@ -6033,7 +6261,7 @@ function renderGame(){
   $('#who').innerHTML = S.players.length > 1 ? S.players.map(p => { const ok = r.answered.includes(p.id), dr = r.draw && r.draw.by === p.id, bt = r.bet && r.bet.by === p.id;
     const bz = r.blitz ? ' ' + (p.id === me.id && BZ ? BZ.ok : (r.blitz.p[p.id] || { ok:0 }).ok) : '';
     return `<span class="${ok?'done':''} ${p.connected?'':'off'}${p.aw?' away':''}" data-pid="${esc(p.id)}">${dotHtml(p)}${esc(p.name)}${bz}${fxIcons(r.fx && r.fx[p.id])}${p.aw ? `<b class="acTag">${esc(t('acAway'))}</b>` : ''}${dr ? '<svg class="ic"><use href="#i-pen"/></svg>' : bt ? '<svg class="ic fill" viewBox="0 0 24 24"><use href="#m-bet"/></svg>' : ok ? ' &#10003;' : ''}</span>`; }).join('') : '';
-  $('#answerBox').style.display = (locked || r.hunt || r.darts || r.trace || offGuess(r, me.id) || betOpen(r)) && !r.blitz ? 'none' : '';
+  $('#answerBox').style.display = (locked || r.hunt || r.darts || r.drop || r.trace || offGuess(r, me.id) || betOpen(r)) && !r.blitz ? 'none' : '';
   $('#drawPanel').hidden = !drawMe(r);
   $('#tracePanel').hidden = !r.trace || locked;
   $('#trace').classList.toggle('done', !!r.trace && locked);
@@ -6043,11 +6271,13 @@ function renderGame(){
   if (r.hunt && !HS) huntReset(r);
   if (r.hunt) renderHunt();
   $('#dartBox').hidden = !r.darts;
-  if (r.darts && !DS) dartReset(r);
-  if (r.darts) renderDarts();
+  $('#dropBox').hidden = !r.drop || locked;
+  if (pinRound(r) && !DS){ dartReset(r); if (r.drop) showDrop(r); }
+  if (pinRound(r)) renderDarts();
   const lb = $('#lockedBox');
   lb.style.display = locked && !r.darts ? '' : 'none';
   if (locked && r.trace) lb.innerHTML = `<svg class="ic"><use href="#i-lock"/></svg><b>${esc(t('traceSent'))}</b><span>${esc(plain(cname(countryAt(r.lat, r.lng))))}</span>`;
+  else if (locked && r.drop) lb.innerHTML = `<svg class="ic"><use href="#i-pin"/></svg><b>${esc(plain(dropName(r.drop)))}</b><span>${t('dropDone')}</span>`;
   else if (locked) lb.innerHTML = r.hunt
     ? `<svg class="ic"><use href="#i-pin"/></svg><b>${esc(plain(mineLocked && myAnswer.name || t('huntPinned')))}</b><span>${t('lockedAs')}</span>`
     : mineLocked ? `${flagImg(myAnswer.code, 40)}<b>${esc(plain(cname(myAnswer.code)))}</b><span>${t('lockedAs')}</span>` : `<b>${t('lockedAs')}</b>`;
@@ -6325,10 +6555,11 @@ function renderResult(){
   if (tour) $('#resPlan').innerHTML = S.plan.map((m, i) => `<i data-m="${m}" class="${i < R.n-1 ? 'done' : i === R.n-1 ? 'cur' : ''}" title="${esc(t('roundLbl') + ' ' + (i+1) + ': ' + t(m))}"><svg aria-hidden="true"><use href="#m-${m}"/></svg></i>`).join('')
     + (S.settings.tourFinal && S.plan.length > 1 ? '<span class="x2">x2</span>' : '');
   $('#resFlag').innerHTML = flagImg(R.code, 80) + (R.shape ? `<span class="silmini" title="${esc(t('shSeen'))}">${shapeSvg(R.code, R.shape, true)}</span>` : '');
-  $('#resName').textContent = plain(R.hunt ? R.hunt.n : cname(R.code));
+  $('#resName').textContent = plain(R.hunt ? R.hunt.n : R.drop ? dropName(R.drop) : cname(R.code));
   if (R.blitz){ $('#resFlag').innerHTML = '<span class="hicon"><svg class="ic" viewBox="0 0 24 24" style="fill:#d0452b;stroke:none"><use href="#m-blitz"/></svg></span>'; $('#resName').textContent = t('blitz'); }
   if (R.hunt) $('#resFlag').innerHTML = `<span class="hicon"><svg class="ic"><use href="#i-${HUNT_ICON[R.hunt.k]}"/></svg></span>`;
   $('#resSub').textContent = R.blitz ? t('bzSub', { n: R.blitz.q.length, s: CONFIG.blitz.ms/1000 }) : R.hunt ? t('huntIn', { k: t('k_' + R.hunt.k), c: cname(R.code) })
+    : R.drop ? cname(R.code) + ', ' + renderHintValue('c_pop', { n: R.drop.pop, k: R.drop.kind }).toLowerCase()
     : city ? t('p'+city.prov) + ', ' + t('np' + nlHintValue('n_pop', city.id))
     : [t(c.cont), lang==='nl' ? (SUB_NL[c.sub]||c.sub) : c.sub, c.cap].filter(Boolean).join(', ');
   const P = R.photo;
@@ -6360,6 +6591,9 @@ function renderResult(){
   // Plunder: wat een speler deze ronde aan buit kreeg of inleverde. Het staat al in de punten van de rij verwerkt.
   const plTag = (n, lost) => n ? `<span class="fbadge plu${lost ? ' lost' : ''}" title="${esc(t(lost ? 'plTipLost' : 'plTipWon', { x: n }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-pl"/></svg><small>${lost ? '-' : '+'}${n}</small></span>` : '';
   const plBadge = pl => pl ? plTag(pl.got) + plTag(pl.lost, true) : '';
+  // Reeks gebroken: de bonus van een gebroken vuurreeks, naar wie de ronde won. Zit al in de punten van de rij.
+  const ssTag = (n, lost) => n ? `<span class="fbadge ss${lost ? ' lost' : ''}" title="${esc(t(lost ? 'ssTipLost' : 'ssTipWon', { x: n }))}">${flameHtml(lost ? 0 : 6)}<small>${lost ? '-' : '+'}${n}</small></span>` : '';
+  const ssBadge = ss => ss ? ssTag(ss.got) + ssTag(ss.lost, true) : '';
   $('#resBody').innerHTML = R.rows.map((row, i) => {
     const p = playerById(row.id) || { name:'?', color:'#888' };
     const g = row.bz ? `<span class="${row.kind}">${esc(t('bzRes', { a: row.bz.ok, b: row.bz.sk }))}</span>` : R.trace ? (row.tr ? `<span class="${row.kind}">${esc(t('traceMatch', { p: row.pct || 0 }))}</span>` : `<span class="sub">${t('noAnswer')}</span>`)
@@ -6367,9 +6601,10 @@ function renderResult(){
       : row.sim != null ? `<span class="${row.kind}"><svg class="ic pen"><use href="#i-pen"/></svg>${esc(t('betSim', { p: row.sim }))}</span>`
       : row.drew ? `<span class="${row.kind}"><svg class="ic pen"><use href="#i-pen"/></svg>${esc(t('drawGot', { a: row.drew[0], b: row.drew[1] }))}</span>`
       : row.dist != null && R.darts ? `<span class="${row.kind}">${t('dr' + row.ring)}, ${row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB')} km</span>${row.dbl ? ' <b class="x2">x2</b>' : ''}`
+      : row.dist != null && R.drop ? `<span class="${row.kind}">${row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB')} km</span>${row.cl ? ` <b class="x2">${esc(t('dropClosest', { n: row.cl }))}</b>` : ''}`
       : row.dist != null ? `<span class="${row.kind}">${row.dist} m</span>`
       : row.guess ? `<span class="${row.kind}">${flagImg(row.guess,20)}${esc(cname(row.guess))}</span>` : `<span class="sub">${t('noAnswer')}</span>`;
-    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}${row.fast ? `<span class="fbadge fast" title="${esc(t('fastTip', { n: row.fast }))}"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><small>+${row.fast}</small></span>` : ''}${row.ac ? `<span class="fbadge acpen" title="${esc(t('acTip', { n: row.ac }))}">-${row.ac}</span>` : ''}${plBadge(row.pl)}</td><td class="n">${row.total}</td></tr>`;
+    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}${row.fast ? `<span class="fbadge fast" title="${esc(t('fastTip', { n: row.fast }))}"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><small>+${row.fast}</small></span>` : ''}${row.ac ? `<span class="fbadge acpen" title="${esc(t('acTip', { n: row.ac }))}">-${row.ac}</span>` : ''}${plBadge(row.pl)}${ssBadge(row.ss)}</td><td class="n">${row.total}</td></tr>`;
   }).join('');
   const host = isMeHost();
   $('#nextBtn').style.display = host ? '' : 'none';
@@ -6423,9 +6658,9 @@ function drawResultMap(R){
     L.circleMarker([R.lat, R.lng], { radius:8, color:'#fff', weight:3, fillColor:'#e8552a', fillOpacity:1 }).addTo(rmap);
     return;
   }
-  if (R.darts){
-    // Dartbord rond de plek (ringen als banden, zodat de vulling niet optelt), het land, en ieders pijltje.
-    const KM = R.dkm || CONFIG.darts.km, rows = R.rows.filter(row => row.pin);   // ringen geschaald naar het continent
+  if (R.darts || R.drop){
+    // Dartbord rond de plek (ringen als banden, zodat de vulling niet optelt), het land, en ieders pijltje. Capital Drop: zelfde bord, met de ringen van die stad en spelden.
+    const KM = R.drop ? R.drop.rings : R.dkm || CONFIG.darts.km, rows = R.rows.filter(row => row.pin);   // ringen geschaald naar het continent
     const rings = KM.map(km => ({ km, pts: geoCircle(R.lat, R.lng, km) })).filter(x => Math.abs(R.lat) + x.km/111.2 < 89);
     const darts = rows.map(row => ({ row, ll: [row.pin[0], nearLng(row.pin[1], R.lng)] }));
     // In beeld: de ring van het verste pijltje helemaal (minstens de binnenring), plus pijltjes die naast het bord liggen.
@@ -6436,14 +6671,15 @@ function drawResultMap(R){
     const g = GEO[R.code];
     if (g) L.geoJSON(g.feature, { style:{ color:'#fff', weight:1.5, opacity:.75, fill:false }, interactive:false }).addTo(rmap);
     const FILL = ['#e8552a', '#2f9a5a', '#e8edef', '#131618', '#e8edef'], OP = [.45, .35, .18, .28, .18];
-    rings.forEach((x, i) => L.polygon(i ? [x.pts, rings[i-1].pts] : x.pts, { color:'#fff', weight:1, opacity:.75, fillColor:FILL[i], fillOpacity:OP[i], interactive:false }).addTo(rmap));
+    rings.forEach((x, i) => L.polygon(i ? [x.pts, rings[i-1].pts] : x.pts, { color:'#fff', weight:1, opacity:.75, fillColor:FILL[i], fillOpacity:OP[i], interactive:false, ...(R.drop ? { className:'dropRing rr' + i } : {}) }).addTo(rmap));
     resLabels = esriCanvas('Dark', 'Reference').addTo(rmap);
     for (const { row, ll } of darts){
       const p = playerById(row.id), color = p ? p.color : '#888';
-      L.polyline([ll, [R.lat, R.lng]], { color, weight:2, dashArray:'4 6', interactive:false }).addTo(rmap);
-      L.marker(ll, { icon:dartIcon(color), keyboard:false, zIndexOffset:500 }).bindTooltip(esc(p ? p.name : '?') + ': ' + row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB') + ' km', { permanent:darts.length < 4, direction:'top', className:'scanTip' }).addTo(rmap);
+      L.polyline([ll, [R.lat, R.lng]], { color, weight:2, dashArray:'4 6', interactive:false, ...(R.drop ? { className:'dropLine' } : {}) }).addTo(rmap);
+      L.marker(ll, { icon:(R.drop ? dropIcon : dartIcon)(color), keyboard:false, zIndexOffset:500 }).bindTooltip(esc(p ? p.name : '?') + ': ' + row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB') + ' km', { permanent:darts.length < 4, direction:'top', className:'scanTip' }).addTo(rmap);
     }
-    L.circleMarker([R.lat, R.lng], { radius:6, color:'#15151f', weight:2.5, fillColor:'#fff', fillOpacity:1 }).addTo(rmap);
+    const spot = L.circleMarker([R.lat, R.lng], { radius:6, color:'#15151f', weight:2.5, fillColor:'#fff', fillOpacity:1 }).addTo(rmap);
+    if (R.drop) spot.bindTooltip(esc(dropName(R.drop)), { permanent:true, direction:'bottom', offset:[0,6], className:'scanTip' });
     return;
   }
   if (CITIES[R.code]){
@@ -6637,7 +6873,7 @@ $('#zHome').addEventListener('click', () => {
 });
 // Begin gewoon te typen tijdens een ronde
 document.addEventListener('keydown', e => {
-  if (!S || S.phase !== 'round' || S.round?.hunt || S.round?.darts || offGuess(S.round, me.id) || betOpen(S.round) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  if (!S || S.phase !== 'round' || S.round?.hunt || S.round?.darts || S.round?.drop || offGuess(S.round, me.id) || betOpen(S.round) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
   const g = $('#guess'); if (document.activeElement !== g && myAnswer == null && /\S/.test(e.key) && document.activeElement.tagName !== 'INPUT') g.focus();
 });
 const cleanCode = v => String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
@@ -6695,6 +6931,7 @@ $('#setLeave').addEventListener('click', () => { $('#ovSet').classList.remove('o
 $('#huntLock').addEventListener('click', () => huntLock());
 $('#dartView').addEventListener('click', () => dartView(!(DS && DS.open)));
 $('#dartThrow').addEventListener('click', dartThrow);
+$('#dropLock').addEventListener('click', dartThrow);
 $('#dartDbl').addEventListener('click', dartDouble);
 $('#huntCity').addEventListener('change', e => {
   const id = e.target.value, cur = S.settings.huntCities || [];

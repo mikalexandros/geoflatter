@@ -9,6 +9,8 @@ Online multiplayer aardrijkskundespel voor 2 tot 6 spelers, ook op de telefoon. 
 | `index.html` | Hele spel (HTML, CSS, JS) |
 | `data/countries.geojson` | Landgrenzen (Natural Earth 50m, 234 landen, zonder Antarctica) |
 | `data/countries.json` | Hintdata per land (continent, talen, valuta, buurlanden, staatsvorm, export, religie, enz.) |
+| `data/cities.json` | 7201 steden voor Capital Drop (Natural Earth 10m populated places, publiek domein): naam (en, nl), plek, land, inwoners, kaartrang, hoofdstad of niet |
+| `tools/build-cities.py` | Maakt `data/cities.json` opnieuw uit het bestand van Natural Earth |
 
 ## Online zetten via GitHub Pages
 
@@ -108,6 +110,7 @@ punten = 1000 x nauwkeurigheid x hintfactor x tijdfactor
 | Nederland | Goed 1. Fout: 0,25 x e^(-d/10 km), d = afstand van de plek tot jouw plaats |
 | Straatjacht | e^(-(d-20 m)/(0,17 x straal)) x (0,85 + 0,15 x deel ongebruikte scans) |
 | Darts | e^(-(d-25 km)/1500 km), geschaald per continent. x2: dubbel binnen de binnenring, anders 0 |
+| Capital Drop | e^(-(d-roos)/afval). De afval hangt af van de stad: continent, moeilijkheid, bekendheid en grootte van het land. Wie als enige het dichtst bij zit: +150 |
 | Silhouet | Als Satelliet. De plek is het punt in het hoofddeel dat het dichtst bij het midden ligt |
 | Tekenen | Raders als Silhouet. Tekenaar: het gemiddelde van de punten van de raders |
 | Grens trekken | 0,6 x min(1, (overlap / 0,85)²) + 0,4 x overlap / beste overlap van de ronde. Geen hints en geen tijdbonus |
@@ -220,6 +223,20 @@ Kies in de lobby de modus **Darts**. Je ziet een plek (satelliet of straatfoto) 
 * Continent, landkeuze, kleine landen en soorten hints werken zoals bij Satelliet. **Beeld** kiest satelliet of straatbeeld (Panoramax).
 * Op het uitslagscherm zie je het dartbord rond de plek en ieders pijltje met afstand.
 * Ringen en afval staan in `CONFIG.darts`. Afstand is over de bol (`gcKm`), niet plat.
+
+## Capital Drop
+
+Kies in de lobby de modus **Capital Drop**. Je krijgt de naam van een stad en zet je speld op een lege kaart (land en zee, zonder namen).
+
+* **Tik** op de kaart om je speld te zetten (verzetten mag), **Drop** zet hem vast. Niet vastgezet? Dan telt je speld bij het einde van de tijd, zonder tijdbonus.
+* **Steden** komen uit `data/cities.json`: 7201 plaatsen uit Natural Earth, van Tokio tot kleine plaatsen. Er staat nergens een lijst met makkelijke of moeilijke steden. Het spel rekent per stad een **bekendheid** uit (0 tot 1) uit de gegevens zelf: hoe groot de stad op kaarten staat (kaartrang), het aantal inwoners en of het een hoofdstad is (`CONFIG.drop.fame`, `dropFame`).
+* **Moeilijkheid** kiest waar de steden vandaan komen (`CONFIG.drop.pick`): makkelijk vooral hoofdsteden en wereldsteden, normaal ook grote steden en kleine hoofdsteden, moeilijk vooral onbekende plaatsen. Bekende steden blijven op elk niveau af en toe komen (`known`). Landen met honderden steden (VS, Rusland, China) worden gedempt (`spread`), zodat ze niet elke ronde vullen.
+* **Punten**: binnen de roos alles, daarna e^(-afstand/afval). De afval (en dus de roos en de ringen) is per stad anders: basis 700 km op de wereldkaart, keer het continent (zelfde schaal als Darts), keer de moeilijkheid (makkelijk 1,35, moeilijk 0,75), ruimer voor een onbekende stad (tot 1,8 keer) en naar de grootte van het land of eiland waar de stad op ligt (0,6 tot 1,6 keer). Zo is 300 km ernaast in Rusland knap en in Nederland ver mis. Zie `dropSpec`.
+* **Dichtst bij**: met minstens twee spelden krijgt wie als enige het dichtst bij zit +150 (`closest`), ook als de rest beter is in hints en tijd. In een duel niet: daar is de rondewinst er al.
+* **Hints** kosten punten zoals overal: werelddeel, regio, soort stad en inwoners, vlag, land, en de ligging ten opzichte van de bekendste andere stad in dat land. Makkelijk geeft het land meteen, moeilijk geeft geen ligging.
+* **Kaart**: onze eigen landvormen, geen tegels. Makkelijk en normaal tonen landsgrenzen, moeilijk alleen land en zee.
+* **Sabotage**: Blackout laat het land bijna in de zee wegzakken en haalt de grenzen weg. Delusion geeft hints over een andere stad in een ander land.
+* Op het uitslagscherm zie je de ringen van die stad en ieders speld met afstand.
 
 ## Silhouet
 
@@ -396,11 +413,11 @@ Kies in de lobby **Toernooi** (de gouden knop onderaan). Eén potje met meerdere
 
 | Instelling | Opties | Wat het doet |
 |---|---|---|
-| Modi | Satelliet, Straatbeeld, Nederland, Straatjacht, Darts, Silhouet, Tekenen, Grens trekken (minstens één) | Welke modi meedoen. Tekenen valt weg als je alleen speelt |
+| Modi | Satelliet, Straatbeeld, Nederland, Straatjacht, Darts, Capital Drop, Silhouet, Tekenen, Grens trekken (minstens één) | Welke modi meedoen. Tekenen valt weg als je alleen speelt |
 | Volgorde | Door elkaar, Om de beurt, Per blok | Door elkaar: evenveel per modus, nooit twee keer dezelfde na elkaar als het kan. Om de beurt: vaste rij die herhaalt. Per blok: eerst alle rondes van de ene modus, dan de volgende |
 | Rondes | 3 tot 30 (teller, vasthouden gaat sneller) | Eronder staat hoeveel rondes elke modus krijgt |
 | Moeilijkheid | Makkelijk, Normaal, Moeilijk, Oplopend | Oplopend: eerste derde makkelijk, dan normaal, laatste derde moeilijk |
-| Continenten | Europa, Amerika, Azië, Oceanië, Afrika | Voor Satelliet, Straatbeeld, Darts, Silhouet, Tekenen en Grens trekken. Per ronde één continent, naar het aantal landen (of oppervlakte), zodat de ringen bij Darts kloppen |
+| Continenten | Europa, Amerika, Azië, Oceanië, Afrika | Voor Satelliet, Straatbeeld, Darts, Capital Drop, Silhouet, Tekenen en Grens trekken. Per ronde één continent, naar het aantal landen (of oppervlakte), zodat de ringen bij Darts kloppen |
 | Provincies | De 12 provincies | Voor Nederland en Straatjacht. Raken de plaatsen op, dan eerst andere plaatsen in die provincies, pas daarna een herhaling |
 | Plaatsen, Straatjacht speelt in, Beeld | Als in de losse modi | Alleen zichtbaar als een modus die ze gebruikt meedoet |
 | Finale telt dubbel | Aan of uit | Laatste ronde x2 punten |
