@@ -115,6 +115,7 @@ punten = 1000 x nauwkeurigheid x hintfactor x tijdfactor
 | Duel (precies 2 spelers) | Bovenop elke modus: rondewinst +200 en inzet x1 tot x2 (zie Duel) |
 | Snelle ronde (lobby-optie) | Goed: 100 tot 200, hoe sneller hoe meer. Fout of niets: 0 (zie Snelle ronde) |
 | Toernooi | Per ronde als de modus van die ronde. Finale aan: de laatste ronde x2 |
+| Anti spieken (lobby-optie) | Weg tijdens een vraag: na 1 s grace -100, daarna elke 2 s weer -100 (zie Anti spieken) |
 
 Fout telt met dezelfde hint- en tijdfactor, dus op hetzelfde moment wint goed altijd van fout. Het juiste continent of de juiste provincie geeft geen vaste punten meer: die staan al in de eerste hint.
 
@@ -336,6 +337,18 @@ Lobby-optie, standaard uit. Na elke ronde (elke modus, ook de laatste) is er 1 o
 * Goed: 200 x (0,5 + 0,5 x resterende tijd). De bonus gaat bij de stand op en staat als bliksem-badge in de uitslag. Telt niet mee in duel, x2 of vuurreeks.
 * Daarna 3,5 s het antwoord, dan loopt de gewone tijd van het uitslagscherm opnieuw.
 * Instellen: `CONFIG.fast` (chance, introMs, ms, showMs, pts).
+
+## Anti spieken
+
+Lobby-optie, standaard aan. Alleen met minstens één andere speler (niet solo).
+
+* Weg = de pagina is verborgen (ander tabblad, andere app, scherm op slot) of een ander venster heeft de focus (`visibilitychange`, `blur`, `focus`).
+* Elke speler meldt zelf aan de host of hij weg is (`away`). De host telt alleen tijd waarin er voor die speler een vraag openstaat: een ronde waarin hij nog moet antwoorden (niet als tekenaar, niet als zijn Jetlag-tijd op is, niet tijdens het zoeken naar een foto) of een open snelle ronde.
+* Per keer weg: na 1 s de eerste -100, daarna elke 2 s weer -100. Gaat direct van de stand af, ook onder nul.
+* Anderen zien live een rode badge "weg" bij de naam en een zwevende -100. Wie terugkomt krijgt een melding met het totaal. In de uitslag staat de straf als rode badge.
+* Ziet niet: een tweede telefoon of laptop, of een gesplitst scherm waarin de game zichtbaar blijft. Telt wel: een binnenkomend gesprek, een melding openen, het scherm op slot.
+* Na een hostwissel meldt elke speler zijn stand opnieuw.
+* Instellen: `CONFIG.ac` (graceMs, everyMs, pts).
 
 ## Sabotage
 
