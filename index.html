@@ -1602,6 +1602,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <summary data-i="more"></summary>
       <div class="more">
       <div class="toggle" data-not="blitz"><div class="tl"><label data-i="sabotage"></label><small data-i="sabotageSub"></small></div><button class="sw" data-sw="sabotage" aria-label="toggle"></button></div>
+      <div class="field" id="sabFreqField" hidden><label data-i="sabFreq"></label><div class="seg" data-set="sabFreq" data-opts="sabLots,sabLess"></div></div>
       <div class="sabdeck" id="sabDeck" hidden></div>
       <div class="toggle"><div class="tl"><label data-i="anticheat"></label><small data-i="anticheatSub"></small></div><button class="sw" data-sw="anticheat" aria-label="toggle"></button></div>
       <div class="field" data-for="world tour" data-tm="map street darts shape draw trace"><label data-i="weighting"></label><div class="seg" data-set="weighting" data-opts="uniform,area"></div></div>
@@ -1941,7 +1942,7 @@ const CONFIG = {
   // odds: kans op de variant (willekeurige speler, kies een speler, iedereen) voor de koploper en voor de laatste; ertussen loopt het gelijkmatig.
   // loot: zoveel procent van de rondepunten van het doelwit gaat met Plunder naar de kaper. maxLoot: hoogstens zoveel kapers per doelwit per ronde.
   // mix: Delusion haalt elke hint uit een ander willekeurig land (onzin die je kunt doorzien). Uit: alle hints uit hetzelfde verkeerde land (een samenhangend vals spoor).
-  sab: { hand: 3, charge: { start: 60, lead: 30, last: 50 }, odds: { lead: [60, 32, 8], last: [28, 42, 30] }, loot: 30, maxLoot: 2, mix: false },
+  sab: { less: 45, hand: 3, charge: { start: 60, lead: 30, last: 50 }, odds: { lead: [60, 32, 8], last: [28, 42, 30] }, loot: 30, maxLoot: 2, mix: false },
   // Toernooi: aantal rondes (min, max, standaard) en hoe lang het rondekaartje in beeld blijft.
   tour: { min: 3, max: 30, rounds: 12, cardMs: 3200 },
   // Kaartlaag. Satelliet zonder labels. Wissel hier voor Mapbox/Google tiles (zie README).
@@ -2036,7 +2037,7 @@ const I18N = {
   drawUndo:'Terug', drawClear:'Wissen', drawRefTip:'De vlag als voorbeeld, tik om te vergroten',
   c_black:'Zwart', c_white:'Wit, ook als gum', c_red:'Rood', c_orange:'Oranje', c_yellow:'Geel', c_green:'Groen', c_sky:'Lichtblauw', c_blue:'Blauw',
   dt_w0:'Dunne kwast', dt_w1:'Kwast', dt_w2:'Dikke kwast', dt_rect:'Rechthoek: sleep van hoek naar hoek', dt_disc:'Rondje: sleep vanuit het midden',
-  sabotage:'Sabotage', sabotageSub:'Kaarten om elkaar dwars te zitten, vanaf 2 spelers',
+  sabFreq:'Hoe vaak kaarten', sabLots:'Veel', sabLess:'Minder', sabotage:'Sabotage', sabotageSub:'Kaarten om elkaar dwars te zitten, vanaf 2 spelers',
   duel:'Duel', duelSub:'Met precies 2 spelers: bonus voor de rondewinnaar, latere rondes tellen zwaarder', duelWin:'rondewinst +{n}',
   fast:'Snelle ronde', fastSub:'Na een ronde 1 op 3 kans op een snelle bonusvraag over dat land', fastTitle:'Snelle ronde',
   fq_nb:'Welk land grenst hieraan?', fq_cap:'Wat is de hoofdstad?', fq_cont:'In welk werelddeel ligt het?', fq_flag:'Welke vlag hoort hierbij?', fq_lang:'Welke taal is hier officieel?', fq_prov:'In welke provincie ligt het?',
@@ -2165,7 +2166,7 @@ const I18N = {
   drawUndo:'Undo', drawClear:'Clear', drawRefTip:'The flag as an example, tap to enlarge',
   c_black:'Black', c_white:'White, also the eraser', c_red:'Red', c_orange:'Orange', c_yellow:'Yellow', c_green:'Green', c_sky:'Light blue', c_blue:'Blue',
   dt_w0:'Thin brush', dt_w1:'Brush', dt_w2:'Thick brush', dt_rect:'Rectangle: drag from corner to corner', dt_disc:'Circle: drag out from the middle',
-  sabotage:'Sabotage', sabotageSub:'Cards to mess with each other, from 2 players',
+  sabFreq:'How often cards come', sabLots:'Lots', sabLess:'Less', sabotage:'Sabotage', sabotageSub:'Cards to mess with each other, from 2 players',
   duel:'Duel', duelSub:'With exactly 2 players: bonus for the round winner, later rounds count for more', duelWin:'round win +{n}',
   fast:'Fast Round', fastSub:'After a round, a 1 in 3 chance of a quick bonus question about that country', fastTitle:'Fast Round',
   fq_nb:'Which country borders it?', fq_cap:'What is the capital?', fq_cont:'Which continent is it in?', fq_flag:'Which flag is it?', fq_lang:'Which language is official here?', fq_prov:'Which province is it in?',
@@ -4035,14 +4036,14 @@ if (navigator.locks) navigator.locks.request('lr_pid_' + me.id, { ifAvailable:tr
   return new Promise(()=>{});
 });
 
-const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hintCount:6, hintGroups:[...HINT_GROUPS], difficulty:'normal', continent:'ALL', weighting:'uniform', small:false, nlPlaces:'all', nlView:'sat', huntCities:[], sabotage:false, duel:true, fast:false, anticheat:true,
+const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hintCount:6, hintGroups:[...HINT_GROUPS], difficulty:'normal', continent:'ALL', weighting:'uniform', small:false, nlPlaces:'all', nlView:'sat', huntCities:[], sabotage:false, sabFreq:'sabLots', duel:true, fast:false, anticheat:true,
   tourModes:[...TOUR_MODES], tourConts:[...CONTS], tourProvs:[...PROV], tourRounds:CONFIG.tour.rounds, tourOrder:'mix', tourDiff:'normal', tourFinal:true };
 // Lijsten die je in een toernooi aan- en uitzet. solo: tik vanuit "alles aan" kiest alleen die ene.
 const TOUR_SETS = { tourModes:{ all:TOUR_MODES, name:m => t(m) }, tourConts:{ all:CONTS, name:c => t(c), solo:true }, tourProvs:{ all:PROV, name:p => t('p'+p), solo:true } };
 const roundsOf = s => s.mode === 'blitz' ? 1 : s.mode === 'tour' ? s.tourRounds || CONFIG.tour.rounds : s.rounds;
 // Toegestane waarden per instelling. Een OP stuurt instellingen over het netwerk, dus alles wat hier niet in staat wordt genegeerd.
 const SETTING_OPTS = { mode:['map','street','dutch','hunt','darts','shape','draw','trace','blitz','tour'], tourOrder:['mix','cycle','block'], tourDiff:['easy','normal','hard','rise'], nlPlaces:['all','big','towns'], nlView:['sat','photo'], rounds:[5,10,15], roundTime:[30,60,90],
-  difficulty:['easy','normal','hard'], continent:['ALL','EU','AM','AS','OC','AF'], weighting:['uniform','area'], hintCount:[4,6,8], hintEvery:[5,10,15,20] };
+  difficulty:['easy','normal','hard'], continent:['ALL','EU','AM','AS','OC','AF'], weighting:['uniform','area'], hintCount:[4,6,8], hintEvery:[5,10,15,20], sabFreq:['sabLots','sabLess'] };
 function cleanSettings(p){
   const out = {};
   if (!p || typeof p !== 'object') return out;
@@ -4927,7 +4928,8 @@ function sabCharge(lastChance){
     const ahead = ps.filter(x => x.score > p.score).length, behind = ps.filter(x => x.score < p.score).length;
     const q = ahead + behind ? ahead / (ahead + behind) : .5;   // 0 = koploper, 1 = laatste
     p.cards = p.cards || [];
-    p.ch = Math.round((p.ch ?? C.charge.start) + C.charge.lead + (C.charge.last - C.charge.lead) * q);
+    const gain = (C.charge.lead + (C.charge.last - C.charge.lead) * q) * (H.settings.sabFreq === 'sabLess' ? C.less / 100 : 1);   // Minder: 55% minder lading, dus 55% minder vaak een kaart
+    p.ch = Math.round((p.ch ?? C.charge.start) + gain);
     if (p.ch < 100) continue;
     if (p.cards.length >= C.hand){ p.ch = 100; continue; }
     p.ch -= 100;
@@ -5414,6 +5416,7 @@ function renderLobby(){
   });
   $('#duelRow').style.opacity = crowded ? .5 : '';
   // Sabotage aan: de drie soorten kaarten als voorproefje, tik voor uitleg en om te zien wat er over het scherm trekt. In de lobby begint ook het tellen van meldingen opnieuw.
+  $('#sabFreqField').hidden = !S.settings.sabotage;
   const deck = $('#sabDeck'); deck.hidden = !S.settings.sabotage; sabSeen = 0;
   if (!deck.hidden && deck.dataset.lang !== lang){ deck.dataset.lang = lang; deck.innerHTML = SAB_TYPES.map(k => `<button class="sc play" type="button" data-k="${k}" aria-label="${esc(t('sab_' + k))}">${SAB_ART[k]}<span class="sc-nm">${esc(t('sab_' + k))}</span></button>`).join(''); }
   if (tour) renderTourSettings(edit, tm);
