@@ -245,7 +245,6 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .seg.modes button.tourBtn{grid-column:1/-1}
 .tourBtn .ml{display:flex;flex-direction:column;gap:3px}
 .tourBtn .ml b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:18px;line-height:1}
-.tourBtn .ml small{font-size:12px;font-weight:700;color:var(--mute)}
 /* Toernooi-instellingen */
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 .lrow .mini{min-height:22px;padding:2px 9px;font-size:11px;border-radius:4px}
@@ -1543,15 +1542,15 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="field" data-for="world dutch hunt"><label data-i="difficulty"></label><div class="seg diff" data-set="difficulty" data-opts="easy,normal,hard"></div></div>
       <div class="field" data-for="world"><label data-i="continent"></label><div class="seg sm cont" data-set="continent" data-opts="ALL,EU,AM,AS,OC,AF"></div></div>
       <div class="toggle" data-for="tour"><div class="tl"><label data-i="tourFinal"></label><small data-i="tourFinalSub"></small></div><button class="sw" data-sw="tourFinal" aria-label="toggle"></button></div>
-      <div class="toggle" data-not="blitz"><div class="tl"><label data-i="sabotage"></label><small data-i="sabotageSub"></small></div><button class="sw" data-sw="sabotage" aria-label="toggle"></button></div>
-      <div class="toggle"><div class="tl"><label data-i="duel"></label><small data-i="duelSub"></small></div><button class="sw" data-sw="duel" aria-label="toggle"></button></div>
+      <div class="toggle" id="duelRow"><div class="tl"><label data-i="duel"></label><small id="duelSub" data-i="duelSub"></small></div><button class="sw" data-sw="duel" aria-label="toggle"></button></div>
       <div class="toggle"><div class="tl"><label data-i="fast"></label><small data-i="fastSub"></small></div><button class="sw" data-sw="fast" aria-label="toggle"></button></div>
-      <div class="toggle"><div class="tl"><label data-i="anticheat"></label><small data-i="anticheatSub"></small></div><button class="sw" data-sw="anticheat" aria-label="toggle"></button></div>
-      <div class="sabdeck" id="sabDeck" hidden></div>
     </div>
     <details class="card" id="hintCard">
       <summary data-i="more"></summary>
       <div class="more">
+      <div class="toggle" data-not="blitz"><div class="tl"><label data-i="sabotage"></label><small data-i="sabotageSub"></small></div><button class="sw" data-sw="sabotage" aria-label="toggle"></button></div>
+      <div class="sabdeck" id="sabDeck" hidden></div>
+      <div class="toggle"><div class="tl"><label data-i="anticheat"></label><small data-i="anticheatSub"></small></div><button class="sw" data-sw="anticheat" aria-label="toggle"></button></div>
       <div class="field" data-for="world tour" data-tm="map street darts shape draw trace"><label data-i="weighting"></label><div class="seg" data-set="weighting" data-opts="uniform,area"></div></div>
       <div class="toggle" data-for="world tour" data-tm="map street darts shape draw trace"><label data-i="smallCountries"></label><button class="sw" data-sw="small" aria-label="toggle"></button></div>
       <div class="field" data-not="trace blitz"><label data-i="hintCount"></label><div class="seg" data-set="hintCount" data-opts="4,6,8"></div></div>
@@ -2003,7 +2002,7 @@ const I18N = {
   sabList:'Sabotage deze ronde', sabs_bo:'zag de kaart niet', sabs_jl:'klok liep sneller', deOf:'hints gingen over {c}', deOfHunt:'hints wezen naar een andere plek',
   deReveal:'Delusion: je hints gingen over {c}', deRevealHunt:'Delusion: je hints wezen naar een andere plek',
   sabMost:'Saboteur', sabTarget:'Mikpunt', sabTotal:'Kaarten', sabCards:'{n} gespeeld', sabHits:'{n}x geraakt', sabPlayed:'gespeeld',
-  tour:'Toernooi', tourSub:'Alle modi, jouw regels', md_tour:'Modi door elkaar in één potje. Jij kiest welke, hoeveel rondes en waar.',
+  tour:'Toernooi', md_tour:'Modi door elkaar in één potje. Jij kiest welke, hoeveel rondes en waar.',
   tourModes:'Modi', tourOrder:'Volgorde', mix:'Door elkaar', cycle:'Om de beurt', block:'Per blok', rise:'Oplopend', tourConts:'Continenten', tourProvs:'Provincies',
   tourFinal:'Finale telt dubbel', tourFinalSub:'Laatste ronde x2 punten', tourFin:'Finale', allOn:'Alle', onlyOne:'Alleen {g}. Tik meer om toe te voegen', keepOne:'Houd er minstens één aan',
   tourSplit:'{n} per modus', tourSplit2:'{a} tot {b} per modus', tourSome:'{n} van de {k} modi komen aan bod', nextMode:'Volgende: {m}', huntCityTour:'Straatjacht speelt in',
@@ -2132,7 +2131,7 @@ const I18N = {
   sabList:'Sabotage this round', sabs_bo:'could not see the map', sabs_jl:'clock ran faster', deOf:'hints were about {c}', deOfHunt:'hints pointed to another spot',
   deReveal:'Delusion: your hints were about {c}', deRevealHunt:'Delusion: your hints pointed to another spot',
   sabMost:'Saboteur', sabTarget:'Punching bag', sabTotal:'Cards', sabCards:'{n} played', sabHits:'hit {n}x', sabPlayed:'played',
-  tour:'Tournament', tourSub:'All modes, your rules', md_tour:'Modes mixed in one game. You pick which, how many rounds and where.',
+  tour:'Tournament', md_tour:'Modes mixed in one game. You pick which, how many rounds and where.',
   tourModes:'Modes', tourOrder:'Order', mix:'Shuffled', cycle:'Rotating', block:'In blocks', rise:'Rising', tourConts:'Continents', tourProvs:'Provinces',
   tourFinal:'Final counts double', tourFinalSub:'Last round scores x2', tourFin:'Final', allOn:'All', onlyOne:'Only {g}. Tap more to add', keepOne:'Keep at least one on',
   tourSplit:'{n} per mode', tourSplit2:'{a} to {b} per mode', tourSome:'{n} of {k} modes get a turn', nextMode:'Next: {m}', huntCityTour:'Street hunt plays in',
@@ -5332,7 +5331,7 @@ function renderLobby(){
       const val = isNaN(o) ? o : +o, label = isNaN(o) ? t(o) : o + suf, html = isNaN(o) ? label : o + (suf ? `<span class="u">${suf}</span>` : '');
       const cls = S.settings[key]===val ? 'on' : '';
       if (key==='continent') return `<button class="${cls}" data-val="${o}" aria-label="${esc(label)}" title="${esc(label)}"><svg class="ic"><use href="#i-${o}"/></svg></button>`;
-      if (key==='mode' && o==='tour') return `<button class="tourBtn ${cls}${cls && justOn ? ' go' : ''}" data-val="${o}" data-m="${o}"><span class="mi">${TOUR_ICON}</span><span class="ml"><b>${label}</b><small>${esc(t('tourSub'))}</small></span></button>`;
+      if (key==='mode' && o==='tour') return `<button class="tourBtn ${cls}${cls && justOn ? ' go' : ''}" data-val="${o}" data-m="${o}"><span class="mi">${TOUR_ICON}</span><span class="ml"><b>${label}</b></span></button>`;
       if (key==='mode') return `<button class="${cls}" data-val="${o}" data-m="${o}"><span class="mi"><svg aria-hidden="true"><use href="#m-${o}"/></svg></span><span class="ml">${label}</span></button>`;
       if (key==='tourOrder'){ const tmodes = S.settings.tourModes && S.settings.tourModes.length ? S.settings.tourModes : TOUR_MODES, om = [0,1,2].map(i => tmodes[i % tmodes.length]);
         const pat = { mix:[1,0,2,0,1,2], cycle:[0,1,2,0,1,2], block:[0,0,1,1,2,2] }[o];
@@ -5344,7 +5343,14 @@ function renderLobby(){
   const on = S.settings.hintGroups || HINT_GROUPS;
   hc.innerHTML = HINT_GROUPS.map(g => { const nm = esc(t('g_'+g)), o = on.includes(g);
     return `<button class="chipbtn ${o?'on':''}" data-g="${g}" aria-pressed="${o}" aria-label="${nm}" title="${nm}"><svg class="ic" aria-hidden="true"><use href="#${HINT_ICON[g]}"/></svg></button>`; }).join('');
-  document.querySelectorAll('.sw[data-sw]').forEach(sw => { sw.classList.toggle('on', !!S.settings[sw.dataset.sw]); sw.style.pointerEvents = edit?'':'none'; });
+  // Duel kan alleen met precies 2 spelers: bij meer spelers staat de schakelaar uit en vergrendeld, zonder uitleg.
+  const crowded = S.players.filter(p => p.connected).length > 2;
+  $('#duelSub').hidden = crowded;
+  document.querySelectorAll('.sw[data-sw]').forEach(sw => {
+    const off = crowded && sw.dataset.sw === 'duel';
+    sw.classList.toggle('on', !off && !!S.settings[sw.dataset.sw]); sw.style.pointerEvents = edit && !off ? '' : 'none'; sw.disabled = off;
+  });
+  $('#duelRow').style.opacity = crowded ? .5 : '';
   // Sabotage aan: de drie soorten kaarten als voorproefje, tik voor uitleg. In de lobby begint ook het tellen van meldingen opnieuw.
   const deck = $('#sabDeck'); deck.hidden = !S.settings.sabotage; sabSeen = 0;
   if (!deck.hidden && deck.dataset.lang !== lang){ deck.dataset.lang = lang; deck.innerHTML = SAB_TYPES.map(k => `<button class="sc" type="button" data-k="${k}" aria-label="${esc(t('sab_' + k))}">${SAB_ART[k]}<span class="sc-nm">${esc(t('sab_' + k))}</span></button>`).join(''); }
