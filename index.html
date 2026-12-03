@@ -712,20 +712,24 @@ html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoff
 .betrow .btn{flex:1;min-width:0;padding:12px 8px;font-size:16px;line-height:1.15}
 .who span .ic.fill,td .ic.fill{fill:currentColor;stroke:none}
 .dcolors{display:flex;gap:6px}
+/* Kleuren met daarachter de roller: de hele vlag in de gekozen kleur (--rc kleurt de roller mee). */
+.drow{display:flex;align-items:center;gap:10px;min-width:0}
+.drow .dcolors{flex:1;min-width:0}
+.dtarget #drawDone{flex:none}
 .dtools{display:flex;align-items:center;gap:6px;min-width:0}
 .dtools .grow{flex:1}
-.dset{display:flex;gap:6px}
+.dset{display:flex;gap:6px;min-width:0}
 .dsw{width:38px;height:38px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:transform .1s,box-shadow .15s,background .15s,color .15s}
 .dcolors .dsw{flex:1;width:auto;height:auto;max-width:40px;aspect-ratio:1}
 .dcolors .dsw i{display:block;width:72%;height:72%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.24)}
 .dcolors .dsw.on{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
-.dset .dsw{border-radius:6px}
+.dset .dsw{border-radius:6px;flex:0 1 auto;min-width:30px;width:38px;height:auto;aspect-ratio:1}
 .dset .dsw svg{width:22px;height:22px;display:block}
 .dset .dsw.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .dsw:active,.dbtn:active{transform:scale(.92)}
 .dbtn{width:40px;height:40px}
 .dbtn:disabled{opacity:.35;pointer-events:none}
-@media (max-width:360px){.dset .dsw,.dbtn{width:33px;height:33px}.dset,.dtools,.dcolors{gap:5px}}
+@media (max-width:360px){.dbtn{width:33px;height:33px}.dset,.dtools,.dcolors{gap:5px}}
 .who span .ic{width:13px;height:13px;stroke-width:2.2}
 .drawcmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
 .drawcmp figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -1574,6 +1578,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
   <symbol id="s-pl" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2.5 15.5h19l-3.6 5.5H6.1zM12.9 13.5V2l8 11.5zM11.1 13.5V5.5l-6 8z"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.2-4.7L16.4 4.1a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.7 18.8z"/><path d="M14.4 6.1l3.5 3.5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-roller" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="5" rx="1.5" style="fill:var(--rc,none)"/><path d="M17 6.5h2.5a1 1 0 0 1 1 1V11a1 1 0 0 1-1 1H11v3"/><path d="M10 15h2v6h-2z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
   <symbol id="i-road" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"/></symbol>
   <symbol id="i-building" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M16 10h2a2 2 0 0 1 2 2v9M3 21h18M9 7h3M9 11h3M9 15h3"/></symbol>
@@ -1698,7 +1703,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
   <div id="dmap" hidden></div>
   <div id="shape" hidden><div id="shapeBox"><svg id="shapeSvg" aria-hidden="true"></svg></div></div>
   <div class="chip shapetag" id="shapeTag" hidden></div>
-  <div id="draw" hidden><div id="drawArea" class="drawing"><svg id="drawSvg" viewBox="-28 -28 1556 1056" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="paper" x="0" y="0" width="1500" height="1000" rx="5"/><path class="ticks" d="M500-22v14M750-24v16M1000-22v14M500 1008v14M750 1008v16M1000 1008v14M-22 333h14M-24 500h16M-22 667h14M1508 333h14M1508 500h16M1508 667h14"/><svg id="drawG" x="0" y="0" width="1500" height="1000" viewBox="0 0 1500 1000"></svg><text id="drawWait" x="750" y="516"></text></svg></div></div>
+  <div id="draw" hidden><div id="drawArea" class="drawing"><svg id="drawSvg" viewBox="-44 -44 1588 1088" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="paper" x="0" y="0" width="1500" height="1000" rx="5"/><path class="ticks" d="M500-22v14M750-24v16M1000-22v14M500 1008v14M750 1008v16M1000 1008v14M-22 333h14M-24 500h16M-22 667h14M1508 333h14M1508 500h16M1508 667h14"/><svg id="drawG" x="0" y="0" width="1500" height="1000" viewBox="0 0 1500 1000"></svg><text id="drawWait" x="750" y="516"></text></svg></div></div>
   <div class="chip shapetag" id="drawTag" hidden></div>
   <div id="trace" hidden><div id="traceArea" class="drawing"><svg id="traceSvg" viewBox="-20 -20 1040 1040" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="paper" x="0" y="0" width="1000" height="1000" rx="5"/><clipPath id="traceClip"><rect x="0" y="0" width="1000" height="1000" rx="5"/></clipPath><g id="traceLand" clip-path="url(#traceClip)"></g><g id="traceG"></g><text id="traceWait" x="500" y="512"></text></svg></div></div>
   <div id="blitz" hidden><div id="bzBox"><div id="bzPic"></div><div class="bzfoot"><span class="bzcount" id="bzCount"></span><button class="mini" id="bzSkip" type="button" data-i="bzSkip"></button></div></div></div>
@@ -1739,11 +1744,11 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <button class="btn pri" id="dartThrow"></button>
     </div>
     <div class="drawpanel" id="drawPanel" hidden>
-      <div class="dtarget"><button class="dref" id="drawRef" type="button" hidden></button><div class="htxt"><small data-i="drawYou"></small><b id="drawName"></b></div></div>
-      <div class="dcolors" id="drawColors"></div>
-      <div class="dtools"><span class="dset" id="drawTools"></span><span class="grow"></span>
-        <button class="iconbtn dbtn" id="drawUndo" type="button"><svg class="ic"><use href="#i-undo"/></svg></button><button class="iconbtn dbtn" id="drawClear" type="button"><svg class="ic"><use href="#i-trash"/></svg></button>
+      <div class="dtarget"><button class="dref" id="drawRef" type="button" hidden></button><div class="htxt"><small data-i="drawYou"></small><b id="drawName"></b></div>
         <button class="btn pri" id="drawDone" type="button" hidden><svg class="ic"><use href="#i-lock"/></svg><span data-i="traceDone"></span></button></div>
+      <div class="drow"><div class="dcolors" id="drawColors"></div><button class="iconbtn dbtn" id="drawAll" type="button"><svg class="ic"><use href="#i-roller"/></svg></button></div>
+      <div class="dtools"><span class="dset" id="drawTools"></span><span class="grow"></span>
+        <button class="iconbtn dbtn" id="drawUndo" type="button"><svg class="ic"><use href="#i-undo"/></svg></button><button class="iconbtn dbtn" id="drawClear" type="button"><svg class="ic"><use href="#i-trash"/></svg></button></div>
     </div>
     <div class="drawpanel" id="betPanel" hidden>
       <div class="dtarget"><button class="dref" id="betRef" type="button"></button><div class="htxt"><small id="betAsk"></small><b id="betName"></b></div></div>
@@ -2021,7 +2026,7 @@ const CONFIG = {
   // half: de tekenaar telt als goed als minstens dit deel van de raders het land raadt. share: de tekenaar krijgt dit deel van het gemiddelde van de raders.
   // Onder 1, anders krijgen twee spelers elke ronde precies hetzelfde (de enige rader en de tekenaar) en eindigt elk spel gelijk.
   // snap: een rechthoek of rondje klikt vast op een rand, de helft of een derde als je er zo dichtbij komt. minShape: kleiner is een mistik.
-  draw: { w: 1500, h: 1000, flushMs: 50, step: 5, maxPts: 8000, maxOps: 4000, syncMs: 1500, half: .5, share: .5, snap: 26, minShape: 16 },
+  draw: { w: 1500, h: 1000, flushMs: 50, step: 5, maxPts: 8000, maxOps: 4000, syncMs: 1500, half: .5, share: .5, snap: 26, edge: 64, ease: .55, minShape: 16 },
   // Grens trekken: iedereen tekent de grens van hetzelfde land op een lege kaart (land en zee, geen grenzen). Wie het dichtst bij de echte grens zit krijgt de meeste punten.
   // Het vel is size x size. step: punten dichter bij elkaar vallen weg. maxLoops en maxPts: grens per tekening. minLoop: kleinere lussen zijn een mistik.
   // minKm: alleen landen vanaf zoveel km² (een stadstaat is een stip). keep: eilanden vanaf dit deel van het hoofddeel tellen mee.
@@ -2161,7 +2166,7 @@ const I18N = {
   trace:'Grens trekken', md_trace:'Iedereen tekent de grens van hetzelfde land op een lege kaart. Wie het dichtst bij de echte grens zit, wint.', traceYou:'Teken de grens van', traceDone:'Klaar', traceHere:'Trek een lijn rond het land', traceMore:'Eiland? Nog een lus', traceFull:'Genoeg lijnen', traceNeed:'Teken eerst een lus', traceSent:'Ingeleverd', traceMatch:'{p}% raak', traceBest:'Dichtst bij de echte grens', traceNone:'geen tekening', traceReal:'Echte vorm', traceBlind:'Je ziet je lijnen niet',
   drawUndo:'Terug', drawClear:'Wissen', drawRefTip:'De vlag als voorbeeld, tik om te vergroten',
   c_black:'Zwart', c_white:'Wit, ook als gum', c_red:'Rood', c_orange:'Oranje', c_yellow:'Geel', c_green:'Groen', c_sky:'Lichtblauw', c_blue:'Blauw',
-  dt_w0:'Dunne kwast', dt_w1:'Kwast', dt_w2:'Dikke kwast', dt_rect:'Rechthoek: sleep van hoek naar hoek', dt_disc:'Rondje: sleep vanuit het midden',
+  dt_w0:'Dunne kwast', dt_w1:'Kwast', dt_w2:'Dikke kwast', dt_rect:'Rechthoek: sleep van hoek naar hoek', dt_disc:'Rondje: sleep vanuit het midden', dt_fill:'Emmer: tik in een vlak om het te vullen', drawAll:'Hele vlag in deze kleur',
   sabFreq:'Hoe vaak kaarten', sabLots:'Veel', sabLess:'Minder', sabotage:'Sabotage', sabotageSub:'Kaarten om elkaar dwars te zitten, vanaf 2 spelers',
   duel:'Duel', duelSub:'Met precies 2 spelers: bonus voor de rondewinnaar, latere rondes tellen zwaarder', duelWin:'rondewinst +{n}',
   fast:'Snelle ronde', fastSub:'Na een ronde 1 op 3 kans op een snelle bonusvraag over dat land', fastTitle:'Snelle ronde',
@@ -2234,8 +2239,8 @@ const I18N = {
    <li><b>Capital Drop</b>: je krijgt de naam van een stad en zet je speld op een lege kaart. Makkelijk geeft vooral hoofdsteden en wereldsteden, normaal ook grote steden, moeilijk vooral onbekende plaatsen. Bekende steden blijven op elk niveau af en toe komen. Wat moeilijk is volgt uit de stad zelf: inwoners, hoe groot hij op kaarten staat en of het een hoofdstad is. De roos en de ringen passen zich aan: ruimer bij een onbekende stad en in een groot land, strenger bij een bekende stad, in een klein land en op moeilijk. Binnen de roos krijg je alles, daarna lopen de punten vloeiend af. Hints (werelddeel, vlag, land, ligging) kosten punten zoals overal; op makkelijk krijg je het land meteen. Met meer spelers krijgt wie als enige het dichtst bij zit <b>+${CONFIG.drop.closest}</b>. Op moeilijk staan er geen landsgrenzen op de kaart. Niet vastgezet? Dan telt je speld bij het einde van de tijd, zonder tijdbonus.</li>
    <li><b>Toernooi</b>: jij kiest welke modi meedoen, ${CONFIG.tour.min} tot ${CONFIG.tour.max} rondes, de volgorde, continenten en provincies. <b>Oplopend</b> gaat van makkelijk naar moeilijk. Met <b>finale</b> telt de laatste ronde dubbel. Elke ronde telt zoals in zijn eigen modus. Op het eindscherm zie je de punten per modus.</li>
    <li><b>Silhouet</b>: je ziet alleen de omtrek van een land. <b>Makkelijk</b>: noord boven, met lengte en breedtelijnen en een schaal. <b>Normaal</b>: ${CONFIG.shape.rot[0]} tot ${CONFIG.shape.rot[1]} graden gedraaid, kleine eilanden weg. <b>Moeilijk</b>: willekeurig gedraaid, soms gespiegeld, alleen het grootste deel. Punten zoals bij Satelliet.</li>
-   <li><b>Tekenen</b>: één speler ziet de naam van een land en tekent de vlag uit het hoofd, met acht kleuren, een kwast, een rechthoek en een rondje. De rest ziet de vlag ontstaan en raadt het land, met hints en punten zoals bij Satelliet: sneller is meer. De hint met de vlag vervalt. Geen letters of cijfers tekenen. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders: hoe minder het raden, hoe minder punten. Raadt minstens ${pc(CONFIG.draw.half)}, dan telt het voor de tekenaar als goed. <b>Makkelijk</b>: de tekenaar ziet de vlag als voorbeeld. <b>Moeilijk</b>: alleen de kwast, geen vormen. Iedereen tekent om de beurt. Met één speler wordt het Silhouet.</li>
-   <li><b>Similar</b>: iedereen ziet dezelfde landnaam en tekent de vlag uit het hoofd, elk op een eigen vel, met dezelfde kleuren en gereedschappen als bij Tekenen. Niemand ziet de tekening van een ander. Druk op Klaar, of teken door tot de tijd om is: dan telt wat er staat. De host vergelijkt elke tekening met de echte vlag: de goede kleuren op de goede plek. Wat een vel in één kleur al zou halen gaat eraf, dus een leeg vel is 0. De punten lopen mee met de gelijkenis, tot ${CONFIG.bet.max} bij ${pc(CONFIG.bet.full)} of meer (een wapen in het midden hoef je niet te tekenen). Vanaf ${pc(CONFIG.bet.good)} telt het als goed. Geen hints en geen tijdbonus. Bij de uitslag zie je ieders vlag naast de echte. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is, net als bij Wedden.</li>
+   <li><b>Tekenen</b>: één speler ziet de naam van een land en tekent de vlag uit het hoofd, met acht kleuren, een kwast, een rechthoek, een rondje, een emmer en een roller die de hele vlag in één kleur zet. De rest ziet de vlag ontstaan en raadt het land, met hints en punten zoals bij Satelliet: sneller is meer. De hint met de vlag vervalt. Geen letters of cijfers tekenen. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders: hoe minder het raden, hoe minder punten. Raadt minstens ${pc(CONFIG.draw.half)}, dan telt het voor de tekenaar als goed. <b>Makkelijk</b>: de tekenaar ziet de vlag als voorbeeld. <b>Moeilijk</b>: alleen de kwast en de roller, geen vormen en geen emmer. Iedereen tekent om de beurt. Met één speler wordt het Silhouet.</li>
+   <li><b>Similar</b>: iedereen ziet dezelfde landnaam en tekent de vlag uit het hoofd, elk op een eigen vel, met dezelfde kleuren en gereedschappen als bij Tekenen (de emmer alleen op makkelijk en normaal). Niemand ziet de tekening van een ander. Druk op Klaar, of teken door tot de tijd om is: dan telt wat er staat. De host vergelijkt elke tekening met de echte vlag: de goede kleuren op de goede plek. Wat een vel in één kleur al zou halen gaat eraf, dus een leeg vel is 0. De punten lopen mee met de gelijkenis, tot ${CONFIG.bet.max} bij ${pc(CONFIG.bet.full)} of meer (een wapen in het midden hoef je niet te tekenen). Vanaf ${pc(CONFIG.bet.good)} telt het als goed. Geen hints en geen tijdbonus. Bij de uitslag zie je ieders vlag naast de echte. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is, net als bij Wedden.</li>
    <li><b>Wedden</b> (experimenteel, vanaf 3 spelers): elke ronde zijn er drie rollen, die doorschuiven. De <b>wedder</b> ziet het land en de vlag en zegt binnen ${CONFIG.bet.ms/1000} seconden of het land geraden wordt. Kiest de wedder niet, dan kiest het spel. Daarna tekent de <b>tekenaar</b> de vlag, met de echte vlag als voorbeeld, en de rest raadt het land, zonder hints. Raders krijgen punten zoals bij Tekenen: sneller is meer. De tekenaar krijgt punten voor hoe goed de tekening op de echte vlag lijkt, tot ${CONFIG.bet.max}. De wedder krijgt alleen punten bij een goede inzet: bij "wel geraden" ${String(CONFIG.bet.x).replace('.', ',')} keer de punten van de rader, bij "niet geraden" de punten van de tekenaar, en altijd minstens ${CONFIG.bet.min}. Met meer raders telt het als geraden als minstens ${pc(CONFIG.draw.half)} het land raadt. De anderen zien de inzet pas bij de uitslag. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is: het best, het middelste of het slechtst herkende derde van de vlaggen, volgens de cijfers van de Sporcle-quiz Flags of the World (ruim 14 miljoen keer gespeeld). Het aantal rondes gaat naar boven tot iedereen elke rol even vaak heeft. Valt het aantal spelers onder de 3, dan wordt het gewoon Tekenen. In een toernooi doet Wedden alleen mee met 3 of meer spelers.</li>
    <li><b>Blitz</b>: één ronde van ${CONFIG.blitz.ms/1000} seconden. Iedereen krijgt dezelfde rij landen en werkt die in eigen tempo af. Elk goed antwoord is ${CONFIG.blitz.pts} punten, fout kost alleen tijd, overslaan mag. <b>Makkelijk</b>: vlaggen. <b>Normaal</b>: vlaggen en silhouetten door elkaar. <b>Moeilijk</b>: gedraaide silhouetten.</li>
    <li><b>Grens trekken</b>: iedereen ziet dezelfde landnaam en een lege kaart van de omgeving: land en zee, zonder grenzen. Teken de grens van het land op de goede plek. Elke lus is een eigen vlak, dus eilanden teken je los. De host meet de overlap met het echte land: plek en grootte tellen dus mee. Zestig procent van je punten komt uit je eigen overlap, veertig procent uit hoe dicht je bij de beste tekening van de ronde zit. Geen hints en geen tijdbonus. Klaar zet je tekening vast, anders telt hij bij het einde van de tijd. <b>Makkelijk</b>: grote landen, kaart dicht op het land. <b>Moeilijk</b>: ook kleine landen, een veel ruimere kaart. Landen zonder landgrens doen niet mee.</li>
@@ -2306,7 +2311,7 @@ const I18N = {
   trace:'Outline', md_trace:'Everyone draws the border of the same country on an empty map. Whoever gets closest to the real border wins.', traceYou:'Draw the border of', traceDone:'Done', traceHere:'Draw a line around the country', traceMore:'Island? Another loop', traceFull:'That is enough lines', traceNeed:'Draw a loop first', traceSent:'Handed in', traceMatch:'{p}% match', traceBest:'Closest to the real border', traceNone:'no drawing', traceReal:'Real shape', traceBlind:'You cannot see your lines',
   drawUndo:'Undo', drawClear:'Clear', drawRefTip:'The flag as an example, tap to enlarge',
   c_black:'Black', c_white:'White, also the eraser', c_red:'Red', c_orange:'Orange', c_yellow:'Yellow', c_green:'Green', c_sky:'Light blue', c_blue:'Blue',
-  dt_w0:'Thin brush', dt_w1:'Brush', dt_w2:'Thick brush', dt_rect:'Rectangle: drag from corner to corner', dt_disc:'Circle: drag out from the middle',
+  dt_w0:'Thin brush', dt_w1:'Brush', dt_w2:'Thick brush', dt_rect:'Rectangle: drag from corner to corner', dt_disc:'Circle: drag out from the middle', dt_fill:'Bucket: tap an area to fill it', drawAll:'Fill the whole flag with this color',
   sabFreq:'How often cards come', sabLots:'Lots', sabLess:'Less', sabotage:'Sabotage', sabotageSub:'Cards to mess with each other, from 2 players',
   duel:'Duel', duelSub:'With exactly 2 players: bonus for the round winner, later rounds count for more', duelWin:'round win +{n}',
   fast:'Fast Round', fastSub:'After a round, a 1 in 3 chance of a quick bonus question about that country', fastTitle:'Fast Round',
@@ -2379,8 +2384,8 @@ const I18N = {
    <li><b>Capital Drop</b>: you get the name of a city and drop your pin on an empty map. Easy is mostly capitals and world cities, normal adds big cities, hard is mostly lesser-known places. Well-known cities still turn up now and then at every level. How hard a city is comes from the city itself: its population, how prominent it is on maps and whether it is a capital. The bullseye and rings adapt: wider for an obscure city and in a big country, tighter for a famous city, in a small country and on hard. Inside the bullseye you get everything, after that points drop smoothly. Hints (continent, flag, country, location) cost points as usual; on easy you get the country right away. With more players, whoever is closest on their own gets <b>+${CONFIG.drop.closest}</b>. Hard shows no country borders on the map. Did not lock in? Your pin counts when time runs out, without time bonus.</li>
    <li><b>Tournament</b>: you pick which modes take part, ${CONFIG.tour.min} to ${CONFIG.tour.max} rounds, the order, continents and provinces. <b>Rising</b> goes from easy to hard. With the <b>final</b> on, the last round counts double. Each round scores as in its own mode. The final screen shows points per mode.</li>
    <li><b>Silhouette</b>: you only see the outline of a country. <b>Easy</b>: north up, with grid lines and a scale. <b>Normal</b>: rotated ${CONFIG.shape.rot[0]} to ${CONFIG.shape.rot[1]} degrees, small islands left out. <b>Hard</b>: random rotation, sometimes mirrored, only the largest part. Points work as in Satellite.</li>
-   <li><b>Draw</b>: one player sees the name of a country and draws its flag from memory, with eight colors, a brush, a rectangle and a circle. The others watch the flag appear and guess the country, with hints and points as in Satellite: faster is more. The flag hint is left out. No letters or numbers. The drawer gets ${pc(CONFIG.draw.share)} of the average of the guessers: the fewer get it, the fewer points. If at least ${pc(CONFIG.draw.half)} get it, it counts as correct for the drawer. <b>Easy</b>: the drawer sees the flag as an example. <b>Hard</b>: brush only, no shapes. Everyone takes turns. With one player it becomes Silhouette.</li>
-   <li><b>Similar</b>: everyone sees the same country name and draws its flag from memory, each on their own sheet, with the same colors and tools as in Draw. Nobody sees anyone else's drawing. Press Done, or keep drawing until time runs out: then whatever is on the sheet counts. The host compares each drawing with the real flag: the right colors in the right place. What a single-color sheet would already score is taken off, so an empty sheet is 0. Points follow the similarity, up to ${CONFIG.bet.max} at ${pc(CONFIG.bet.full)} or more (you do not have to draw a coat of arms). From ${pc(CONFIG.bet.good)} it counts as correct. No hints and no time bonus. The result shows everyone's flag next to the real one. Easy, normal and hard set how well known the flag is, as in Bet.</li>
+   <li><b>Draw</b>: one player sees the name of a country and draws its flag from memory, with eight colors, a brush, a rectangle, a circle, a paint bucket and a roller that fills the whole flag with one color. The others watch the flag appear and guess the country, with hints and points as in Satellite: faster is more. The flag hint is left out. No letters or numbers. The drawer gets ${pc(CONFIG.draw.share)} of the average of the guessers: the fewer get it, the fewer points. If at least ${pc(CONFIG.draw.half)} get it, it counts as correct for the drawer. <b>Easy</b>: the drawer sees the flag as an example. <b>Hard</b>: brush and roller only, no shapes and no bucket. Everyone takes turns. With one player it becomes Silhouette.</li>
+   <li><b>Similar</b>: everyone sees the same country name and draws its flag from memory, each on their own sheet, with the same colors and tools as in Draw (the bucket only on easy and normal). Nobody sees anyone else's drawing. Press Done, or keep drawing until time runs out: then whatever is on the sheet counts. The host compares each drawing with the real flag: the right colors in the right place. What a single-color sheet would already score is taken off, so an empty sheet is 0. Points follow the similarity, up to ${CONFIG.bet.max} at ${pc(CONFIG.bet.full)} or more (you do not have to draw a coat of arms). From ${pc(CONFIG.bet.good)} it counts as correct. No hints and no time bonus. The result shows everyone's flag next to the real one. Easy, normal and hard set how well known the flag is, as in Bet.</li>
    <li><b>Bet</b> (experimental, from 3 players): every round has three roles, which rotate. The <b>bettor</b> sees the country and its flag and has ${CONFIG.bet.ms/1000} seconds to say whether the country will be guessed. If the bettor does not choose, the game does. Then the <b>drawer</b> draws the flag, with the real flag as an example, and the rest guess the country, without hints. Guessers score as in Draw: faster is more. The drawer scores for how closely the drawing matches the real flag, up to ${CONFIG.bet.max}. The bettor only scores when the bet is right: for "guessed" ${CONFIG.bet.x} times the guesser's points, for "not guessed" the drawer's points, and always at least ${CONFIG.bet.min}. With more guessers it counts as guessed if at least ${pc(CONFIG.draw.half)} get the country. The others only see the bet on the result screen. Easy, normal and hard set how well known the flag is: the best, middle or worst recognised third of all flags, from the statistics of the Sporcle quiz Flags of the World (played over 14 million times). The number of rounds is rounded up until everyone has each role equally often. If fewer than 3 players are left, it becomes plain Draw. In a tournament Bet only takes part with 3 or more players.</li>
    <li><b>Blitz</b>: one round of ${CONFIG.blitz.ms/1000} seconds. Everyone gets the same row of countries and works through it at their own pace. Each right answer is ${CONFIG.blitz.pts} points, wrong only costs time, skipping is allowed. <b>Easy</b>: flags. <b>Normal</b>: flags and silhouettes mixed. <b>Hard</b>: rotated silhouettes.</li>
    <li><b>Outline</b>: everyone sees the same country name and an empty map of the region: land and sea, no borders. Draw the border of the country in the right place. Each loop is its own area, so draw islands separately. The host measures the overlap with the real country, so position and size count. Sixty percent of your points come from your own overlap, forty percent from how close you are to the best drawing of the round. No hints and no time bonus. Done locks your drawing, otherwise it counts when time runs out. <b>Easy</b>: large countries, map close to the country. <b>Hard</b>: small countries too, a much wider map. Countries without a land border are left out.</li>
@@ -3530,16 +3535,18 @@ function dropClosest(r, base){
 // Eén speler tekent de vlag van een land uit het hoofd, de rest kijkt live mee en raadt het land. De tekenaar stuurt zijn werk in stukjes (ops)
 // rechtstreeks naar iedereen. Elke op heeft een volgnummer i: mist iemand er een, of komt iemand terug na herladen, dan vraagt hij de hele tekening op.
 // Het vel is een vlag van 1500 x 1000. Op: { i, s (nummer van de lijn of vorm), c (kleur) } met w (dikte) en p:[x,y,x,y...] voor een kwaststreek,
-// r:[x0,y0,x1,y1] voor een rechthoek of o:[x,y,straal] voor een rondje. Of { i, u:1 } (terug), of { i, x:1 } (wissen).
+// r:[x0,y0,x1,y1] voor een rechthoek, o:[x,y,straal] voor een rondje of k:[x,y] voor de emmer (vul het vlak rond dat punt). Of { i, u:1 } (terug), of { i, x:1 } (wissen).
+// De hele vlag vullen is gewoon een rechthoek over het hele vel.
 // De kleuren staan vast, los van het thema: een vlag heeft echte kleuren. Wit is de kleur van het vel en werkt dus ook als gum.
 const DRAW_COLORS = ['black', 'white', 'red', 'orange', 'yellow', 'green', 'sky', 'blue'];
 const DRAW_HEX = ['#1b1b1f', '#fbfaf6', '#d62a2a', '#f08a1c', '#f7ce24', '#1f9a4c', '#57b4e6', '#1d47a8'];
 const DRAW_W = [10, 28, 72];   // dikte van de kwast: dun, gewoon, dik
-const DRAW_TOOLS = ['w0', 'w1', 'w2', 'rect', 'disc'];
+const DRAW_TOOLS = ['w0', 'w1', 'w2', 'rect', 'disc', 'fill'];
 const drawLine = w => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5c3.5-9 5.5 3 8.5-2.5s4-4.5 7.5-5.5" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/></svg>`;
 const DRAW_ICON = { w0: drawLine(2.2), w1: drawLine(4.6), w2: drawLine(8),
   rect: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5" fill="currentColor"/></svg>',
-  disc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="currentColor"/></svg>' };
+  disc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="currentColor"/></svg>',
+  fill: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 10 4.5l7 7-6.5 6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4.5 11.5h12L10.5 17.5z" fill="currentColor"/><path d="M8 2.5l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.5 14c1.1 1.5 1.7 2.6 1.7 3.4a1.7 1.7 0 0 1-3.4 0c0-.8.6-1.9 1.7-3.4z" fill="currentColor"/></svg>' };
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let DR = null;   // tekening van deze ronde, bij iedereen, ook de host: { roundId, code, ops, sid, cur, buf, pts, got, asked }
 let drawPtr = null, drawTimer = 0, drawRaf = 0, drawInv = null;
@@ -3554,7 +3561,9 @@ const betMe = r => !!(r && r.bet && r.bet.by === me.id);
 const betOpen = r => !!(r && r.bet && !r.bet.pick);
 const offGuess = (r, id) => !!(r && ((r.draw && r.draw.by === id) || (r.bet && r.bet.by === id)));
 // Moeilijk: alleen de kwast. Stond er nog een vorm gekozen, dan wordt dat de gewone kwast.
-const drawTool = r => r && r.draw && r.draw.brush && drawPen.t[0] !== 'w' ? 'w1' : drawPen.t;
+// De emmer alleen op makkelijk en normaal (bij Oplopend dus alleen in de eerste rondes). Ook bij Uit het hoofd en Wedden telt de moeilijkheid van de ronde.
+const drawToolOk = (r, k) => k[0] === 'w' || !(r && r.draw && r.draw.brush) && (k !== 'fill' || !!r && r.difficulty !== 'hard');
+const drawTool = r => drawToolOk(r, drawPen.t) ? drawPen.t : 'w1';
 // Alles wat over het netwerk binnenkomt opnieuw opbouwen: alleen gehele getallen binnen het vel, niets extra.
 function drawClean(o){
   const C = CONFIG.draw, inX = v => okInt(v, 0, C.w), inY = v => okInt(v, 0, C.h);
@@ -3563,6 +3572,7 @@ function drawClean(o){
   if (o.x === 1) return { i:o.i, x:1 };
   if (!okInt(o.s, 0, 1e6) || !okInt(o.c, 0, DRAW_HEX.length-1)) return null;
   if (Array.isArray(o.r)) return o.r.length === 4 && inX(o.r[0]) && inY(o.r[1]) && inX(o.r[2]) && inY(o.r[3]) && o.r[2] > o.r[0] && o.r[3] > o.r[1] ? { i:o.i, s:o.s, c:o.c, r:o.r.slice() } : null;
+  if (Array.isArray(o.k)) return o.k.length === 2 && inX(o.k[0]) && inY(o.k[1]) ? { i:o.i, s:o.s, c:o.c, k:o.k.slice() } : null;
   if (Array.isArray(o.o)) return o.o.length === 3 && inX(o.o[0]) && inY(o.o[1]) && okInt(o.o[2], 1, C.w) ? { i:o.i, s:o.s, c:o.c, o:o.o.slice() } : null;
   if (!okInt(o.w, 0, DRAW_W.length-1)) return null;
   if (!Array.isArray(o.p) || !o.p.length || o.p.length % 2 || o.p.length > 1000 || !o.p.every((v, j) => j % 2 ? inY(v) : inX(v))) return null;
@@ -3576,7 +3586,7 @@ function drawStrokes(ops){
     if (o.u){ const a = acts.pop(); if (a === 1) st.pop(); else if (a) st = a; continue; }
     const top = st[st.length-1];
     if (o.p && top && top.p && top.s === o.s) top.p.push(...o.p);
-    else { st.push(o.p ? { s:o.s, c:o.c, w:o.w, p:o.p.slice() } : o.r ? { s:o.s, c:o.c, r:o.r } : { s:o.s, c:o.c, o:o.o }); acts.push(1); }
+    else { st.push(o.p ? { s:o.s, c:o.c, w:o.w, p:o.p.slice() } : o.r ? { s:o.s, c:o.c, r:o.r } : o.k ? { s:o.s, c:o.c, k:o.k, d:bucketD(st, o) } : { s:o.s, c:o.c, o:o.o }); acts.push(1); }
   }
   return { st, undo: acts.length > 0 };
 }
@@ -3587,9 +3597,60 @@ function strokeD(p){
   for (let i = 2; i < p.length - 2; i += 2) d += `Q${p[i]} ${p[i+1]} ${(p[i]+p[i+2])/2} ${(p[i+1]+p[i+3])/2}`;
   return d + `L${p[p.length-2]} ${p[p.length-1]}`;
 }
-// Lijn, rechthoek of rondje als SVG: [soort element, eigenschappen].
+// Alles wat er ligt op een canvas, in vel-eenheden. Voor de emmer en voor de gelijkenis bij Wedden en Uit het hoofd.
+function drawOnCtx(cx, st){
+  cx.lineCap = cx.lineJoin = 'round';
+  for (const x of st){
+    cx.fillStyle = cx.strokeStyle = DRAW_HEX[x.c];
+    if (x.r) cx.fillRect(x.r[0], x.r[1], x.r[2] - x.r[0], x.r[3] - x.r[1]);
+    else if (x.o){ cx.beginPath(); cx.arc(x.o[0], x.o[1], x.o[2], 0, 2*Math.PI); cx.fill(); }
+    else if (x.k){ if (x.d) cx.fill(new Path2D(x.d)); }
+    else { cx.lineWidth = DRAW_W[x.w]; cx.stroke(new Path2D(strokeD(x.p))); }
+  }
+}
+// Emmer: het vlak rond k in de tekening tot dan toe, als pad van rechthoekjes. Gerekend op een raster van halve resolutie, een pixel ruimer,
+// zodat het vlak onder de zachte randen van de buren doorloopt. Elke speler rekent het zelf uit; per stukje onthouden, want het verandert nooit.
+const BUCKET = new WeakMap();
+function bucketD(st, o){
+  if (BUCKET.has(o)) return BUCKET.get(o);
+  let d = '';
+  try {
+    const G = 2, W = CONFIG.draw.w / G, H = CONFIG.draw.h / G, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently:true });
+    cx.fillStyle = DRAW_HEX[1]; cx.fillRect(0, 0, W, H); cx.scale(1 / G, 1 / G); drawOnCtx(cx, st);
+    const px = cx.getImageData(0, 0, W, H).data, sx = Math.min(W - 1, o.k[0] / G | 0), sy = Math.min(H - 1, o.k[1] / G | 0), s0 = (sy*W + sx) * 4;
+    const same = i => Math.abs(px[i] - px[s0]) + Math.abs(px[i+1] - px[s0+1]) + Math.abs(px[i+2] - px[s0+2]) <= 96;
+    const m = new Uint8Array(W*H), stack = [sx, sy];
+    while (stack.length){
+      const y = stack.pop(); let x = stack.pop(), x0 = x;
+      while (x0 > 0 && !m[y*W + x0 - 1] && same((y*W + x0 - 1) * 4)) x0--;
+      for (x = x0; x < W && !m[y*W + x] && same((y*W + x) * 4); x++){
+        m[y*W + x] = 1;
+        if (y > 0 && !m[(y-1)*W + x]) stack.push(x, y - 1);
+        if (y < H - 1 && !m[(y+1)*W + x]) stack.push(x, y + 1);
+      }
+    }
+    // Een pixel ruimer.
+    const g = new Uint8Array(W*H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y*W + x]){
+      for (let v = Math.max(0, y-1); v <= Math.min(H-1, y+1); v++) for (let u = Math.max(0, x-1); u <= Math.min(W-1, x+1); u++) g[v*W + u] = 1;
+    }
+    // Per rij de stukken, en gelijke rijen onder elkaar samen in één rechthoek.
+    let prev = '', from = 0;
+    const flush = y => { if (prev) for (const run of prev.split(' ')){ const [a, b] = run.split('-'); d += `M${a*G} ${from*G}h${(b-a)*G}v${(y-from)*G}h${(a-b)*G}z`; } };
+    for (let y = 0; y <= H; y++){
+      let row = '';
+      if (y < H) for (let x = 0; x < W; x++) if (g[y*W + x]){ let e = x; while (e < W && g[y*W + e]) e++; row += (row ? ' ' : '') + x + '-' + e; x = e; }
+      if (row !== prev){ flush(y); prev = row; from = y; }
+    }
+  } catch(e){ d = ''; }
+  BUCKET.set(o, d);
+  return d;
+}
+// Lijn, rechthoek, rondje of emmer als SVG: [soort element, eigenschappen].
 function drawEl(x){
   const col = DRAW_HEX[x.c];
+  if (x.k) return ['path', { d:x.d || 'M0 0', fill:col }];
   if (x.r) return ['rect', { x:x.r[0], y:x.r[1], width:x.r[2]-x.r[0], height:x.r[3]-x.r[1], fill:col }];
   if (x.o) return ['circle', { cx:x.o[0], cy:x.o[1], r:x.o[2], fill:col }];
   return ['path', { d:strokeD(x.p), fill:'none', stroke:col, 'stroke-width':DRAW_W[x.w] }];
@@ -3618,16 +3679,20 @@ function drawPaint(){
   const cur = DR.cur, live = !cur ? null : cur.shape ? drawShape(cur) : DR.buf.length ? { s:cur.s, c:cur.c, w:cur.w, p:DR.buf } : null;
   const { st, undo } = drawStrokes(live ? DR.ops.concat([live]) : DR.ops), g = $('#drawG'), kids = g.children;
   for (let i = 0; i < st.length; i++){
-    const x = st[i], [tag, at] = drawEl(x), key = x.s + ':' + (x.p ? x.p.length : (x.r || x.o).join()) + ':' + x.c + (x.w || 0);
+    // Alleen wat veranderd is opnieuw opbouwen: een lange tekening blijft zo even vlot als een lege.
+    const x = st[i], key = x.s + ':' + (x.p ? x.p.length : (x.r || x.o || x.k).join()) + ':' + x.c + (x.w || 0);
     let el = kids[i];
+    if (el && el.dataset.k === key) continue;
+    const [tag, at] = drawEl(x);
     if (!el || el.tagName !== tag){ const n = document.createElementNS(SVG_NS, tag); if (el) g.replaceChild(n, el); else g.appendChild(n); el = n; }
-    if (el.dataset.k !== key){ el.dataset.k = key; for (const a in at) el.setAttribute(a, at[a]); }
+    for (const a of [...el.attributes]) if (a.name !== 'data-k' && !(a.name in at)) el.removeAttribute(a.name);
+    el.dataset.k = key; for (const a in at) el.setAttribute(a, at[a]);
   }
   while (kids.length > st.length) g.lastChild.remove();
   const r = S && S.round, dp = r && r.draw && playerById(r.draw.by);
   const bp = betOpen(r) && playerById(r.bet.by);
   $('#drawWait').textContent = st.length ? '' : r && r.memo ? (memoDone(r) ? '' : t('drawHere')) : !dp ? '' : bp ? (betMe(r) ? t('betHere') : t('betWaitTxt', { n: bp.name })) : drawMe(r) ? t('drawHere') : t('drawWaitTxt', { n: dp.name });
-  $('#drawUndo').disabled = !undo; $('#drawClear').disabled = !st.length; $('#drawDone').disabled = !st.length;
+  $('#drawUndo').disabled = !undo; $('#drawClear').disabled = !st.length; $('#drawAll').disabled = !iDraw(); $('#drawDone').disabled = !st.length;
 }
 const drawSoon = () => { if (!drawRaf) drawRaf = requestAnimationFrame(drawPaint); };
 function drawSend(ops){
@@ -3638,6 +3703,7 @@ function drawSend(ops){
 function memoOps(){
   const out = [];
   for (const x of drawStrokes(DR ? DR.ops : []).st){
+    if (x.k){ out.push({ i:out.length, s:x.s, c:x.c, k:x.k }); continue; }
     if (!x.p){ out.push({ i:out.length, ...x }); continue; }
     for (let k = 0; k < x.p.length; k += 1000) out.push({ i:out.length, s:x.s, c:x.c, w:x.w, p:x.p.slice(k, k + 1000) });
   }
@@ -3679,9 +3745,12 @@ function drawFlush(){
   const op = { i:DR.ops.length, s:DR.cur.s, c:DR.cur.c, w:DR.cur.w, p:DR.buf };
   DR.buf = []; DR.ops.push(op); drawSend([op]);
 }
-function drawAddPt(q, first){
+function drawAddPt(q, first, last){
   const memo = !!(S && S.round && S.round.memo), C = memo ? { ...CONFIG.draw, step: CONFIG.memo.step, maxPts: CONFIG.memo.maxPts } : CONFIG.draw, cur = DR && DR.cur; if (!q || !cur) return;
-  if (!first && Math.hypot(q[0]-cur.x, q[1]-cur.y) < C.step) return;
+  // Vingers trillen: elk punt schuift een deel op naar waar de vinger nu is. Het laatste punt (bij loslaten) ligt precies onder de vinger.
+  if (!first && !last){ cur.fx += (q[0] - cur.fx) * C.ease; cur.fy += (q[1] - cur.fy) * C.ease; q = [Math.round(cur.fx), Math.round(cur.fy)]; }
+  else if (first){ cur.fx = q[0]; cur.fy = q[1]; }
+  if (!first && Math.hypot(q[0]-cur.x, q[1]-cur.y) < (last ? 1 : C.step)) return;
   if (DR.pts >= C.maxPts || DR.ops.length >= C.maxOps){ if (!DR.full){ DR.full = true; toast(t('drawFull')); } return; }
   cur.x = q[0]; cur.y = q[1]; DR.buf.push(q[0], q[1]); DR.pts++;
   if (DR.buf.length >= 400) drawFlush();
@@ -3746,11 +3815,13 @@ function drawHud(r){
     $('#drawName').textContent = plain(cname(DR ? DR.code : countryAt(r.lat, r.lng)));
     const ref = $('#drawRef'); ref.title = t('drawRefTip'); ref.setAttribute('aria-label', t('drawRefTip'));
     const sw = (k, v, name, inner, on, style = '') => `<button class="dsw${on ? ' on' : ''}" type="button" data-${k}="${v}" aria-label="${esc(name)}" title="${esc(name)}" aria-pressed="${on}"${style}>${inner}</button>`;
+    $('#drawAll').style.setProperty('--rc', DRAW_HEX[drawPen.c]);
     $('#drawColors').innerHTML = DRAW_COLORS.map((c, i) => sw('c', i, t('c_' + c), '<i></i>', drawPen.c === i, ` style="--c:${DRAW_HEX[i]}"`)).join('');
     // Moeilijk: alleen de kwast, geen vormen.
-    $('#drawTools').innerHTML = (r.draw && r.draw.brush ? DRAW_TOOLS.filter(k => k[0] === 'w') : DRAW_TOOLS).map(k => sw('t', k, t('dt_' + k), DRAW_ICON[k], drawTool(r) === k)).join('');
+    $('#drawTools').innerHTML = DRAW_TOOLS.filter(k => drawToolOk(r, k)).map(k => sw('t', k, t('dt_' + k), DRAW_ICON[k], drawTool(r) === k)).join('');
     $('#drawUndo').title = t('drawUndo'); $('#drawUndo').setAttribute('aria-label', t('drawUndo'));
     $('#drawClear').title = t('drawClear'); $('#drawClear').setAttribute('aria-label', t('drawClear'));
+    $('#drawAll').title = t('drawAll'); $('#drawAll').setAttribute('aria-label', t('drawAll'));
   }
   drawSoon();
 }
@@ -3760,8 +3831,9 @@ function drawHud(r){
   const pt = e => { const m = drawInv; if (!m) return null; const x = m.a*e.clientX + m.c*e.clientY + m.e, y = m.b*e.clientX + m.d*e.clientY + m.f;
     return [Math.round(Math.max(0, Math.min(C.w, x))), Math.round(Math.max(0, Math.min(C.h, y)))]; };
   // Vormen klikken vast op de randen, de helft en een derde van het vel: zo wordt een driekleur strak.
-  const snap1 = (v, max) => { for (const g of [0, max/3, max/2, max*2/3, max]) if (Math.abs(v - g) <= C.snap) return Math.round(g); return v; };
-  const snap = q => q && [snap1(q[0], C.w), snap1(q[1], C.h)];
+  // De buitenrand trekt harder (C.edge): op een telefoon zit de rand van het vel vlak bij de rand van het scherm, waar je slecht bij kunt.
+  const snap1 = (v, max, e) => { if (v <= e) return 0; if (v >= max - e) return max; for (const g of [max/3, max/2, max*2/3]) if (Math.abs(v - g) <= C.snap) return Math.round(g); return v; };
+  const snap = (q, edge) => q && [snap1(q[0], C.w, edge ? C.edge : C.snap), snap1(q[1], C.h, edge ? C.edge : C.snap)];
   svg.addEventListener('pointerdown', e => {
     if (!iDraw() || drawPtr != null || e.button > 0) return;
     e.preventDefault();
@@ -3771,38 +3843,49 @@ function drawHud(r){
     drawInv = m.inverse(); drawPtr = e.pointerId;
     try { svg.setPointerCapture(e.pointerId); } catch(_){}
     const tool = drawTool(S.round), q = pt(e);
-    if (tool[0] !== 'w'){ const a = snap(q); DR.cur = { s: ++DR.sid, c: drawPen.c, shape: tool, a, b: a }; return; }
+    // Emmer: één tik, meteen klaar.
+    if (tool === 'fill'){
+      drawPtr = null;
+      if (q && DR.ops.length < C.maxOps){ const op = { i:DR.ops.length, s: ++DR.sid, c: drawPen.c, k:q }; DR.ops.push(op); drawSend([op]); beep(440, .06); drawSoon(); }
+      return;
+    }
+    if (tool[0] !== 'w'){ const a = snap(q, tool === 'rect'); DR.cur = { s: ++DR.sid, c: drawPen.c, shape: tool, a, b: a }; return; }
     DR.cur = { s: ++DR.sid, c: drawPen.c, w: +tool[1], x:0, y:0 };
     drawAddPt(q, true);
     clearInterval(drawTimer); drawTimer = setInterval(drawFlush, C.flushMs);
   });
   svg.addEventListener('pointermove', e => {
     if (e.pointerId !== drawPtr || !iDraw() || !DR.cur) return;
-    if (DR.cur.shape){ const q = pt(e); DR.cur.b = DR.cur.shape === 'rect' ? snap(q) : q; drawSoon(); return; }
+    if (DR.cur.shape){ const q = pt(e); DR.cur.b = DR.cur.shape === 'rect' ? snap(q, true) : q; drawSoon(); return; }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     for (const ev of evs.length ? evs : [e]) drawAddPt(pt(ev));
   });
+  // Geen zoom, vergrootglas of terugveeg van de browser zolang je tekent.
+  svg.addEventListener('touchstart', e => { if (iDraw()) e.preventDefault(); }, { passive:false });
+  svg.addEventListener('touchmove', e => { if (iDraw()) e.preventDefault(); }, { passive:false });
   const end = e => {
     if (e.pointerId !== drawPtr) return;
     drawPtr = null; clearInterval(drawTimer);
     const cur = DR && DR.cur;
     if (cur && cur.shape){
-      // Een vorm gaat pas bij loslaten de deur uit, als één stukje.
-      const op = e.type === 'pointerup' && iDraw() ? drawShape(cur) : null;
+      // Een vorm gaat pas bij loslaten de deur uit, als één stukje. Ook als de browser de vinger afpakt (veeg vanaf de rand): dan geldt de vorm zoals hij was.
+      const op = iDraw() ? drawShape(cur) : null;
       if (op && DR.ops.length < C.maxOps){ op.i = DR.ops.length; DR.ops.push(op); drawSend([op]); }
       else if (op && !DR.full){ DR.full = true; toast(t('drawFull')); }
-    } else drawFlush();
+    } else if (cur){ if (e.type === 'pointerup') drawAddPt(pt(e), false, true); drawFlush(); }
     if (DR) DR.cur = null; drawSoon();
   };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => svg.addEventListener(ev, end));
   const pick = (box, key) => $(box).addEventListener('click', e => {
     const b = e.target.closest('[data-' + key + ']'); if (!b) return;
     drawPen[key] = key === 'c' ? +b.dataset.c : b.dataset.t; beep(620, .03);
+    if (key === 'c') $('#drawAll').style.setProperty('--rc', DRAW_HEX[drawPen.c]);
     $(box).querySelectorAll('.dsw').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
   });
   pick('#drawColors', 'c'); pick('#drawTools', 't');
   $('#drawUndo').addEventListener('click', () => drawOp({ u:1 }));
   $('#drawClear').addEventListener('click', () => drawOp({ x:1 }));
+  $('#drawAll').addEventListener('click', () => { if (iDraw() && drawPtr == null) drawOp({ s: ++DR.sid, c: drawPen.c, r:[0, 0, C.w, C.h] }); });
   $('#drawDone').addEventListener('click', memoSubmit);
   $('#drawRef').addEventListener('click', e => e.currentTarget.classList.toggle('big'));
   // Ctrl+Z of Cmd+Z is terug.
@@ -3890,13 +3973,7 @@ function betSim(mask, ops){
   if (!mask) return null;
   try {
     const [w, h] = betGrid(), cx = betCanvas(), N = w*h, fill = new Array(BET_PAL.length).fill(0);
-    cx.scale(w / CONFIG.draw.w, h / CONFIG.draw.h); cx.lineCap = cx.lineJoin = 'round';
-    for (const x of drawStrokes(ops).st){
-      cx.fillStyle = cx.strokeStyle = DRAW_HEX[x.c];
-      if (x.r) cx.fillRect(x.r[0], x.r[1], x.r[2] - x.r[0], x.r[3] - x.r[1]);
-      else if (x.o){ cx.beginPath(); cx.arc(x.o[0], x.o[1], x.o[2], 0, 2*Math.PI); cx.fill(); }
-      else { cx.lineWidth = DRAW_W[x.w]; cx.stroke(new Path2D(strokeD(x.p))); }
-    }
+    cx.scale(w / CONFIG.draw.w, h / CONFIG.draw.h); drawOnCtx(cx, drawStrokes(ops).st);
     const d = cx.getImageData(0, 0, w, h).data;
     let hit = 0;
     for (let i = 0; i < N; i++){ if (mask[i] & betBits(d, i*4, 1)) hit++; for (let k = 0; k < fill.length; k++) if (mask[i] >> k & 1) fill[k]++; }
