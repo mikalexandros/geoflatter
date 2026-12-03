@@ -211,6 +211,9 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .seg .ord-block i:nth-child(odd){border-radius:2px 0 0 2px}
 .seg .ord-block i:nth-child(even){border-radius:0 2px 2px 0;margin-right:4px}
 .seg .ord-block i:last-child{margin-right:0}
+/* Volgorde: bij klikken speelt een kort animatietje boven de knop. De echte blokjes zijn dan even onzichtbaar, losse kopieen bewegen in een laag erboven. */
+.ordFx{position:fixed;z-index:60;pointer-events:none;will-change:transform}
+body.ordFx-mix .ord-mix,body.ordFx-cycle .ord-cycle,body.ordFx-block .ord-block{visibility:hidden}
 /* Moeilijkheid: groen, geel, rood. Oplopend is een helling die door alle drie loopt. */
 .seg.diff button{position:relative;isolation:isolate;overflow:hidden;min-height:28px;padding:3px 4px 7px;--dc:var(--d-normal);color:color-mix(in srgb,var(--dc) 45%,var(--mute))}
 .seg.diff button[data-val=easy]{--dc:var(--d-easy)}.seg.diff button[data-val=hard]{--dc:var(--d-hard)}
@@ -7469,9 +7472,58 @@ $('#lobbyPlayers').addEventListener('click', e => {
   const target = S.players.find(p => p.id === b.dataset.op);
   if (target) act({ t:'op', p:{ id: target.id, op: !target.op } });
 });
+// Volgorde-knoppen: een animatietje van wat de keuze doet, net boven de knop uit. Door elkaar schudt de blokjes en legt ze terug,
+// Om de beurt schuift de rij drie keer op (het laatste blokje springt over de rest naar voren), Per blok springen de paren een voor een op.
+// De kopieen staan in een vaste laag, zodat het opnieuw tekenen van de lobby ze niet wegveegt. Bij minder beweging: niets.
+let ordFxEnd = null;
+function ordFx(btn){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = btn.querySelector('.ord'); if (!box) return;
+  const kind = box.classList.contains('ord-mix') ? 'mix' : box.classList.contains('ord-cycle') ? 'cycle' : 'block';
+  if (ordFxEnd) ordFxEnd();
+  const src = [...box.children], rs = src.map(i => i.getBoundingClientRect()), xs = rs.map(r => r.left), n = src.length;
+  const home = rs.map(r => r.top + r.height / 2);   // middenlijn per blokje; bij Door elkaar staan ze niet op een lijn
+  const mid = rs.reduce((a, r) => a + r.top + r.height / 2, 0) / n;
+  const els = src.map((i, k) => { const cs = getComputedStyle(i), d = document.createElement('i'), r = rs[k];
+    d.className = 'ordFx'; Object.assign(d.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', background: cs.backgroundColor, borderRadius: cs.borderRadius });
+    document.body.appendChild(d); return d; });
+  document.body.classList.add('ordFx-' + kind);
+  const at = (k, x, y, extra) => ({ transform: `translate(${(x - xs[k]).toFixed(1)}px,${(y - home[k]).toFixed(1)}px)${extra || ''}` });
+  let dur, frames;
+  if (kind === 'mix'){
+    // Twee keer schudden naar willekeurige plekken, met een boogje omhoog, dan terug naar de eigen plek.
+    const perm = () => { let p; do p = [...Array(n).keys()].sort(() => Math.random() - .5); while (p.every((v, i) => v === i)); return p; };
+    const p1 = perm(), p2 = perm(); dur = 900;
+    frames = k => [at(k, xs[k], home[k]), at(k, xs[p1[k]], mid - 9 - (k % 3) * 2, ' rotate(-12deg)'), at(k, xs[p2[k]], mid - 5 - ((k + 1) % 3) * 2, ' rotate(10deg)'), at(k, xs[k], mid - 7), at(k, xs[k], home[k])]
+      .map((f, i) => ({ ...f, offset: [0, .3, .58, .82, 1][i], easing: 'cubic-bezier(.3,.7,.3,1)' }));
+  } else if (kind === 'cycle'){
+    // Drie stappen opschuiven: elk blokje een plek naar rechts, het laatste maakt een boog over de rij naar voren. Na drie stappen staat het kleurpatroon weer gelijk.
+    dur = 960; const steps = 3;
+    frames = k => { const f = [at(k, xs[k], home[k])];
+      for (let s = 1; s <= steps; s++){
+        const from = (k + s - 1) % n, to = (k + s) % n, o0 = (s - 1) / steps, o1 = s / steps;
+        if (to === 0){ f.push({ ...at(k, (xs[from] + xs[0]) / 2, mid - 13, ' scale(1.15)'), offset: (o0 + o1) / 2 }); }
+        f.push({ ...at(k, xs[to], home[k]), offset: o1 });
+      }
+      // Na drie stappen staat elk blokje op een plek met dezelfde kleur (patroon 0,1,2,0,1,2), dus de echte rij sluit naadloos aan.
+      return f.map(x => ({ ...x, easing: 'cubic-bezier(.4,0,.2,1)' })); };
+  } else {
+    // Per blok: de paren springen een voor een als een blok omhoog en landen weer.
+    dur = 880;
+    frames = k => { const g = Math.floor(k / 2), t0 = g * .2, up = t0 + .17, dn = t0 + .38;
+      return [{ ...at(k, xs[k], home[k]), offset: 0 }, { ...at(k, xs[k], home[k]), offset: t0 }, { ...at(k, xs[k], home[k] - 12, ' scaleY(1.18)'), offset: up, easing: 'cubic-bezier(.5,0,.75,0)' },
+        { ...at(k, xs[k], home[k] + 1, ' scaleY(.82)'), offset: dn }, { ...at(k, xs[k], home[k]), offset: Math.min(1, dn + .12) }, ...(dn + .12 < 1 ? [{ ...at(k, xs[k], home[k]), offset: 1 }] : [])]
+        .map((x, i) => i === 2 ? x : { ...x, easing: x.easing || 'cubic-bezier(.2,.8,.2,1)' }); };
+  }
+  const anims = els.map((d, k) => d.animate(frames(k), { duration: dur }));
+  let done = false;
+  ordFxEnd = () => { if (done) return; done = true; anims.forEach(a => a.cancel()); els.forEach(d => d.remove()); document.body.classList.remove('ordFx-' + kind); ordFxEnd = null; };
+  Promise.all(anims.map(a => a.finished)).then(ordFxEnd, () => {});
+}
 document.querySelectorAll('.seg[data-set]').forEach(seg => seg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !canEdit()) return;
   const v = isNaN(b.dataset.val) ? b.dataset.val : +b.dataset.val;
+  if (seg.dataset.set === 'tourOrder') ordFx(b);
   act({ t:'settings', p:{ [seg.dataset.set]: v } });
 }));
 document.querySelectorAll('.sw[data-sw]').forEach(sw => sw.addEventListener('click', () => { if (canEdit()) act({ t:'settings', p:{ [sw.dataset.sw]: !S.settings[sw.dataset.sw] } }); }));
