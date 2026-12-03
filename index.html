@@ -1949,7 +1949,7 @@ const I18N = {
   curOnly:'alleen hier', curShared:'ook in {n} andere gebieden', curShared1:'ook in 1 ander gebied', nameLen:'{n} letters', borders:'{c}',
   rulesHtml:`<ul>
    <li>Iedereen ziet dezelfde plek, op satelliet of straatbeeld.</li>
-   <li>Hints komen vanzelf vrij, van vaag naar concreet. <b>Hint nu</b> werkt als iedereen het wil.</li>
+   <li>Hints komen vanzelf vrij, van vaag naar concreet. <b>Hint nu</b> werkt als iedereen het wil. Hoe moeilijker, hoe minder een hint naar de naam wijst: op Moeilijk geen taal als Thai en geen Thaise baht, alleen baht.</li>
    <li>Slechte straatfoto? <b>Andere foto</b> begint de ronde opnieuw op een andere plek, als iedereen het wil.</li>
    <li>Je eerste antwoord telt.</li>
    <li><b>Punten</b> per ronde, in elke modus: ${CONFIG.score.max} maal hoe goed je zit, maal je hints, maal je tijd.</li>
@@ -2076,7 +2076,7 @@ const I18N = {
   curOnly:'only here', curShared:'also in {n} other territories', curShared1:'also in 1 other area', nameLen:'{n} letters', borders:'{c}',
   rulesHtml:`<ul>
    <li>Everyone sees the same spot, on satellite or street view.</li>
-   <li>Hints unlock over time, vague to specific. <b>Hint now</b> works when everyone wants it.</li>
+   <li>Hints unlock over time, vague to specific. <b>Hint now</b> works when everyone wants it. The harder, the less a hint points at the name: on Hard no language like Thai and no Thai baht, just baht.</li>
    <li>Bad street photo? <b>Other photo</b> restarts the round on a different spot, when everyone wants it.</li>
    <li>Your first answer counts.</li>
    <li><b>Points</b> per round, in every mode: ${CONFIG.score.max} times how close you are, times your hints, times your time.</li>
@@ -3596,14 +3596,66 @@ function hintShare(h, code, c){
   const pool = Object.keys(GEO).filter(x => COUNTRIES[x] && COUNTRIES[x].cont === c.cont && h.ok(COUNTRIES[x], x));
   return pool.length ? pool.filter(x => key(x) === mine).length / pool.length : 1;
 }
+// Hints die het antwoord verraden: de landnaam zelf of een afleiding ervan (Thai, Japanse yen, Micronesië, Servië en Montenegro).
+// Per moeilijkheid. Makkelijk: taal en munt blijven heel en een zwakke verwijzing (Burma, Noord-Amerika) mag. Normaal: alleen de taal blijft heel.
+// Moeilijk: talen met de landnaam vallen weg, de munt zonder bijvoeglijk naamwoord, geen domein dat met de landnaam begint en geen naam-hint.
+const LEAK_STOP = new Set('republic republiek kingdom koninkrijk state states staat staten island islands eiland eilanden saint sint north south east west noord zuid oost west central centraal new nieuw democratic democratische federal federale united verenigde city stad union unie islamic islamitische arab arabische federation federatie commonwealth gemenebest principality vorstendom socialist socialistische northern southern eastern western middle mostly vooral'.split(' '));
+const LEAK_KEYS = new Set(['sub','oldname','indfrom','owner','sport','dish','brand','exp','org']);
+const fold = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const foldWords = s => fold(s).match(/\p{L}+/gu) || [];
+// Bijvoeglijke naamwoorden die niet met de landnaam beginnen (Danish bij Denmark, Pools bij Polen).
+const DEMONYM = { PL:'polish pools poolse', DK:'danish deens deense', GB:'british brits britse english engels engelse', ES:'spanish spaans spaanse', FI:'finnish fins finse', IE:'irish iers ierse', LA:'laotian laotiaans laotiaanse', MM:'burmese birmaans birmaanse', US:'us american amerikaans amerikaanse', IQ:'iraqi iraaks iraakse', IR:'iranian iraans iraanse', OM:'omani omaans omaanse', ST:'santomese', KY:'kaaimaneilandse', NL:'dutch', CH:'swiss zwitsers zwitserse', TR:'turkish turks turkse', GR:'greek grieks griekse', CY:'cypriot cypriotisch', MG:'malagasy malagassisch', PH:'filipino filipijns' };
+const leakStems_ = {};
+function leakStems(code){
+  if (leakStems_[code]) return leakStems_[code];
+  const c = COUNTRIES[code], names = [c.en, c.nl, ...(c.alias || []).filter(a => /^[\p{Script=Latin}\s'.,()-]+$/u.test(a) && a.split(/\s+/).length <= 2)];
+  return leakStems_[code] = { full: [c.en, c.nl].map(fold), stems: [...new Set([...names.flatMap(foldWords), ...(DEMONYM[code] || '').split(' ').filter(Boolean)])].filter(w => w.length >= 4 && !LEAK_STOP.has(w)) };
+}
+// 2: de hele naam staat erin, 1: een woord met dezelfde stam (Hongaars en Hongarije), 0: niets.
+function leakLevel(txt, code){
+  const f = fold(txt), L = leakStems(code);
+  if (L.full.some(n => new RegExp('(^|[^\\p{L}])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u').test(f))) return 2;
+  for (const w of foldWords(f)){
+    if (w.length < 4 || LEAK_STOP.has(w)) continue;
+    for (const st of L.stems){ if (w.slice(0, 4) === st.slice(0, 4)) return 1; }
+  }
+  return 0;
+}
+const inLang = (l, f) => { const o = lang; lang = l; try { return f(); } finally { lang = o; } };
+const leakBoth = (code, f) => Math.max(leakLevel(inLang('en', f), code), leakLevel(inLang('nl', f), code));
+// Talen zonder de landnaam erin (Moeilijk). Thai bij Thailand en Swiss German bij Zwitserland vallen weg.
+const safeLangs = (c, code) => c.lang.filter(l => !leakLevel(l, code) && !leakLevel(LANG_NL[l] || l, code));
+// Muntnaam zonder de woorden die naar het land wijzen: "Thai Baht" wordt "Baht". Per taal, want de host stuurt beide mee.
+function maskCur(code){
+  // Ook losse woorden uit de landnaam (South, Nieuw, Arabische) en afkortingen (US) gaan eruit.
+  const c = COUNTRIES[code], own = [c.en, c.nl].flatMap(foldWords).concat(['and', 'en'], (DEMONYM[code] || '').split(' '), (c.alias || []).filter(a => /^[A-Z.]{2,5}$/.test(a)).map(a => fold(a).replace(/\./g, '')));
+  const pre = new Set(own.filter(w => w.length >= 4).map(w => w.slice(0, 4)));
+  const keep = w => { const f = fold(w); return !/\p{L}/u.test(w) || (!leakLevel(w, code) && !own.includes(f) && !pre.has(f.slice(0, 4))); };
+  const one = l => inLang(l, () => CODES[code].map(cc => curName(cc).split(/([\s&-]+)/).filter(keep).join('').replace(/^[\s&-]+|[\s&-]+$/g, '').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ')).filter(x => /\p{L}/u.test(x)));
+  const m = { en: one('en'), nl: one('nl') };
+  return m.en.length && m.nl.length ? m : null;
+}
+const tldLeak = (c, code) => !!c.tld && [c.en, c.nl].some(n => fold(n).replace(/[^a-z]/g, '').startsWith(c.tld.slice(1)));
+// true: deze hint valt weg bij deze moeilijkheid. Zonder moeilijkheid (oude ronde) geldt Normaal.
+function hintGone(k, code, diff){
+  const c = COUNTRIES[code]; if (!c || CITIES[code]) return false;
+  const d = diff || 'normal';
+  if (k === 'name') return d === 'hard';
+  if (k === 'tld') return d === 'hard' && tldLeak(c, code);
+  if (k === 'lang') return d === 'hard' && !safeLangs(c, code).length;
+  if (k === 'cur') return d !== 'easy' && !maskCur(code);
+  if (!LEAK_KEYS.has(k) || !HINT_DEF[k].ok(c, code)) return false;
+  const lv = leakBoth(code, () => renderHintValue(k, hintValue(k, code)));
+  return lv === 2 || (lv === 1 && d !== 'easy');
+}
 // cont: het werelddeel van de lobby of de toernooironde. Staat dat vast, dan is de continent-hint niets waard.
 // skip: hints die deze ronde niet mogen (Tekenen: de vlag is daar zelf het raadsel).
-function chooseHints(code, count, groups, cont, skip){
+function chooseHints(code, count, groups, cont, skip, diff){
   const nl = !!CITIES[code], c = nl ? CITIES[code] : COUNTRIES[code], defs = nl ? nlDefs : HINT_DEFS;
   const on = (groups && groups.length) ? groups : HINT_GROUPS;
   const fixed = !nl && cont && cont !== 'ALL';
   const useful = h => nl || !INFO_KEYS.has(h.k) || hintShare(h, code, c) <= 0.8;
-  const base = defs.filter(h => h.ok(c, code) && !(fixed && h.k === 'cont') && (count >= 8 || h.k !== 'name') && !(skip && skip.includes(h.k)));
+  const base = defs.filter(h => h.ok(c, code) && !(fixed && h.k === 'cont') && (count >= 8 || h.k !== 'name') && !(skip && skip.includes(h.k)) && !hintGone(h.k, code, diff));
   let avail = base.filter(h => (nl || on.includes(h.g)) && useful(h));
   if (!avail.length) avail = base.filter(useful);
   if (!avail.length) avail = base;
@@ -3643,8 +3695,9 @@ function hintValue(k, code, loc){
     case 'caplen': return c.cap.replace(/[^\p{L}]/gu,'').length;
     case 'anchor': return anchorOf(code);
     case 'area_nl': { const x = c.area / COUNTRIES.NL.area; return x >= 1 ? { x: sig2(x) } : { y: sig2(1/x) }; }
-    case 'lang': return c.lang; case 'tel': return c.tel; case 'tld': return c.tld;
-    case 'cur': case 'cursym': return CODES[code];
+    case 'lang': return loc && loc.difficulty === 'hard' ? safeLangs(c, code) : c.lang; case 'tel': return c.tel; case 'tld': return c.tld;
+    case 'cur': return loc && loc.difficulty && loc.difficulty !== 'easy' ? { m: maskCur(code) } : CODES[code];
+    case 'cursym': return CODES[code];
     case 'curshare': return { n: Math.max(0, (CURCOUNT[CODES[code][0]]||1) - 1) };
     case 'nb': return c.nb; case 'nb1': return rnd(c.nb);
     case 'cap': return c.cap[0]; case 'name': return { nl: nm('nl'), en: nm('en') };
@@ -3684,7 +3737,7 @@ function renderHintValue(k, v){
     case 'pop': return t('pop'+v);
     case 'lang': return v.map(l => lang==='nl' ? (LANG_NL[l]||l) : l).join(', ');
     case 'cursym': return [...new Set(v.map(cc => { const s = curSym(cc); return s===cc ? cc : s; }))].join(', ');
-    case 'cur': return v.map(curName).join(', ');
+    case 'cur': return Array.isArray(v) ? v.map(curName).join(', ') : ((v.m && (v.m[lang] || v.m.en)) || []).join(', ');
     case 'curshare': return v.n ? t(v.n === 1 ? 'curShared1' : 'curShared',{n:v.n}) : t('curOnly');
     case 'tel': case 'tld': return v;
     case 'nb': return v.map(cname).join(', ');
@@ -4212,7 +4265,7 @@ function becomeHost(oldHostPeer){
     // De laatste uit "used" is het antwoord van deze ronde. Terugrekenen vanuit de coördinaten kan misgaan op een kustlijn.
     const code = (snap.used || []).at(-1) || (isNL({ mode: r.mode || snap.settings.mode }) ? nlNearest(r.lat, r.lng).id : countryAt(r.lat, r.lng));
     const elapsed = r.durationMs - Math.max(0, r.remainingMs - (now()-recvAt));
-    const moreHints = r.hunt ? huntHintKeys(r.hunt, r.hintTotal) : chooseHints(code, r.hintTotal, snap.settings.hintGroups, r.continent, drawSkip(r));
+    const moreHints = r.hunt ? huntHintKeys(r.hunt, r.hintTotal) : chooseHints(code, r.hintTotal, snap.settings.hintGroups, r.continent, drawSkip(r), r.difficulty);
     H.round = { ...r, code, pins: {}, hintKeys: [...r.hints.map(h=>h.k), ...moreHints.filter(k=>!r.hints.some(h=>h.k===k))].slice(0, r.hintTotal),
       startAt: now() - elapsed, answers: {}, order: 0, forced: r.hints.length, wants: {}, skips: {} };
     if (myAnswer && myAnswer.roundId === r.id) H.round.answers[me.id] = { ...myAnswer, ms: Math.round(r.durationMs*(1-myAnswer.frac)), order: H.round.order++ };
@@ -4425,7 +4478,7 @@ async function nextRound(){
   const durationMs = H.settings.roundTime*1000, hintIntervalMs = H.settings.hintEvery*1000;
   const wanted = Math.min(H.settings.hintCount || 6, Math.max(2, Math.ceil(durationMs / hintIntervalMs)));
   // Grens trekken: geen hints, de naam staat al op het vel.
-  const hintKeys = trace ? [] : loc.hunt ? huntHintKeys(loc.hunt, wanted) : chooseHints(loc.code, wanted, H.settings.hintGroups, s.continent, drawer ? ['flag'] : null), hintTotal = hintKeys.length;
+  const hintKeys = trace ? [] : loc.hunt ? huntHintKeys(loc.hunt, wanted) : chooseHints(loc.code, wanted, H.settings.hintGroups, s.continent, drawer ? ['flag'] : null, s.difficulty), hintTotal = hintKeys.length;
   // Sabotage: bij de eerste ronde begint iedereen met een lege hand en een deels gevulde lader. Niet opnieuw als die ronde overnieuw begint (andere foto).
   if (sabOn(H.settings) && H.roundN === 1 && !H.redo){
     for (const p of H.players) Object.assign(p, { cards:[], fx:[], played:0, sp:0, sh:0, ch:CONFIG.sab.charge.start });
@@ -4640,8 +4693,8 @@ function sabDecoy(r, s, by){
 function sabFake(r, de, k){
   if (r.hunt) return huntHintValue(k, r, de);
   if (CITIES[de.code]) return nlHintValue(k, de.code);
-  const d = HINT_DEF[k], has = c => !!d && d.ok(COUNTRIES[c], c);
-  if (!CONFIG.sab.mix && has(de.code)) return hintValue(k, de.code);
+  const d = HINT_DEF[k], has = c => !!d && d.ok(COUNTRIES[c], c) && !hintGone(k, c, r.difficulty);
+  if (!CONFIG.sab.mix && has(de.code)) return hintValue(k, de.code, r);
   const alt = Object.keys(GEO).filter(c => COUNTRIES[c] && c !== r.code && has(c));
   return hintValue(k, alt.length ? rnd(alt) : r.code, r);
 }

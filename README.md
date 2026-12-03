@@ -149,6 +149,16 @@ Van vaag naar concreet. De eerste is gratis, de laatste is altijd een sterke (ho
 
 * Staat het continent vast (lobby of toernooironde), dan vervalt de continent-hint en begint de ronde met de regio.
 * Een vage hint die binnen het werelddeel door meer dan 80% van de landen gedeeld wordt, valt weg (`INFO_KEYS`, `hintShare`). Halfrond of klimaat in Europa kost dus geen punten meer voor niets.
+* Hints die het antwoord verraden (de landnaam of een afleiding: Thai, Japanse yen, Micronesië, Servië en Montenegro) hangen af van de moeilijkheid (`hintGone`, `leakLevel`, `maskCur`, `DEMONYM`):
+
+| | Makkelijk | Normaal | Moeilijk |
+|---|---|---|---|
+| Taal (Thai, Hongaars) | blijft | blijft | talen met de landnaam vallen weg, geen taal over is geen hint |
+| Munt (Thaise baht) | blijft | zonder land: "baht" | zonder land: "baht" |
+| Regio, vroegere naam, onafhankelijk van, sport, merk, export met de hele naam (Micronesië, Transjordanië) | weg | weg | weg |
+| Idem met alleen dezelfde stam (Burma, Noord-Amerika, American football) | blijft | weg | weg |
+| Domein dat met de landnaam begint (.th, .fr) | blijft | blijft | weg |
+| Naam-hint (8 hints) | blijft | blijft | weg |
 * Lengte en beginletter van de hoofdstad zijn één familie: samen in één ronde verklapten ze de hoofdstad bijna.
 * Talen staan op volgorde van belang (hoofdtaal eerst), hoogstens drie.
 * Bronnen van de nieuwe groepen: CIA World Factbook (staatsvorm, onafhankelijkheid, BBP per inwoner in koopkracht, export, religie). Lidmaatschappen, vroegere namen, merken, schrift, sport, gerechten en gastlanden zijn met de hand ingevuld. Sport en gerecht staan alleen bij landen waar ze iets zeggen (geen voetbal). Religie ontbreekt waar geen geloof duidelijk de grootste is (bijvoorbeeld China, Tsjechië, Zuid-Korea).
