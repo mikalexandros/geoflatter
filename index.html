@@ -396,6 +396,89 @@ details.card[open]>summary::after{content:'\2212'}
 .fbadge{display:inline-flex;align-items:center;gap:1px;margin-left:5px;font-family:var(--display);font-size:12px;color:#e8641a;vertical-align:-3px}
 .fbadge .flame{width:16px;height:16px}
 .fbadge small{font-size:11px;color:var(--mute);margin-left:3px}
+.fbadge.fast{color:var(--delft);gap:2px}
+.fbadge.fast .ic{width:13px;height:13px;fill:currentColor;stroke:none}
+/* Snelle ronde: neemt het hele scherm over, zodat het uitslagscherm niet voorzegt. Zelfde stippenpapier als Blitz. */
+#fastOv{z-index:1900;padding:0;display:none;align-items:stretch;justify-content:center;overflow-y:auto;
+  background:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 1px,transparent 1.5px) 0 0/22px 22px,var(--paper)}
+#fastOv.on{display:flex;animation:fade .2s}
+.fx-wrap{width:100%;max-width:480px;display:flex;flex-direction:column;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));margin:auto 0}
+.fx-top{display:flex;align-items:center;gap:12px}
+.fx-stamp{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:var(--on-acc);font-family:var(--display);text-transform:uppercase;font-size:20px;letter-spacing:.02em;padding:7px 14px 6px 10px;border-radius:5px;box-shadow:0 var(--dz) 0 var(--acc-edge);transform:skewX(-8deg)}
+.fx-stamp>*{transform:skewX(8deg)}
+.fx-stamp svg{width:20px;height:20px;fill:currentColor}
+.fx-pts{min-width:0;line-height:1.25;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fx-ring{position:relative;width:58px;height:58px;margin-left:auto;flex:none}
+.fx-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fx-ring circle{fill:none;stroke-width:5}
+.fx-ring .bg{stroke:var(--card2);fill:var(--card)}
+.fx-ring .arc{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:132;transition:stroke-dashoffset .2s linear,stroke .2s}
+.fx-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.fx-ring.low .arc{stroke:var(--bad)}
+.fx-ring.low b{color:var(--bad);animation:fxBeat .5s ease-in-out infinite alternate}
+.fx-ring.done{visibility:hidden}
+.fx-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 var(--dz) 0 var(--side);padding:16px;display:flex;flex-direction:column;gap:12px}
+.fx-kind{align-self:flex-start;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:4px;padding:3px 8px}
+.fx-subj{display:flex;align-items:center;gap:14px;min-width:0}
+.fx-flag{flex:none;width:72px;height:50px;display:grid;place-items:center;border-radius:4px;overflow:hidden;background:var(--card2);box-shadow:0 0 0 1px var(--line)}
+.fx-flag img{width:100%;height:100%;object-fit:cover}
+.fx-flag svg{width:28px;height:28px;fill:none;stroke:var(--mute);stroke-width:2}
+.fx-flag.q{font-family:var(--display);font-size:30px;color:var(--mute)}
+.fx-name{font-family:var(--display);text-transform:uppercase;font-size:clamp(24px,8vw,34px);line-height:1;overflow-wrap:break-word;hyphens:auto;min-width:0}
+.fx-q{font-size:19px;line-height:1.3;color:var(--ink2);margin:0}
+.fastopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fxo{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;text-align:left;font:inherit;font-size:16px;line-height:1.2;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;box-shadow:0 4px 0 var(--side);cursor:pointer;
+  transition:transform .08s,box-shadow .08s,background .2s,border-color .2s,opacity .25s;animation:fxIn .35s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--d,0)*60ms)}
+.fxo:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--side)}
+.fxo:disabled{cursor:default}
+.fxk{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;background:var(--card2);font-family:var(--display);font-size:14px;color:var(--mute)}
+.fxv{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow-wrap:break-word;hyphens:auto;font-weight:600}
+.fxv img{height:22px;width:auto;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.fastopts.flags .fxo{min-height:92px;justify-content:center}
+.fastopts.flags .fxk{position:absolute;top:6px;left:6px;width:22px;height:22px;font-size:12px}
+.fastopts.flags .fxv{flex:none;justify-content:center}
+.fastopts.flags .fxv img{height:58px}
+.fxr{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.fxo.sel{border-color:var(--delft);box-shadow:0 0 0 2px var(--delft),0 4px 0 var(--side);transform:translateY(2px)}
+.fxo.sel .fxk{background:var(--delft);color:#fff}
+.fxo.ok{background:#2a8048;border-color:#2a8048;color:#fff;box-shadow:0 4px 0 #1b5a31;animation:fxPop .4s ease-out}
+.fxo.ok .fxk{background:rgba(255,255,255,.22);color:#fff}
+.fxo.ok .fxr{display:grid;background:#fff;color:#2a8048}
+.fxo.no{background:#c0322b;border-color:#c0322b;color:#fff;box-shadow:0 4px 0 #84201b;animation:fxShake .4s}
+.fxo.no .fxk{background:rgba(255,255,255,.22);color:#fff}
+.fxo.no .fxr{display:grid;background:#fff;color:#c0322b}
+.fxo.dim{opacity:.4}
+.fx-foot{display:flex;flex-direction:column;gap:8px;align-items:center;min-height:56px}
+.fx-msg{font-size:14px;color:var(--mute);text-align:center}
+.fx-msg.good{color:var(--ok);font-weight:700}
+.fx-players{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.fx-pl{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute);max-width:64px}
+.fx-pl .nm{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-pl.wait .avatar{opacity:.35;animation:fxWait 1.2s ease-in-out infinite}
+.fx-pl .tag{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--delft);box-shadow:0 0 0 2px var(--paper)}
+.fx-pl .tag svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5}
+.fx-pl.win .tag{background:#2a8048}
+.fx-pl .avatar{width:38px;height:38px;font-size:17px}
+.fx-pl .avatar .av{width:26px;height:26px}
+.fx-pl.lose .tag{background:#c0322b}
+.fx-pl.win .avatar{animation:fxPop .45s ease-out}
+/* Intro: bliksem en titel slaan in over bewegende snelheidsstrepen. */
+.fx-intro{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:var(--acc);
+  background:repeating-linear-gradient(-62deg,transparent 0 26px,color-mix(in srgb,var(--acc) 9%,transparent) 26px 30px) 0 0/200% 100%,var(--paper);animation:fxLines .6s linear infinite}
+#fastOv.intro .fx-intro{display:flex}
+#fastOv.intro .fx-wrap{visibility:hidden}
+.fx-intro svg{width:96px;height:96px;fill:currentColor;filter:drop-shadow(0 5px 0 var(--acc-edge));animation:fxSlam .5s cubic-bezier(.2,.9,.3,1.4) both}
+.fx-intro b{font-family:var(--display);text-transform:uppercase;font-size:clamp(40px,13vw,64px);line-height:.95;color:var(--ink);animation:fxSlam .5s .12s cubic-bezier(.2,.9,.3,1.4) both}
+.fx-intro small{font-size:15px;color:var(--mute);animation:fade .3s .35s both}
+@keyframes fxIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes fxShake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes fxBeat{to{transform:scale(1.15)}}
+@keyframes fxWait{50%{opacity:.6}}
+@keyframes fxSlam{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}60%{opacity:1;transform:scale(.92)}100%{transform:none}}
+@keyframes fxLines{to{background-position:-60px 0,0 0}}
+@media (prefers-reduced-motion:reduce){#fastOv *,.fx-intro{animation:none!important}}
+@media (max-width:360px){.fxo{font-size:14px;min-height:58px;gap:7px}.fxk{width:22px;height:22px}.fx-q{font-size:17px}}
 .chip.timer{min-width:78px;align-items:center;position:relative;overflow:hidden}
 #timerChip{display:flex;justify-content:center}
 #timerChip i{font-style:normal;width:.72em;text-align:center}
@@ -1440,6 +1523,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="toggle" data-for="tour"><div class="tl"><label data-i="tourFinal"></label><small data-i="tourFinalSub"></small></div><button class="sw" data-sw="tourFinal" aria-label="toggle"></button></div>
       <div class="toggle" data-not="blitz"><div class="tl"><label data-i="sabotage"></label><small data-i="sabotageSub"></small></div><button class="sw" data-sw="sabotage" aria-label="toggle"></button></div>
       <div class="toggle"><div class="tl"><label data-i="duel"></label><small data-i="duelSub"></small></div><button class="sw" data-sw="duel" aria-label="toggle"></button></div>
+      <div class="toggle"><div class="tl"><label data-i="fast"></label><small data-i="fastSub"></small></div><button class="sw" data-sw="fast" aria-label="toggle"></button></div>
       <div class="sabdeck" id="sabDeck" hidden></div>
     </div>
     <details class="card" id="hintCard">
@@ -1555,6 +1639,13 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 </section>
 
 <!-- OVERLAYS -->
+<div class="ov" id="fastOv" role="dialog" aria-live="polite"><div class="fx-wrap">
+  <div class="fx-top"><span class="fx-stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-blitz"/></svg><span data-i="fastTitle"></span></span><span class="fx-pts" id="fxPts"></span>
+    <div class="fx-ring" id="fxRing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="bg" cx="24" cy="24" r="21"/><circle class="arc" id="fxArc" cx="24" cy="24" r="21"/></svg><b id="fastTime"></b></div></div>
+  <div class="fx-card"><span class="fx-kind" id="fxKind"></span><div class="fx-subj"><span class="fx-flag" id="fxFlag"></span><b class="fx-name" id="fxName"></b></div><p class="fx-q" id="fastQ"></p></div>
+  <div class="fastopts" id="fastOpts"></div>
+  <div class="fx-foot"><div class="fx-msg" id="fxMsg"></div><div class="fx-players" id="fastFoot"></div></div>
+</div><div class="fx-intro" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#m-blitz"/></svg><b data-i="fastTitle"></b><small id="fxIntroPts"></small></div></div>
 <div class="ov" id="ovLoad"><div class="card"><div class="ldr" id="ovAni"></div><b id="ovText"></b><p class="sub" id="ovSub"></p><button class="btn sec" id="ovCancel" style="display:none" data-i="cancel"></button></div></div>
 <div class="ov modal" id="ovRules"><div class="card">
   <h2 data-i="rules"></h2>
@@ -1745,7 +1836,9 @@ const CONFIG = {
   // Silhouet: welke delen van het land meedoen en hoe de vorm draait. reach: eilanden binnen reach x de grootte van het hoofddeel
   // (in graden, tussen reachMin en reachMax) doen mee, als ze minstens keep x de oppervlakte van het hoofddeel hebben.
   // rot: graden. Normaal draait tussen de twee waarden, links of rechts. Moeilijk draait willekeurig en spiegelt de helft van de keren.
-  blitz: { ms: 60000, pts: 100, n: 150 },   // Blitz: duur, punten per goed antwoord, lengte van de rij vragen
+  blitz: { ms: 60000, pts: 100, n: 150 },
+  // Snelle ronde: kans na elke ronde, intro (alleen de titel), tijd om te kiezen, hoe lang het antwoord blijft staan, max punten (de helft bij de laatste tel).
+  fast: { chance: 1/3, introMs: 2000, ms: 8000, showMs: 3500, pts: 200 },   // Blitz: duur, punten per goed antwoord, lengte van de rij vragen
   shape: { reach: 1.5, reachMin: 5, reachMax: 25, keep: { easy: .002, normal: .01 }, rot: [15, 60], flipChance: .5, pad: .08 },
   // Tekenen: het vel is een vlag van w x h. flushMs: zo vaak gaan nieuwe punten de deur uit. step: punten dichter bij elkaar vallen weg.
   // maxPts en maxOps: grens per ronde (de host stuurt de hele tekening mee naar het uitslagscherm). syncMs: zo lang stil en achter, dan opvragen.
@@ -1867,6 +1960,10 @@ const I18N = {
   dt_w0:'Dunne kwast', dt_w1:'Kwast', dt_w2:'Dikke kwast', dt_rect:'Rechthoek: sleep van hoek naar hoek', dt_disc:'Rondje: sleep vanuit het midden',
   sabotage:'Sabotage', sabotageSub:'Kaarten om elkaar dwars te zitten, vanaf 2 spelers',
   duel:'Duel', duelSub:'Met precies 2 spelers: bonus voor de rondewinnaar, latere rondes tellen zwaarder', duelWin:'rondewinst +{n}',
+  fast:'Snelle ronde', fastSub:'Na een ronde 1 op 3 kans op een snelle bonusvraag over dat land', fastTitle:'Snelle ronde',
+  fq_nb:'Welk land grenst hieraan?', fq_cap:'Wat is de hoofdstad?', fq_cont:'In welk werelddeel ligt het?', fq_flag:'Welke vlag hoort hierbij?', fq_lang:'Welke taal is hier officieel?', fq_prov:'In welke provincie ligt het?',
+  fk_nb:'Buurland', fk_cap:'Hoofdstad', fk_cont:'Werelddeel', fk_flag:'Vlag', fk_lang:'Taal', fk_prov:'Provincie', fastPts:'+{a} tot {b} punten', fastYou:'Goed! +{n}', fastWrong:'Helaas, fout',
+  fastWait:'{a} van {b} gekozen', fastPicked:'Gekozen, wachten op de rest', fastNone:'Niemand had hem goed', fastTip:'Snelle ronde +{n}',
   sab_bo:'Blackout', sab_de:'Delusion', sab_jl:'Jetlag', sabv_r:'Willekeurig', sabv_c:'Kies', sabv_a:'Iedereen',
   sabd_bo:'Het doelwit ziet de kaart, foto of tekening niet meer. De hints werken nog.',
   sabd_de:'Alle hints van het doelwit gaan over een ander, willekeurig land. Het doelwit krijgt dat niet te horen.',
@@ -1934,6 +2031,7 @@ const I18N = {
    <li><b>Blitz</b>: één ronde van ${CONFIG.blitz.ms/1000} seconden. Iedereen krijgt dezelfde rij landen en werkt die in eigen tempo af. Elk goed antwoord is ${CONFIG.blitz.pts} punten, fout kost alleen tijd, overslaan mag. <b>Makkelijk</b>: vlaggen. <b>Normaal</b>: vlaggen en silhouetten door elkaar. <b>Moeilijk</b>: gedraaide silhouetten.</li>
    <li><b>Grens trekken</b>: iedereen ziet dezelfde landnaam en een lege kaart van de omgeving: land en zee, zonder grenzen. Teken de grens van het land op de goede plek. Elke lus is een eigen vlak, dus eilanden teken je los. De host meet de overlap met het echte land: plek en grootte tellen dus mee. Zestig procent van je punten komt uit je eigen overlap, veertig procent uit hoe dicht je bij de beste tekening van de ronde zit. Geen hints en geen tijdbonus. Klaar zet je tekening vast, anders telt hij bij het einde van de tijd. <b>Makkelijk</b>: grote landen, kaart dicht op het land. <b>Moeilijk</b>: ook kleine landen, een veel ruimere kaart. Landen zonder landgrens doen niet mee.</li>
    <li><b>Sabotage</b> zet de host aan in de lobby, vanaf 2 spelers. Kaarten komen uit je lader, het lege kaartje naast je hand. Die begint op ${CONFIG.sab.charge.start}% en krijgt er na elke ronde ${CONFIG.sab.charge.lead} tot ${CONFIG.sab.charge.last}% bij: wie achter staat het meest. Vol is een nieuwe kaart, hoogstens ${CONFIG.sab.hand} in je hand. Je speelt hoogstens één kaart per ronde. <b>Blackout</b>: het doelwit ziet de kaart niet meer. <b>Delusion</b>: de hele volgende ronde gaan de hints van het doelwit over een ander land, en dat krijgt het doelwit niet te horen. Het komt pas uit op het uitslagscherm. <b>Jetlag</b>: de klok van het doelwit loopt twee keer zo snel. Blackout en Jetlag werken meteen, of de hele volgende ronde als je ze op het uitslagscherm speelt. Elke kaart bestaat in drie varianten: een willekeurige speler, een speler die jij kiest, of iedereen. Wie achter staat krijgt vaker een sterke variant. De tekenaar is niet te raken.</li>
+   <li><b>Snelle ronde</b> zet de host aan in de lobby. Na elke ronde is er ${Math.round(CONFIG.fast.chance*100)}% kans op een bonusvraag over het land (of de plaats) van die ronde: een buurland, de hoofdstad, het werelddeel, de vlag, een officiële taal of de provincie. Vier keuzes, ${CONFIG.fast.ms/1000} seconden. Goed is ${CONFIG.fast.pts/2} tot ${CONFIG.fast.pts} punten, hoe sneller hoe meer. Fout kost niets.</li>
    <li><b>Gelijke stand</b>: meeste goed wint, daarna het snelste goede antwoord.</li>
   </ul>`,
  },
@@ -1990,6 +2088,10 @@ const I18N = {
   dt_w0:'Thin brush', dt_w1:'Brush', dt_w2:'Thick brush', dt_rect:'Rectangle: drag from corner to corner', dt_disc:'Circle: drag out from the middle',
   sabotage:'Sabotage', sabotageSub:'Cards to mess with each other, from 2 players',
   duel:'Duel', duelSub:'With exactly 2 players: bonus for the round winner, later rounds count for more', duelWin:'round win +{n}',
+  fast:'Fast Round', fastSub:'After a round, a 1 in 3 chance of a quick bonus question about that country', fastTitle:'Fast Round',
+  fq_nb:'Which country borders it?', fq_cap:'What is the capital?', fq_cont:'Which continent is it in?', fq_flag:'Which flag is it?', fq_lang:'Which language is official here?', fq_prov:'Which province is it in?',
+  fk_nb:'Neighbour', fk_cap:'Capital', fk_cont:'Continent', fk_flag:'Flag', fk_lang:'Language', fk_prov:'Province', fastPts:'+{a} to {b} points', fastYou:'Correct! +{n}', fastWrong:'Wrong answer',
+  fastWait:'{a} of {b} answered', fastPicked:'Locked in, waiting for the rest', fastNone:'Nobody got it', fastTip:'Fast Round +{n}',
   sab_bo:'Blackout', sab_de:'Delusion', sab_jl:'Jetlag', sabv_r:'Random', sabv_c:'Pick', sabv_a:'Everyone',
   sabd_bo:'The target can no longer see the map, photo or drawing. Hints still work.',
   sabd_de:'Every hint the target gets is about a different, random country. They are not told.',
@@ -2057,6 +2159,7 @@ const I18N = {
    <li><b>Blitz</b>: one round of ${CONFIG.blitz.ms/1000} seconds. Everyone gets the same row of countries and works through it at their own pace. Each right answer is ${CONFIG.blitz.pts} points, wrong only costs time, skipping is allowed. <b>Easy</b>: flags. <b>Normal</b>: flags and silhouettes mixed. <b>Hard</b>: rotated silhouettes.</li>
    <li><b>Outline</b>: everyone sees the same country name and an empty map of the region: land and sea, no borders. Draw the border of the country in the right place. Each loop is its own area, so draw islands separately. The host measures the overlap with the real country, so position and size count. Sixty percent of your points come from your own overlap, forty percent from how close you are to the best drawing of the round. No hints and no time bonus. Done locks your drawing, otherwise it counts when time runs out. <b>Easy</b>: large countries, map close to the country. <b>Hard</b>: small countries too, a much wider map. Countries without a land border are left out.</li>
    <li><b>Sabotage</b> is switched on by the host in the lobby, from 2 players. Cards come from your charger, the empty card next to your hand. It starts at ${CONFIG.sab.charge.start}% and gains ${CONFIG.sab.charge.lead} to ${CONFIG.sab.charge.last}% after every round: most for whoever is behind. Full means a new card, with at most ${CONFIG.sab.hand} in your hand. You play at most one card per round. <b>Blackout</b>: the target can no longer see the map. <b>Delusion</b>: for the whole next round the hints of the target are about a different country, and they are not told. It only comes out on the results screen. <b>Jetlag</b>: the clock of the target runs twice as fast. Blackout and Jetlag work right away, or for the whole next round when you play them on the results screen. Every card comes in three variants: a random player, a player you pick, or everyone. Players who are behind get the strong variants more often. The drawer cannot be hit.</li>
+   <li><b>Fast Round</b> is switched on by the host in the lobby. After every round there is a ${Math.round(CONFIG.fast.chance*100)}% chance of a bonus question about that round's country (or place): a neighbour, the capital, the continent, the flag, an official language or the province. Four choices, ${CONFIG.fast.ms/1000} seconds. Right earns ${CONFIG.fast.pts/2} to ${CONFIG.fast.pts} points, faster earns more. Wrong costs nothing.</li>
    <li><b>Ties</b>: most correct wins, then the fastest correct answer.</li>
   </ul>`,
  }
@@ -3749,7 +3852,7 @@ if (navigator.locks) navigator.locks.request('lr_pid_' + me.id, { ifAvailable:tr
   return new Promise(()=>{});
 });
 
-const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hintCount:6, hintGroups:[...HINT_GROUPS], difficulty:'normal', continent:'ALL', weighting:'uniform', small:false, nlPlaces:'all', nlView:'sat', huntCity:'', sabotage:false, duel:true,
+const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hintCount:6, hintGroups:[...HINT_GROUPS], difficulty:'normal', continent:'ALL', weighting:'uniform', small:false, nlPlaces:'all', nlView:'sat', huntCity:'', sabotage:false, duel:true, fast:false,
   tourModes:[...TOUR_MODES], tourConts:[...CONTS], tourProvs:[...PROV], tourRounds:CONFIG.tour.rounds, tourOrder:'mix', tourDiff:'normal', tourFinal:true };
 // Lijsten die je in een toernooi aan- en uitzet. solo: tik vanuit "alles aan" kiest alleen die ene.
 const TOUR_SETS = { tourModes:{ all:TOUR_MODES, name:m => t(m) }, tourConts:{ all:CONTS, name:c => t(c), solo:true }, tourProvs:{ all:PROV, name:p => t('p'+p), solo:true } };
@@ -3764,6 +3867,7 @@ function cleanSettings(p){
   if (typeof p.small === 'boolean') out.small = p.small;
   if (typeof p.sabotage === 'boolean') out.sabotage = p.sabotage;
   if (typeof p.duel === 'boolean') out.duel = p.duel;
+  if (typeof p.fast === 'boolean') out.fast = p.fast;
   if (typeof p.huntCity === 'string' && (p.huntCity === '' || Object.prototype.hasOwnProperty.call(CITIES, p.huntCity))) out.huntCity = p.huntCity;
   if (Array.isArray(p.hintGroups)){ const g = HINT_GROUPS.filter(x => p.hintGroups.includes(x)); if (g.length) out.hintGroups = g; }
   for (const [k, d] of Object.entries(TOUR_SETS)) if (Array.isArray(p[k])){ const v = d.all.filter(x => p[k].includes(x)); if (v.length) out[k] = v; }
@@ -4241,6 +4345,9 @@ function becomeHost(oldHostPeer){
   }
   toast(t('youHost'));
   startHostLoop();
+  // Snelle ronde: het antwoord kende alleen de oude host. Een open vraag vervalt.
+  H.fast = null;
+  if (H.result && H.result.fast && !H.result.fast.done) H.result = { ...H.result, fast: { ...H.result.fast, done:true, a:-1, res:{} }, autoMs: CONFIG.resultAutoMs };
   if (H.phase === 'result') scheduleAutoNext();
   if (H.phase !== 'round' || !checkAllAnswered()) broadcast();
 }
@@ -4313,9 +4420,11 @@ function hostHandle(msg, peerId){
       broadcast(); break;
     }
     case 'bz': blitzStep(player, p); break;
+    case 'fast': fastAnswer(player, p); break;
     case 'card': sabPlay(player, p); break;
     case 'start':
       if (H.phase === 'lobby' ? !isOp(peerId) : peerId !== selfId) return;
+      if (H.phase === 'result' && fastOpen()) return;   // eerst de snelle ronde afmaken
       if (H.phase === 'lobby' || H.phase === 'result') nextRound(); break;
     case 'op': {
       if (peerId !== selfId) return;
@@ -4550,6 +4659,7 @@ function startHostLoop(){
       H.players = H.players.filter(p => p.connected || Date.now()-p.leftAt < CONFIG.reserveMs);
       if (H.players.length !== before) broadcast();
     }
+    if (H.phase === 'result' && fastOpen() && H.fast && now() >= H.fast.endAt) return fastEnd();
     if (now() - (H.lastBeat||0) > 3000) { H.lastBeat = now(); broadcast(); return; }
     if (H.phase !== 'round' || !H.round || H.finding) return;
     if (releaseHints()) broadcast();
@@ -4780,6 +4890,7 @@ function blitzEnd(r){
   H.result = { roundId:r.id, n:r.n, mode:'blitz', final:false, code:B.q[0], lat:0, lng:0, photo:null, rows, last:true, nextAt:CONFIG.resultAutoMs, darts:false, dkm:null, shape:null, trace:null, duel:r.duel || null, draw:null, hunt:null, fx:null,
     blitz:{ q:B.q.slice(0, n), k:B.k.slice(0, n) } };
   H.phase = 'result'; H.round = null;
+  fastMaybe(rnd(H.result.blitz.q.length ? H.result.blitz.q : B.q));
   scheduleAutoNext(); broadcast();
 }
 function endRound(){
@@ -4817,6 +4928,7 @@ function endRound(){
     hunt: r.hunt ? { n:r.hunt.n, k:r.hunt.k, city:r.hunt.city, g:r.hunt.g } : null,
     fx: r.fx || null };   // sabotage van deze ronde: hier komt ook Delusion uit
   H.phase = 'result'; H.round = null;
+  fastMaybe(r.code);
   // Sabotage: na elke ronde laden de laders op (vol is een kaart), behalve na de laatste ronde.
   const total = roundsOf(H.settings);
   if (sabOn(H.settings) && H.roundN < total) sabCharge(H.roundN >= total - 1);
@@ -4825,7 +4937,7 @@ function endRound(){
 function scheduleAutoNext(){
   clearTimeout(H.autoNext);
   H.resultStart = now();
-  if (H.result && !H.result.last) H.autoNext = setTimeout(()=>{ if (H.phase==='result') nextRound(); }, CONFIG.resultAutoMs);
+  if (H.result && !H.result.last) H.autoNext = setTimeout(()=>{ if (H.phase==='result') nextRound(); }, resAutoMs());
 }
 function finish(){
   clearTimeout(H.autoNext);
@@ -4846,9 +4958,95 @@ function publicState(){
       hints: r.hints, remainingMs: Math.max(0, r.durationMs - (now()-r.startAt)), answered: Object.keys(r.answers), wants: Object.keys(r.wants||{}), skips: Object.keys(r.skips||{}), redo: !!r.redo,
       ...(r.fx ? { fx: r.fx, alt: r.alt || {} } : {}) } : null,
     ...(sab && H.ev && H.ev.length ? { ev: H.ev } : {}),
-    result: H.result ? { ...H.result, nextAt: Math.max(0, CONFIG.resultAutoMs - (now()-(H.resultStart||now()))) } : null,
+    result: H.result ? { ...H.result, nextAt: Math.max(0, resAutoMs() - (now()-(H.resultStart||now()))), ...(H.result.fast ? { fast: fastPublic() } : {}) } : null,
     final: H.final,
   };
+}
+
+/* ================= SNELLE RONDE ================= */
+// Lobby-optie fast. Na een ronde (elke modus) is er CONFIG.fast.chance kans op een meerkeuzevraag over het land of de plaats van die ronde.
+// De vraag ligt over het uitslagscherm heen, zodat de hoofdstad en het werelddeel daar niet voorzeggen. Eerst introMs de titel, dan ms om te kiezen.
+// Het goede antwoord (H.fast.a) en wie wat koos (H.fast.ans) blijven bij de host tot het einde; de snapshot zegt alleen wie al koos.
+// Goed: pts x (0,5 + 0,5 x resterende tijd). Fout of niets: 0. De bonus gaat bij de stand op, de ronde-uitslag krijgt een badge.
+const resAutoMs = () => (H.result && H.result.autoMs) || CONFIG.resultAutoMs;
+const fastOpen = () => !!(H.result && H.result.fast && !H.result.fast.done);
+// Vraag over code: soort k, keuzes opts (codes of tekst), index van het goede antwoord a. Soorten die niet passen (eiland zonder buren) vallen weg.
+function fastQuestion(code){
+  const city = CITIES[code], c = COUNTRIES[code];
+  // right plus drie foute uit pool, geschud. bad: waarden die ook goed zouden zijn en dus geen foute keuze mogen zijn.
+  const pick = (right, pool, bad) => {
+    const no = new Set([right, ...(bad || [])]), wrong = shuffle([...new Set(pool)].filter(x => x && !no.has(x))).slice(0, 3);
+    if (wrong.length < 3) return null;
+    const opts = shuffle([right, ...wrong]);
+    return { opts, a: opts.indexOf(right) };
+  };
+  if (city) return city.prov ? { k:'prov', s:code, ...pick(city.prov, PROV) } : null;
+  if (!c) return null;
+  const others = Object.keys(COUNTRIES).filter(x => x !== code), same = others.filter(x => COUNTRIES[x].cont === c.cont);
+  const pool = a => a.length >= 3 ? a : others;
+  const nb = (c.nb || []).filter(x => COUNTRIES[x]);
+  const kinds = { cont: 2, flag: 2 };
+  if (nb.length) kinds.nb = 4;   // buurland: het idee achter de snelle ronde, telt dubbel
+  if (c.cap) kinds.cap = 3;
+  if (c.lang && c.lang.length) kinds.lang = 2;
+  const bag = Object.entries(kinds).flatMap(([k, w]) => Array(w).fill(k));
+  for (const k of shuffle(bag)){
+    let q = null;
+    if (k === 'nb') q = pick(rnd(nb), pool(same.filter(x => !nb.includes(x))), nb);
+    else if (k === 'cap') q = pick(c.cap, pool(same).map(x => COUNTRIES[x].cap));
+    else if (k === 'cont') q = pick(c.cont, CONTS);
+    else if (k === 'flag') q = pick(code, pool(same));
+    else if (k === 'lang') q = pick(rnd(c.lang), pool(same).flatMap(x => COUNTRIES[x].lang || []).concat(others.flatMap(x => COUNTRIES[x].lang || [])), c.lang);
+    if (q && q.a >= 0) return { k, s:code, ...q };
+  }
+  return null;
+}
+function fastMaybe(code){
+  H.fast = null;
+  if (!H.settings.fast || !H.result || Math.random() >= CONFIG.fast.chance) return;
+  const q = fastQuestion(code); if (!q) return;
+  const C = CONFIG.fast, t0 = now();
+  H.fast = { a: q.a, ans: {}, openAt: t0 + C.introMs, endAt: t0 + C.introMs + C.ms, showEnd: 0 };
+  H.result.fast = { id: Math.random().toString(36).slice(2,9), k: q.k, s: q.s, opts: q.opts, picked: [], done: false };
+  H.result.autoMs = C.introMs + C.ms + C.showMs + CONFIG.resultAutoMs;
+}
+function fastPublic(){
+  const F = H.result.fast, f = H.fast;
+  const until = !f ? 0 : F.done ? f.showEnd : f.endAt;
+  return { ...F, remainingMs: Math.max(0, until - now()) };
+}
+function fastAnswer(player, p){
+  const F = H.result && H.result.fast, f = H.fast;
+  if (!player || H.phase !== 'result' || !F || F.done || !f || p.id !== F.id || f.ans[player.id]) return;
+  const i = p.i, t1 = now();
+  if (!Number.isInteger(i) || i < 0 || i >= F.opts.length) return;
+  if (t1 < f.openAt - 300 || t1 > f.endAt + CONFIG.score.latencyMs) return;
+  // Vertraging: tot latencyMs telt de klik als iets eerder.
+  const frac = Math.min(1, Math.max(0, (f.endAt - t1 + (player.peerId === selfId ? 0 : Math.min(CONFIG.score.latencyMs, 400))) / CONFIG.fast.ms));
+  f.ans[player.id] = { i, frac };
+  F.picked.push(player.id);
+  const on = connectedPlayers();
+  if (on.length && on.every(x => f.ans[x.id])) return fastEnd();
+  broadcast();
+}
+function fastEnd(){
+  const F = H.result && H.result.fast, f = H.fast;
+  if (!F || F.done || !f) return;
+  const res = {};
+  for (const p of H.players){
+    const a = f.ans[p.id]; if (!a) continue;
+    const pts = a.i === f.a ? Math.round(CONFIG.fast.pts * (0.5 + 0.5*a.frac)) : 0;
+    res[p.id] = [a.i, pts];
+    if (!pts) continue;
+    p.score += pts;
+    const row = H.result.rows.find(x => x.id === p.id);
+    if (row){ row.fast = pts; row.total = p.score; }
+  }
+  H.result.fast = { ...F, done: true, a: f.a, res };
+  f.showEnd = now() + CONFIG.fast.showMs;
+  // Na het antwoord begint de gewone tijd van het uitslagscherm opnieuw.
+  H.result.autoMs = CONFIG.fast.showMs + CONFIG.resultAutoMs;
+  scheduleAutoNext(); broadcast();
 }
 
 /* ================= CLIENT RENDER ================= */
@@ -4879,6 +5077,7 @@ function rerender(){
   else if (S.phase === 'round') renderGame();
   else if (S.phase === 'result') renderResult();
   else if (S.phase === 'final') renderFinal();
+  renderFast();
   sabUi();
 }
 const isMeHost = () => S && S.hostPeer === selfId;
@@ -5485,6 +5684,7 @@ function tick(){
     // Tekenen: de host meldt hoeveel stukjes er zijn. Lopen we achter en komt er niets binnen, dan de hele tekening opvragen.
     if (r.draw && DR && DR.roundId === r.id && (r.drawN || 0) > DR.ops.length && now() - DR.got > CONFIG.draw.syncMs) drawAsk();
   }
+  fastTick();
   if (S.phase === 'result' && S.result){
     const left = S.result.nextAt - (now()-recvAt);
     $('#resTimer').textContent = S.result.last ? '' : t('nextIn', { s: Math.max(0, Math.ceil(left/1000)) });
@@ -5492,6 +5692,94 @@ function tick(){
   }
 }
 setInterval(tick, 200);
+
+/* Snelle ronde (client): neemt het scherm over tijdens de uitslag. myFast: mijn keuze, voor de host hem bevestigt.
+   De knoppen worden één keer per vraag gebouwd (met hun inloopanimatie); daarna wisselen alleen de klassen. */
+let myFast = null, fastShown = null, fastBeep = null, fastLow = null;
+const fastNow = () => S && S.phase === 'result' && S.result && S.result.fast;
+const FX_KEYS = 'ABCD';
+function fastOptHtml(k, v){
+  if (k === 'flag') return flagImg(v, 160);
+  if (k === 'nb') return `${flagImg(v, 40)}<span>${esc(plain(cname(v)))}</span>`;
+  if (k === 'cont') return esc(t(v));
+  if (k === 'prov') return esc(t('p' + v));
+  if (k === 'lang') return esc(lang === 'nl' ? (LANG_NL[v] || v) : v);
+  return esc(v);
+}
+function renderFast(){
+  const F = fastNow();
+  if (!F){ $('#fastOv').classList.remove('on'); return; }
+  const C = CONFIG.fast, box = $('#fastOpts');
+  if (fastShown !== F.id + lang){
+    if (!fastShown || !fastShown.startsWith(F.id)){ myFast = null; beep(660, .07); setTimeout(() => beep(990, .07), 90); setTimeout(() => beep(1320, .12), 180); }
+    fastShown = F.id + lang;
+    const city = CITIES[F.s];
+    $('#fxKind').textContent = t('fk_' + F.k);
+    $('#fxName').textContent = plain(cname(F.s));
+    const fl = $('#fxFlag');
+    fl.className = 'fx-flag' + (F.k === 'flag' ? ' q' : '');
+    fl.innerHTML = F.k === 'flag' ? '?' : city ? '<svg viewBox="0 0 24 24"><use href="#i-pin"/></svg>' : flagImg(F.s, 160);
+    $('#fastQ').textContent = t('fq_' + F.k);
+    const pts = t('fastPts', { a: C.pts/2, b: C.pts });
+    $('#fxPts').textContent = pts; $('#fxIntroPts').textContent = pts;
+    box.classList.toggle('flags', F.k === 'flag');
+    box.innerHTML = F.opts.map((v, i) => `<button class="fxo" type="button" data-fi="${i}" style="--d:${i}" aria-keyshortcuts="${i+1}"><span class="fxk">${FX_KEYS[i]}</span><span class="fxv">${fastOptHtml(F.k, v)}</span><span class="fxr"></span></button>`).join('');
+  }
+  const mine = F.done ? (F.res[me.id] || null) : null;
+  const chosen = mine ? mine[0] : myFast && myFast.id === F.id ? myFast.i : F.picked.includes(me.id) ? -2 : -1;
+  box.querySelectorAll('.fxo').forEach((b, i) => {
+    const ok = F.done && i === F.a, no = F.done && i === chosen && i !== F.a;
+    b.classList.toggle('ok', ok); b.classList.toggle('no', no);
+    b.classList.toggle('sel', !F.done && i === chosen);
+    b.classList.toggle('dim', (F.done && !ok && !no) || (!F.done && chosen !== -1 && i !== chosen));
+    b.disabled = F.done || chosen !== -1;
+    b.querySelector('.fxr').textContent = ok ? '✓' : no ? '✕' : '';
+  });
+  // Spelers: wie nog kiest knippert, wie koos krijgt een slotje, bij de onthulling de punten.
+  const on = S.players.filter(p => p.connected || (F.done && F.res[p.id]));
+  $('#fastFoot').innerHTML = on.map(p => {
+    const r = F.done ? F.res[p.id] : null, picked = F.picked.includes(p.id) || (p.id === me.id && chosen !== -1);
+    const cls = F.done ? (r && r[1] ? 'win' : 'lose') : picked ? 'in' : 'wait';
+    const tag = F.done ? (r && r[1] ? `<span class="tag">+${r[1]}</span>` : `<span class="tag">0</span>`) : picked ? '<span class="tag"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>' : '';
+    return `<div class="fx-pl ${cls}">${avaHtml(p)}${tag}<span class="nm">${esc(p.id === me.id ? t('you') : p.name)}</span></div>`;
+  }).join('');
+  const msg = $('#fxMsg');
+  msg.className = 'fx-msg' + (mine && mine[1] ? ' good' : '');
+  if (F.done){
+    const any = Object.values(F.res).some(x => x[1] > 0);
+    msg.textContent = mine && mine[1] ? t('fastYou', { n: mine[1] }) : mine ? t('fastWrong') : any ? '' : t('fastNone');
+    if (F.a >= 0 && fastBeep !== F.id){ fastBeep = F.id; if (mine && mine[1]){ beep(880, .08); setTimeout(() => beep(1320, .16), 90); } else beep(200, .2, 'sawtooth', .05); }
+  } else msg.textContent = chosen !== -1 ? t('fastPicked') : t('fastWait', { a: F.picked.length, b: S.players.filter(p => p.connected).length });
+  fastTick();
+}
+function fastTick(){
+  const F = fastNow(), ov = $('#fastOv');
+  const left = F ? F.remainingMs - (now() - recvAt) : 0;
+  if (!F || (F.done && left <= 0)){ ov.classList.remove('on', 'intro'); return; }
+  ov.classList.add('on');
+  const C = CONFIG.fast, intro = !F.done && left > C.ms;
+  ov.classList.toggle('intro', intro);
+  const open = F.done ? 0 : Math.min(C.ms, Math.max(0, left)), secs = Math.ceil(open / 1000);
+  $('#fxArc').style.strokeDashoffset = String(132 * (1 - open / C.ms));
+  $('#fastTime').textContent = secs;
+  const ring = $('#fxRing'), low = !F.done && !intro && open <= 3000;
+  ring.classList.toggle('low', low); ring.classList.toggle('done', !!F.done);
+  if (low && fastLow !== F.id + secs){ fastLow = F.id + secs; beep(520, .04); }
+}
+function fastPick(i){
+  const F = fastNow(), b = $('#fastOpts').children[i];
+  if (!b || !F || F.done || b.disabled || $('#fastOv').classList.contains('intro')) return;
+  myFast = { id: F.id, i };
+  act({ t:'fast', p:{ id: F.id, i } });
+  beep(740, .05);
+  renderFast();
+}
+$('#fastOpts').addEventListener('click', e => { const b = e.target.closest('[data-fi]'); if (b) fastPick(+b.dataset.fi); });
+document.addEventListener('keydown', e => {
+  if (!$('#fastOv').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const k = e.key.toUpperCase(), i = '1234'.includes(k) ? +k - 1 : FX_KEYS.indexOf(k);
+  if (i >= 0 && k){ e.preventDefault(); fastPick(i); }
+});
 
 /* latency meten naar host */
 setInterval(async () => {
@@ -5608,7 +5896,7 @@ function renderResult(){
       : row.dist != null && R.darts ? `<span class="${row.kind}">${t('dr' + row.ring)}, ${row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB')} km</span>${row.dbl ? ' <b class="x2">x2</b>' : ''}`
       : row.dist != null ? `<span class="${row.kind}">${row.dist} m</span>`
       : row.guess ? `<span class="${row.kind}">${flagImg(row.guess,20)}${esc(cname(row.guess))}</span>` : `<span class="sub">${t('noAnswer')}</span>`;
-    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}</td><td class="n">${row.total}</td></tr>`;
+    return `<tr style="${firstPaint ? 'animation-delay:'+(i*90)+'ms' : 'animation:none'}"><td><span class="row" style="gap:6px">${dotHtml(p)}<span>${esc(p.name)}${fxIcons(R.fx && R.fx[row.id], true)}</span></span></td><td>${g}${row.win ? ` <b class="x2">${esc(t('duelWin', { n: row.win }))}</b>` : ''}</td><td class="n">${row.ms!=null?(row.ms/1000).toFixed(1)+'s':''}</td><td class="n plus ${row.kind}">+${row.pts}${row.stk ? `<span class="fbadge" title="${esc(t('streakTip', { n: row.stk, b: row.sb }))}">${flameHtml(row.stk)}${row.stk}<small>+${row.sb}</small></span>` : ''}${row.fast ? `<span class="fbadge fast" title="${esc(t('fastTip', { n: row.fast }))}"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><small>+${row.fast}</small></span>` : ''}</td><td class="n">${row.total}</td></tr>`;
   }).join('');
   const host = isMeHost();
   $('#nextBtn').style.display = host ? '' : 'none';
