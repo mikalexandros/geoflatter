@@ -113,6 +113,7 @@ punten = 1000 x nauwkeurigheid x hintfactor x tijdfactor
 | Grens trekken | 0,6 x min(1, (overlap / 0,85)²) + 0,4 x overlap / beste overlap van de ronde. Geen hints en geen tijdbonus |
 | Blitz | 100 punten per goed antwoord (`CONFIG.blitz.pts`). Fout en overslaan: 0 |
 | Duel (precies 2 spelers) | Bovenop elke modus: rondewinst +200 en inzet x1 tot x2 (zie Duel) |
+| Snelle ronde (lobby-optie) | Goed: 100 tot 200, hoe sneller hoe meer. Fout of niets: 0 (zie Snelle ronde) |
 | Toernooi | Per ronde als de modus van die ronde. Finale aan: de laatste ronde x2 |
 
 Fout telt met dezelfde hint- en tijdfactor, dus op hetzelfde moment wint goed altijd van fout. Het juiste continent of de juiste provincie geeft geen vaste punten meer: die staan al in de eerste hint.
@@ -324,6 +325,17 @@ Staat **Duel** aan in de lobby (standaard aan) en zijn er precies 2 verbonden sp
 * Punten van een ronde = (punten + rondewinst) x inzet. De inzet staat naast de rondeteller en op het uitslagscherm, de rondewinst achter het antwoord van de winnaar.
 * Toernooifinale (x2) en inzet stapelen niet: de hoogste van de twee telt.
 * Valt een speler weg of komt er een derde bij, dan geldt dat vanaf de volgende ronde.
+
+## Snelle ronde
+
+Lobby-optie, standaard uit. Na elke ronde (elke modus, ook de laatste) is er 1 op 3 kans op een bonusvraag over het land of de plaats van die ronde. De vraag ligt over het uitslagscherm heen, zodat de hoofdstad en het werelddeel daar niet voorzeggen.
+
+* Vier keuzes, 8 seconden (na 1,2 s intro). Klaar zodra iedereen koos.
+* Soorten: buurland (telt dubbel in de loting), hoofdstad, werelddeel, vlag, officiële taal. Nederland en Straatjacht: provincie. Blitz: een land uit de rij.
+* Soorten die niet passen vallen weg: een eiland zonder landgrens krijgt geen buurlandvraag. Foute keuzes komen zoveel mogelijk uit hetzelfde werelddeel.
+* Goed: 200 x (0,5 + 0,5 x resterende tijd). De bonus gaat bij de stand op en staat als bliksem-badge in de uitslag. Telt niet mee in duel, x2 of vuurreeks.
+* Daarna 3,5 s het antwoord, dan loopt de gewone tijd van het uitslagscherm opnieuw.
+* Instellen: `CONFIG.fast` (chance, introMs, ms, showMs, pts).
 
 ## Sabotage
 
