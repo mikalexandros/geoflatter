@@ -252,7 +252,7 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 .lrow .mini{min-height:22px;padding:2px 9px;font-size:11px;border-radius:4px}
 .chips.ico.c5{grid-template-columns:repeat(5,1fr)}
-#tourModes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:270px;margin-inline:auto}
+#tourModes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:min(100%,calc(var(--cols,5)*45px + (var(--cols,5) - 1)*10px));margin-inline:auto}
 #tourModes .chipbtn{flex:0 0 45px;height:auto;aspect-ratio:1/1}
 #tourModes .chipbtn svg{width:62%;height:62%}
 #tourModes .chipbtn:disabled{opacity:.35;pointer-events:none}
@@ -5960,6 +5960,7 @@ function renderTourSettings(edit, tm){
   const btn = (k, v, nm, inner, cls = '') => { const off = k === 'tourModes' && v === 'bet' && few, o = on(k, v) && !off;
     return `<button class="chipbtn ${cls} ${o ? 'on' : ''}" data-tv="${v}" aria-pressed="${o}" aria-label="${lbl(nm)}" title="${lbl(off ? t('betNeed3') : nm)}"${cls === 'mc' ? ` data-m="${v}"` : ''}${off ? ' disabled' : ''}>${inner}</button>`; };
   $('#tourModes').innerHTML = TOUR_MODES.map(m => btn('tourModes', m, t(m), `<svg aria-hidden="true"><use href="#m-${m}"/></svg>`, 'mc')).join('');
+  { const rows = Math.ceil(TOUR_MODES.length / 6); $('#tourModes').style.setProperty('--cols', Math.ceil(TOUR_MODES.length / rows)); } // balanced rows, max 6 per row
   $('#tourConts').innerHTML = CONTS.map(c => btn('tourConts', c, t(c), `<svg class="ic" aria-hidden="true"><use href="#i-${c}"/></svg>`)).join('');
   $('#tourProvs').innerHTML = PROV_GRID.map(p => btn('tourProvs', p, t('p'+p), `<span class="pn">${esc(provShort(p))}</span>`)).join('');
   ['#tourModes', '#tourConts', '#tourProvs'].forEach(s => $(s).classList.toggle('ro', !edit));
