@@ -892,45 +892,68 @@ body[data-screen=game] #emoTray{top:calc(max(10px,env(safe-area-inset-top)) + 62
 body[data-screen=game] #emoLayer{left:max(10px,env(safe-area-inset-left));transform:none;align-items:flex-start;top:calc(max(10px,env(safe-area-inset-top)) + 192px);max-width:calc(100vw - 84px)}
 @keyframes emIn{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
 @keyframes emOut{to{opacity:0;transform:translateY(-8px) scale(.92)}}
-/* Raak: de pin valt op de roos en de ringen veren mee */
-:is(.emo.play,.emob:hover) .em-pin{animation:emDrop .8s cubic-bezier(.3,1.4,.5,1) both}
-:is(.emo.play,.emob:hover) .em-ring{animation:emPulse .8s ease-out both}
-:is(.emo.play,.emob:hover) .em-hitspark{animation:emSpark .8s ease-out both}
-@keyframes emDrop{0%{transform:translateY(-30px);opacity:0}30%{opacity:1}58%{transform:translateY(0) scaleY(.9)}78%{transform:translateY(-4px)}100%{transform:none}}
-@keyframes emPulse{0%,50%{transform:scale(1)}65%{transform:scale(1.14)}100%{transform:scale(1)}}
-@keyframes emSpark{0%,52%{opacity:0;transform:scale(.4)}66%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
-/* Waar: de naald draait de verkeerde kant op */
-:is(.emo.play,.emob:hover) .em-needle{animation:emSpin 2.4s cubic-bezier(.4,.1,.3,1) both}
-:is(.emo.play,.emob:hover) .em-q{animation:emBob .9s ease-in-out infinite}
-@keyframes emSpin{0%{transform:rotate(-30deg)}22%{transform:rotate(250deg)}46%{transform:rotate(110deg)}70%{transform:rotate(420deg)}100%{transform:rotate(330deg)}}
-@keyframes emBob{50%{transform:translateY(-3px) rotate(6deg)}}
-/* Schiet op: het zand loopt door en het glas schudt */
-:is(.emo.play,.emob:hover) .em-shake{animation:emShake 1.1s ease-in-out infinite}
-:is(.emo.play,.emob:hover) .em-sandtop{animation:emDrain 3.2s linear both}
-:is(.emo.play,.emob:hover) .em-sandbot{animation:emFill 3.2s linear both}
-:is(.emo.play,.emob:hover) .em-stream{stroke-dasharray:2.5 2.5;animation:emFlow .4s linear infinite}
-:is(.emo.play,.emob:hover) .em-tick{animation:emBlink .55s steps(1) infinite}
-@keyframes emShake{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-10deg)}22%{transform:rotate(9deg)}34%{transform:rotate(-7deg)}46%{transform:rotate(5deg)}}
-@keyframes emDrain{from{transform:scaleY(1)}to{transform:scaleY(.15)}}
-@keyframes emFill{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
-@keyframes emFlow{to{stroke-dashoffset:-5}}
-@keyframes emBlink{50%{opacity:0}}
-/* Plons: de pin valt in zee, druppels springen op */
-:is(.emo.play,.emob:hover) .em-fall{animation:emFall .85s cubic-bezier(.5,0,.8,.6) both}
-:is(.emo.play,.emob:hover) .em-drop{animation:emJump 1.2s ease-out both}
-:is(.emo.play,.emob:hover) .em-rip{animation:emRip 1.3s ease-out infinite}
-:is(.emo.play,.emob:hover) .em-rip.two{animation-delay:.35s}
-@keyframes emFall{0%{transform:translateY(-44px);opacity:0}25%{opacity:1}100%{transform:none}}
-@keyframes emJump{0%,60%{transform:translate(0,0) scale(.3);opacity:0}66%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
-@keyframes emRip{0%,45%{transform:scale(.2);opacity:0}55%{opacity:.9}100%{transform:scale(1.4);opacity:0}}
-/* Kaartkoning: de kroon landt, de wereld wiegt en het twinkelt */
-:is(.emo.play,.emob:hover) .em-crown{animation:emCrown .85s cubic-bezier(.3,1.5,.5,1) both}
-:is(.emo.play,.emob:hover) .em-globe{animation:emSway 1.8s ease-in-out infinite}
-:is(.emo.play,.emob:hover) .em-star{animation:emTwinkle 1.2s ease-in-out infinite}
-:is(.emo.play,.emob:hover) .em-star.two{animation-delay:.4s}
-:is(.emo.play,.emob:hover) .em-star.three{animation-delay:.8s}
-@keyframes emCrown{0%{transform:translateY(-24px) rotate(-18deg);opacity:0}35%{opacity:1}100%{transform:none}}
-@keyframes emSway{50%{transform:rotate(7deg)}}
+/* Pinnetje: één figuurtje in vijf buien. Stilstaand is het een pose. Bij .play (popup) of hover (balk) speelt hij kort en komt hij weer tot rust.
+   Draaipunten staan in de maten van de tekening (64x64): heupen, schouders en de punt van de pin. */
+.pc{transform-origin:32px 54px}
+.pc .em-ln{stroke-width:2.5}
+.pc .em-ln.pc-hand{stroke-width:4.8}.pc .em-ln.pc-foot{stroke-width:3.4}.pc .em-ln.pc-f{stroke-width:2.2}
+.pc-top{transform-origin:32px 44px}
+.pc-leg.l{transform-origin:29.5px 38px}.pc-leg.r{transform-origin:34.5px 38px}
+.pc-arm.l{transform-origin:23px 28px}.pc-arm.r{transform-origin:41px 28px}
+.pc-shade{fill:#16181b}.pc-shade.ln{fill:none;stroke:#16181b;stroke-width:1.6;stroke-linecap:round}
+.pc-glint{fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;opacity:.55}
+.pc-red{fill:var(--bad);opacity:0}
+.pc-bam{opacity:0}
+.pc-tear{stroke-width:2.6;stroke-dasharray:5 4.5}
+.pc-laugh .pc-top{transform:rotate(-7deg)}
+/* Blij: een sprongetje en een zwaai */
+:is(.emo.play,.emob:hover) .pc-smile{animation:pcHop 1.5s cubic-bezier(.3,0,.3,1)}
+:is(.emo.play,.emob:hover) .pc-smile .pc-arm.r{animation:pcWave .5s ease-in-out 3}
+:is(.emo.play,.emob:hover) .pc-spark{animation:emTwinkle .75s ease-in-out 2}
+:is(.emo.play,.emob:hover) .pc-spark.two{animation-delay:.3s}
+@keyframes pcHop{0%,100%{transform:none}12%{transform:scale(1.07,.9)}30%{transform:translateY(-7px) scale(.96,1.05)}48%{transform:scale(1.05,.93)}63%{transform:translateY(-4px)}80%{transform:scale(1.02,.98)}}
+@keyframes pcWave{0%,100%{transform:none}50%{transform:rotate(24deg)}}
+/* Haha: hij schudt van het lachen */
+:is(.emo.play,.emob:hover) .pc-laugh .pc-top{animation:pcHaha .24s ease-in-out 7}
+:is(.emo.play,.emob:hover) .pc-laugh .pc-arm.r{animation:pcFlap .24s ease-in-out 7}
+:is(.emo.play,.emob:hover) .pc-ha{animation:pcHa .48s ease-in-out 4}
+:is(.emo.play,.emob:hover) .pc-joy{animation:pcSquirt .84s ease-out 2}
+@keyframes pcHaha{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-10deg) translateY(-2.6px)}}
+@keyframes pcFlap{50%{transform:rotate(-14deg)}}
+@keyframes pcHa{50%{opacity:.15;transform:scale(.7)}}
+@keyframes pcSquirt{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+/* Snik: tranen met tuiten en een plas die groeit */
+:is(.emo.play,.emob:hover) .pc-cry .pc-top{animation:pcSob .5s ease-in-out 4}
+:is(.emo.play,.emob:hover) .pc-tear{animation:pcFlow .42s linear 5}
+:is(.emo.play,.emob:hover) .pc-puddle{animation:pcPuddle 2.1s ease-out}
+@keyframes pcSob{0%,100%{transform:none}30%{transform:translateY(-1.8px) scale(.99,1.03)}62%{transform:translateY(.6px) scale(1.03,.96)}}
+@keyframes pcFlow{to{stroke-dashoffset:-9.5}}
+@keyframes pcPuddle{from{transform:scale(.3,.5)}to{transform:none}}
+/* Grr: rood aanlopen, stampen en stoom */
+:is(.emo.play,.emob:hover) .pc-angry .pc-top{animation:pcRage .12s linear 14}
+:is(.emo.play,.emob:hover) .pc-angry .pc-leg.r{animation:pcStomp .56s cubic-bezier(.5,0,.9,.4) 3}
+:is(.emo.play,.emob:hover) .pc-red{animation:pcFlush 1.7s ease-out both}
+:is(.emo.play,.emob:hover) .pc-steam{animation:pcSteam .56s ease-out 3}
+:is(.emo.play,.emob:hover) .pc-bam{animation:pcBam .56s steps(1) 3}
+@keyframes pcRage{25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
+@keyframes pcStomp{0%,100%{transform:none}45%{transform:rotate(-30deg)}}
+@keyframes pcFlush{0%{opacity:0}30%,100%{opacity:.9}}
+@keyframes pcSteam{0%{transform:translateY(4px);opacity:0}40%{opacity:1}100%{transform:translateY(-5px);opacity:0}}
+@keyframes pcBam{0%{opacity:1}28%{opacity:0}}
+/* Smooth: glijden, wiegen en een golf door de armen */
+:is(.emo.play,.emob:hover) .pc-dance{animation:pcSlide 2.4s cubic-bezier(.45,0,.55,1)}
+:is(.emo.play,.emob:hover) .pc-dance .pc-top{animation:pcGroove 2.4s cubic-bezier(.45,0,.55,1)}
+:is(.emo.play,.emob:hover) .pc-dance .pc-arm{animation:pcArm 1.2s ease-in-out 2}
+:is(.emo.play,.emob:hover) .pc-dance .pc-leg.l{animation:pcLegL 2.4s ease-in-out}
+:is(.emo.play,.emob:hover) .pc-dance .pc-leg.r{animation:pcLegR 2.4s ease-in-out}
+:is(.emo.play,.emob:hover) .pc-note{animation:pcNote 1.2s ease-out 2}
+:is(.emo.play,.emob:hover) .pc-note.two{animation-delay:.5s}
+@keyframes pcSlide{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pcGroove{0%,50%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes pcArm{0%,100%{transform:none}50%{transform:rotate(-62deg)}}
+@keyframes pcLegL{0%,100%{transform:none}25%{transform:rotate(14deg)}75%{transform:rotate(-6deg)}}
+@keyframes pcLegR{0%,100%{transform:none}25%{transform:rotate(6deg)}75%{transform:rotate(-14deg)}}
+@keyframes pcNote{0%{transform:translateY(5px);opacity:0}30%{opacity:1}100%{transform:translateY(-6px) rotate(12deg);opacity:0}}
 @keyframes emTwinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
 /* Sabotage: kaarten met eigen kleuren per soort (--k1 kaart, --k2 lucht in het venster, --k0 zijkant, --ka accent), los van het thema.
    Een kaart is een plak zoals de knoppen: vlakke kleur met een zijkant eronder. In het venster staat de schijf, en wat de kaart ermee doet.
@@ -2107,7 +2130,7 @@ const I18N = {
   left:'links', right:'rechts', landlocked:'geen kust', coast:'aan zee', island:'geen landgrenzen', nbCount:'{n} buurlanden',
   pop0:'minder dan 1 miljoen', pop1:'1 tot 10 miljoen', pop2:'10 tot 50 miljoen', pop3:'50 tot 150 miljoen', pop4:'meer dan 150 miljoen',
   capLetter:'begint met {l}', nameLetter:'begint met {l}, {n} letters',
-  chat:'Chat', chatPh:'Bericht...', chatEmpty:'Nog geen berichten', emotes:'Emotes', em_hit:'Raak!', em_lost:'Waar?!', em_hurry:'Schiet op', em_splash:'Plons!', em_king:'Kaartkoning', appSettings:'Instellingen', theme:'Thema', ui_gui:'Weergave', ui_hud:'HUD', ui_size:'HUD grootte', ui_opa:'HUD doorzichtigheid', ui_acc:'Accentkleur', ui_fx:'Animaties', ui_round:'Ronde', ui_score:'Score', ui_net:'Verbinding', ui_zoom:'Zoomknoppen', ui_chat:'Chat en emotes', ui_hints:'Hints open bij start', ui_show:'Tonen in HUD', ui_reset:'Standaard herstellen', hintMin:'Houd minstens één soort aan', hintOn:'{g}: aan', hintOff:'{g}: uit', streakTip:'Vuurreeks {n}: +{b}', ssTipWon:'Reeks gebroken: +{x} van de vuurreeks van een ander', ssTipLost:'Je vuurreeks is gebroken: -{x}', roundLbl:'Ronde', scoreLbl:'Score', timeLbl:'Tijd', hintsTitle:'Hints', hintNow:'Hint nu', hintNowVote:'Hint nu ({a}/{b})', hintVoted:'Wachten ({a}/{b})',
+  chat:'Chat', chatPh:'Bericht...', chatEmpty:'Nog geen berichten', emotes:'Emotes', em_smile:'Blij', em_laugh:'Haha!', em_cry:'Snik', em_angry:'Grr!', em_dance:'Smooth', appSettings:'Instellingen', theme:'Thema', ui_gui:'Weergave', ui_hud:'HUD', ui_size:'HUD grootte', ui_opa:'HUD doorzichtigheid', ui_acc:'Accentkleur', ui_fx:'Animaties', ui_round:'Ronde', ui_score:'Score', ui_net:'Verbinding', ui_zoom:'Zoomknoppen', ui_chat:'Chat en emotes', ui_hints:'Hints open bij start', ui_show:'Tonen in HUD', ui_reset:'Standaard herstellen', hintMin:'Houd minstens één soort aan', hintOn:'{g}: aan', hintOff:'{g}: uit', streakTip:'Vuurreeks {n}: +{b}', ssTipWon:'Reeks gebroken: +{x} van de vuurreeks van een ander', ssTipLost:'Je vuurreeks is gebroken: -{x}', roundLbl:'Ronde', scoreLbl:'Score', timeLbl:'Tijd', hintsTitle:'Hints', hintNow:'Hint nu', hintNowVote:'Hint nu ({a}/{b})', hintVoted:'Wachten ({a}/{b})',
   hintCount:'Aantal hints', hintTypes:'Soorten hints',
   dutch:'Nederland', nlPlaces:'Plaatsen', nlView:'Beeld', all:'Alle', big:'Steden', towns:'Dorpen', sat:'Satelliet', photo:'Street View',
   guessPhNl:'Plaats...', unknownNl:'Kies een plaats uit de lijst',
@@ -2252,7 +2275,7 @@ const I18N = {
   left:'left', right:'right', landlocked:'landlocked', coast:'coastal', island:'no land borders', nbCount:'{n} neighbours',
   pop0:'under 1 million', pop1:'1 to 10 million', pop2:'10 to 50 million', pop3:'50 to 150 million', pop4:'over 150 million',
   capLetter:'starts with {l}', nameLetter:'starts with {l}, {n} letters',
-  chat:'Chat', chatPh:'Message...', chatEmpty:'No messages yet', emotes:'Emotes', em_hit:'Bullseye!', em_lost:'Where?!', em_hurry:'Hurry up', em_splash:'Splash!', em_king:'Map king', appSettings:'Settings', theme:'Theme', ui_gui:'Display', ui_hud:'HUD', ui_size:'HUD size', ui_opa:'HUD opacity', ui_acc:'Accent color', ui_fx:'Animations', ui_round:'Round', ui_score:'Score', ui_net:'Connection', ui_zoom:'Zoom buttons', ui_chat:'Chat and emotes', ui_hints:'Hints open at start', ui_show:'Show in HUD', ui_reset:'Reset to default', hintMin:'Keep at least one type on', hintOn:'{g}: on', hintOff:'{g}: off', streakTip:'Fire streak {n}: +{b}', ssTipWon:'Streak broken: +{x} from someone else\'s fire streak', ssTipLost:'Your fire streak was broken: -{x}', roundLbl:'Round', scoreLbl:'Score', timeLbl:'Time', hintsTitle:'Hints', hintNow:'Hint now', hintNowVote:'Hint now ({a}/{b})', hintVoted:'Waiting ({a}/{b})',
+  chat:'Chat', chatPh:'Message...', chatEmpty:'No messages yet', emotes:'Emotes', em_smile:'Happy', em_laugh:'Haha!', em_cry:'Sob', em_angry:'Grr!', em_dance:'Smooth', appSettings:'Settings', theme:'Theme', ui_gui:'Display', ui_hud:'HUD', ui_size:'HUD size', ui_opa:'HUD opacity', ui_acc:'Accent color', ui_fx:'Animations', ui_round:'Round', ui_score:'Score', ui_net:'Connection', ui_zoom:'Zoom buttons', ui_chat:'Chat and emotes', ui_hints:'Hints open at start', ui_show:'Show in HUD', ui_reset:'Reset to default', hintMin:'Keep at least one type on', hintOn:'{g}: on', hintOff:'{g}: off', streakTip:'Fire streak {n}: +{b}', ssTipWon:'Streak broken: +{x} from someone else\'s fire streak', ssTipLost:'Your fire streak was broken: -{x}', roundLbl:'Round', scoreLbl:'Score', timeLbl:'Time', hintsTitle:'Hints', hintNow:'Hint now', hintNowVote:'Hint now ({a}/{b})', hintVoted:'Waiting ({a}/{b})',
   hintCount:'Number of hints', hintTypes:'Hint types',
   dutch:'Netherlands', nlPlaces:'Places', nlView:'View', all:'All', big:'Cities', towns:'Villages', sat:'Satellite', photo:'Street View',
   guessPhNl:'Place...', unknownNl:'Pick a place from the list',
@@ -7380,51 +7403,52 @@ $('#chatForm').addEventListener('submit', e => {
 $('#chatIn').addEventListener('keydown', e => e.stopPropagation());
 
 /* ================= EMOTES =================
-   Vijf kaartstickers (inline SVG, 64x64) in de vlakke tinten van het spel. De animaties staan in de CSS (.em-*)
+   Vijf buien van Pinnetje (inline SVG, 64x64): een kaartpin met dunne armen en benen, in de vlakke tinten van het spel.
+   Lijf, benen en maten zijn overal gelijk, alleen het gezicht en de armen verschillen. De animaties staan in de CSS (.pc-*)
    en lopen bij .play (popup) of hover (balk). Een element met een CSS animatie krijgt geen transform attribuut. */
-const PIN = '<path class="em-acc" d="M32 41C26.5 34 22 28.5 22 19a10 10 0 0 1 20 0c0 9.5-4.5 15-10 22z"/><circle class="em-card" cx="32" cy="19" r="3.6"/>';
 const STAR = 'M0-5Q.8-.8 5 0Q.8.8 0 5Q-.8.8-5 0Q-.8-.8 0-5Z';
 const DISC = '<circle class="em-disc" cx="32" cy="32" r="30"/>';
+const PC_BODY = 'M32 44C25.5 36.5 21 31 21 23a11 11 0 0 1 22 0c0 8-4.5 13.5-11 21z';
+const PC_LEGS = '<g class="pc-leg l"><path class="em-ln a" d="M29.5 38L27.6 53"/><path class="em-ln g pc-foot" d="M27.6 53h-3.6"/></g><g class="pc-leg r"><path class="em-ln a" d="M34.5 38L36.4 53"/><path class="em-ln g pc-foot" d="M36.4 53h3.6"/></g>';
+// Een arm: lijn vanaf de schouder met een gouden hand op (x, y)
+const pcArm = (side, d, x, y) => `<g class="pc-arm ${side}"><path class="em-ln a" d="${d}"/><path class="em-ln g pc-hand" d="M${x} ${y}h.01"/></g>`;
+// Het figuurtje: benen, dan armen achter het lijf, het lijf, het gezicht en wat er nog voor het lijf langs moet
+const pinGuy = (mood, back, face, front = '') => `<g class="pc pc-${mood}">${PC_LEGS}<g class="pc-top">${back}<path class="em-acc" d="${PC_BODY}"/>${face}${front}</g></g>`;
+const PC_EYES = '<circle class="em-card" cx="27.6" cy="22.2" r="1.8"/><circle class="em-card" cx="36.4" cy="22.2" r="1.8"/>';
 const EMOTES = {
-  // Raak: een pin landt midden in de roos
-  hit: `<svg viewBox="0 0 64 64">${DISC}
-    <g class="em-fb em-ring"><circle class="em-blue" cx="32" cy="41" r="17"/><circle class="em-card" cx="32" cy="41" r="11.5"/><circle class="em-gold" cx="32" cy="41" r="6"/></g>
-    <g class="em-fb em-hitspark em-ln a" style="stroke-width:2.6"><path d="M17 33l-4.5-3M47 33l4.5-3M32 52v4"/></g>
-    <g class="em-fb bot em-pin">${PIN}</g></svg>`,
-  // Waar: een kompas dat niet weet waar het heen moet
-  lost: `<svg viewBox="0 0 64 64">${DISC}
-    <circle class="em-card" cx="31" cy="38" r="17" style="stroke:var(--delft);stroke-width:4"/>
-    <path class="em-ln k" style="stroke-width:2" d="M31 24v3M31 49v3M17 38h3M42 38h3"/>
-    <g class="em-fb em-needle"><path class="em-acc" d="M31 26l4.5 12h-9z"/><path class="em-blue" d="M31 50l-4.5-12h9z"/></g>
-    <circle class="em-card" cx="31" cy="38" r="2.2" style="stroke:var(--ink);stroke-width:1.5"/>
-    <g class="em-fb bot em-q"><path class="em-ln g" style="stroke-width:3.4" transform="translate(25 -2) scale(1.4)" d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4M12 17.5v.01"/></g></svg>`,
-  // Schiet op: een zandloper die schudt terwijl het zand wegloopt
-  hurry: `<svg viewBox="0 0 64 64">${DISC}
-    <g class="em-ln k em-tick" style="stroke-width:2.4;opacity:.55"><path d="M11 25l-4-2M11 39l-4 2M53 25l4-2M53 39l4 2"/></g>
-    <g class="em-fb em-shake"><path class="em-glass" d="M21 15H43C43 24 34.5 28 33.2 32C34.5 36 43 40 43 49H21C21 40 29.5 36 30.8 32C29.5 28 21 24 21 15Z"/>
-    <g class="em-fb bot em-sandtop"><path class="em-gold" d="M25 17H39C38.5 22 35 25.5 32.8 29H31.2C29 25.5 25.5 22 25 17Z"/></g>
-    <g class="em-fb bot em-sandbot"><path class="em-gold" d="M23 49C25 43 29 40.5 32 40.5S39 43 41 49Z"/></g>
-    <path class="em-ln g em-stream" style="stroke-width:1.8" d="M32 29V41"/>
-    <rect class="em-acc" x="16" y="10" width="32" height="5.5" rx="2.7"/><rect class="em-acc" x="16" y="48.5" width="32" height="5.5" rx="2.7"/></g></svg>`,
-  // Plons: de pin valt in zee
-  splash: `<svg viewBox="0 0 64 64">${DISC}
-    <g class="em-fall"><g transform="translate(32 52) rotate(18) scale(.9) translate(-32 -41)">${PIN}</g></g>
-    <path class="em-blue" d="M3.7 42q7.075-4 14.15 0t14.15 0t14.15 0t14.15 0A30 30 0 0 1 3.7 42Z"/>
-    <path class="em-ln c" style="stroke-width:1.8;opacity:.4" d="M12 50q4-2.5 8 0t8 0M38 54q4-2.5 8 0t8 0"/>
-    <ellipse class="em-ln c em-fb em-rip" style="stroke-width:1.8" cx="35" cy="43" rx="11" ry="3.2"/><ellipse class="em-ln c em-fb em-rip two" style="stroke-width:1.8" cx="35" cy="43" rx="11" ry="3.2"/>
-    <circle class="em-sea em-fb em-drop" style="--dx:-14px;--dy:-18px" cx="35" cy="41" r="3.2"/><circle class="em-sea em-fb em-drop" style="--dx:-1px;--dy:-27px" cx="35" cy="41" r="2.6"/><circle class="em-sea em-fb em-drop" style="--dx:13px;--dy:-17px" cx="35" cy="41" r="3.2"/></svg>`,
-  // Kaartkoning: de schijf met een kroon
-  king: `<svg viewBox="0 0 64 64">${DISC}
-    <g class="em-fb em-globe"><path class="em-blue" d="M14 41A18 9 0 0 0 50 41V47A18 9 0 0 1 14 47Z"/><path d="M14 41A18 9 0 0 0 50 41V47A18 9 0 0 1 14 47Z" fill="#000" fill-opacity=".3"/>
-    <ellipse class="em-blue" cx="32" cy="41" rx="18" ry="9"/>
-    <path class="em-ok" d="M20.6 39.6c2.2-1.6 6.2-1.3 7.1.4s-1.3 2.3-2.9 3.1-1.5 2.5-4.1 2.7c-2-.8-3.3-2.1-2.9-3.7s.5-1.6 2.8-2.5z"/>
-    <path class="em-ok" d="M35 37.4c3.2-.9 7.9-.3 8.8 1.7s-2.2 2.3-3.8 3.3-.7 2.7-3.8 3.3c-2.1-1.4-1.6-2.9-3.1-4.1s-2.5-2.6 1.9-4.2z"/></g>
-    <g transform="translate(0 9)"><g class="em-fb bot em-crown"><path class="em-gold" style="stroke:var(--gold);stroke-width:2;stroke-linejoin:round" d="M20.5 28L19 14l7 6 6-10 6 10 7-6-1.5 14z"/><rect class="em-acc" x="20.5" y="24.5" width="23" height="4.5" rx="1.2"/><circle class="em-card" cx="32" cy="19.5" r="2"/></g></g>
-    <g transform="translate(51 22) scale(1.3)"><path class="em-gold em-fb em-star" d="${STAR}"/></g>
-    <g transform="translate(13 27)"><path class="em-card em-fb em-star two" d="${STAR}"/></g>
-    <g transform="translate(50 47) scale(.8)"><path class="em-gold em-fb em-star three" d="${STAR}"/></g></svg>`,
+  // Blij: zwaait en maakt een sprongetje
+  smile: `<svg viewBox="0 0 64 64">${DISC}
+    <g transform="translate(13 15)"><path class="em-gold em-fb pc-spark" d="${STAR}"/></g>
+    <g transform="translate(51 43) scale(.7)"><path class="em-gold em-fb pc-spark two" d="${STAR}"/></g>
+    ${pinGuy('smile', pcArm('l', 'M23 28Q15 30 14 38', 14, 38) + pcArm('r', 'M41 28Q49 27 50 18', 50, 18),
+      PC_EYES + '<path class="em-ln c pc-f" d="M27 26.2Q32 31.4 37 26.2"/>')}</svg>`,
+  // Haha: ogen dicht, mond open, hand op de buik
+  laugh: `<svg viewBox="0 0 64 64">${DISC}
+    <g class="em-ln g em-fb pc-ha"><path d="M13 20l-4.5-2M16 14l-3-3.2M11.8 27.5H7.4"/></g>
+    ${pinGuy('laugh', pcArm('r', 'M41 28Q50 28 51 19', 51, 19),
+      '<path class="em-ln c pc-f" d="M25.4 22.8q2.2-3 4.4 0M34.2 22.8q2.2-3 4.4 0"/><path class="em-card" d="M26.8 25.8h10.4a5.2 5.2 0 0 1-10.4 0z"/>'
+      + '<circle class="em-sea em-fb pc-joy" style="--dx:-5px;--dy:-4px" cx="20.4" cy="17.4" r="1.6"/><circle class="em-sea em-fb pc-joy" style="--dx:5px;--dy:-4px" cx="43.6" cy="17.4" r="1.6"/>',
+      pcArm('l', 'M23 28Q15 35 27.5 35.5', 28, 35.6))}</svg>`,
+  // Snik: tranen met tuiten in een plas
+  cry: `<svg viewBox="0 0 64 64">${DISC}
+    <ellipse class="em-sea em-fb pc-puddle" cx="32" cy="54.6" rx="16" ry="2.6"/>
+    ${pinGuy('cry', pcArm('l', 'M23 28Q17 33 18 41', 18, 41) + pcArm('r', 'M41 28Q47 33 46 41', 46, 41),
+      '<path class="em-ln c pc-f" d="M25.4 22q2.2 2.8 4.4 0M34.2 22q2.2 2.8 4.4 0M24.6 19.2l4.6-1.9M39.4 19.2l-4.6-1.9"/><path class="em-card" d="M28 30.4q4-5.6 8 0z"/>')}
+    <path class="em-ln s pc-tear" d="M21.4 20.6Q12 15.5 9.5 36"/><path class="em-ln s pc-tear" d="M42.6 20.6Q52 15.5 54.5 36"/></svg>`,
+  // Grr: loopt rood aan, stampt en stoomt
+  angry: `<svg viewBox="0 0 64 64">${DISC}
+    <path class="em-ln k pc-steam" style="stroke-width:2;opacity:.6" d="M15.5 19q-2.4-2.2-.4-4.6t-.2-4.6"/><path class="em-ln k pc-steam" style="stroke-width:2;opacity:.6" d="M48.5 19q2.4-2.2.4-4.6t.2-4.6"/>
+    <path class="em-ln g pc-bam" style="stroke-width:2.2" d="M44 51l3.2-1.8M44.4 55h3.8"/>
+    ${pinGuy('angry', pcArm('l', 'M23 28L14.5 36', 14.5, 36) + pcArm('r', 'M41 28L49.5 36', 49.5, 36),
+      `<path class="pc-red" d="${PC_BODY}"/><path class="em-ln c pc-f" d="M24.6 18.6l5.4 2.6M39.4 18.6l-5.4 2.6M28 30Q32 26.6 36 30"/><circle class="em-card" cx="27.8" cy="23.6" r="1.7"/><circle class="em-card" cx="36.2" cy="23.6" r="1.7"/>`)}</svg>`,
+  // Smooth: zonnebril op en glijden maar
+  dance: `<svg viewBox="0 0 64 64">${DISC}
+    <g transform="translate(48.5 18.5)"><g class="pc-note"><path class="em-ln g" style="stroke-width:1.8" d="M0 0v-7.5l4.5-1.4"/><ellipse class="em-gold" cx="-1.7" cy="0" rx="2.2" ry="1.7"/></g></g>
+    <g transform="translate(14 46) scale(.8)"><g class="pc-note two"><path class="em-ln g" style="stroke-width:1.8" d="M0 0v-7.5l4.5-1.4"/><ellipse class="em-gold" cx="-1.7" cy="0" rx="2.2" ry="1.7"/></g></g>
+    ${pinGuy('dance', pcArm('l', 'M23 28Q14 27 12 19', 12, 19) + pcArm('r', 'M41 28Q49 31 51 38', 51, 38),
+      '<path class="pc-shade ln" d="M23 20.4h18"/><path class="pc-shade" d="M24.2 20h7v2.6a3.5 3.5 0 0 1-7 0zM32.8 20h7v2.6a3.5 3.5 0 0 1-7 0z"/><path class="pc-glint" d="M26.2 21.6l1.4 1.8M34.8 21.6l1.4 1.8"/><path class="em-ln c pc-f" d="M29.5 29.4q3.4 2 6.2-1.2"/>')}</svg>`,
 };
-const EMO_SFX = { hit:[[660,0],[990,90]], lost:[[330,0],[294,120],[349,240]], hurry:[[880,0],[880,150],[880,300]], splash:[[220,0],[165,70]], king:[[523,0],[659,90],[784,180],[1047,270]] };
+const EMO_SFX = { smile:[[659,0],[880,100]], laugh:[[784,0],[784,110],[880,220],[784,330]], cry:[[440,0],[392,160],[330,320]], angry:[[147,0],[139,120],[147,240]], dance:[[523,0],[659,140],[784,280],[659,420]] };
 const EMO_COOLDOWN = 1500, emoSeen = {};
 let emoLast = 0;
 const emoOpen = () => $('#emoTray').classList.contains('on');
@@ -7449,7 +7473,7 @@ function showEmote(who, id){
   const el = document.createElement('div'); el.className = 'emo-pop'; el.style.setProperty('--c', who.color);
   el.innerHTML = `<div class="emo play">${EMOTES[id]}</div><div class="emo-txt"><span class="emo-who">${avaHtml(who, 'xs')}<b>${esc(who.name)}</b></span><span class="emo-lbl">${esc(t('em_'+id))}</span></div>`;
   layer.appendChild(el);
-  (EMO_SFX[id] || []).forEach(([f, d]) => setTimeout(() => beep(f, .09, id === 'splash' ? 'triangle' : 'sine', .07), d));
+  (EMO_SFX[id] || []).forEach(([f, d]) => setTimeout(() => beep(f, .09, id === 'angry' ? 'triangle' : 'sine', .07), d));
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 280); }, 3400);
 }
 $('#emoBtn').addEventListener('click', () => {
