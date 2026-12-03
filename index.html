@@ -255,6 +255,7 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 #tourModes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:270px;margin-inline:auto}
 #tourModes .chipbtn{flex:0 0 45px;height:auto;aspect-ratio:1/1}
 #tourModes .chipbtn svg{width:62%;height:62%}
+#tourModes .chipbtn:disabled{opacity:.35;pointer-events:none}
 #hintChips{grid-template-columns:repeat(9,1fr)}
 .chips.ico .chipbtn.mc{color:color-mix(in srgb,var(--mc) 72%,var(--mute))}
 .chips.ico .chipbtn.mc svg{width:24px;height:24px;fill:currentColor}
@@ -1613,7 +1614,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="toggle" data-for="tour"><div class="tl"><label data-i="rounds"></label><small id="tourSplit"></small></div>
         <div class="stepper" id="tourStep"><button type="button" data-step="-1" aria-label="-1"><svg class="ic"><use href="#i-minus"/></svg></button><b id="tourRoundsVal" aria-live="polite"></b><button type="button" data-step="1" aria-label="+1"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
       <div class="field" data-for="tour"><label data-i="difficulty"></label><div class="seg diff" data-set="tourDiff" data-opts="easy,normal,hard,rise"></div></div>
-      <div class="field" data-for="tour" data-tm="map street darts drop shape draw trace"><div class="lrow"><label data-i="tourConts"></label><button class="mini" data-all="tourConts" data-i="allOn"></button></div><div class="chips ico c5" id="tourConts" data-tset="tourConts" role="group"></div></div>
+      <div class="field" data-for="tour" data-tm="map street darts drop shape draw memo trace bet"><div class="lrow"><label data-i="tourConts"></label><button class="mini" data-all="tourConts" data-i="allOn"></button></div><div class="chips ico c5" id="tourConts" data-tset="tourConts" role="group"></div></div>
       <div class="field" data-for="tour" data-tm="dutch hunt" id="tourProvsField"><div class="lrow"><label data-i="tourProvs"></label><button class="mini" data-all="tourProvs" data-i="allOn"></button></div><div class="provs" id="tourProvs" data-tset="tourProvs" role="group"></div></div>
       <div class="field" data-for="hunt tour" data-tm="hunt"><label id="huntCityLbl" data-i="huntCity" for="huntCity"></label><select id="huntCity"></select><div class="cityChips" id="huntCities" role="group"></div></div>
       <div class="field" data-for="dutch hunt tour" data-tm="dutch hunt" id="nlPlacesField"><label data-i="nlPlaces"></label><div class="seg" data-set="nlPlaces" data-opts="all,big,towns"></div></div>
@@ -1633,8 +1634,8 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="field" id="sabFreqField" hidden><label data-i="sabFreq"></label><div class="seg" data-set="sabFreq" data-opts="sabLots,sabLess"></div></div>
       <div class="sabdeck" id="sabDeck" hidden></div>
       <div class="toggle"><div class="tl"><label data-i="anticheat"></label><small data-i="anticheatSub"></small></div><button class="sw" data-sw="anticheat" aria-label="toggle"></button></div>
-      <div class="field" data-for="world tour" data-tm="map street darts shape draw trace" data-not="drop"><label data-i="weighting"></label><div class="seg" data-set="weighting" data-opts="uniform,area"></div></div>
-      <div class="toggle" data-for="world tour" data-tm="map street darts shape draw trace" data-not="drop"><label data-i="smallCountries"></label><button class="sw" data-sw="small" aria-label="toggle"></button></div>
+      <div class="field" data-for="world tour" data-tm="map street darts shape draw memo trace bet" data-not="drop"><label data-i="weighting"></label><div class="seg" data-set="weighting" data-opts="uniform,area"></div></div>
+      <div class="toggle" data-for="world tour" data-tm="map street darts shape draw memo trace bet" data-not="drop"><label data-i="smallCountries"></label><button class="sw" data-sw="small" aria-label="toggle"></button></div>
       <div class="field" data-not="trace blitz bet memo"><label data-i="hintCount"></label><div class="seg" data-set="hintCount" data-opts="4,6,8"></div></div>
       <div class="field" data-not="trace blitz bet memo"><label data-i="hintEvery"></label><div class="seg" data-set="hintEvery" data-opts="5,10,15,20" data-suf="s"></div></div>
       <div class="field" data-for="world tour" data-tm="map street darts shape draw" data-not="trace blitz drop bet memo"><label data-i="hintTypes"></label><div class="chips ico" id="hintChips" role="group"></div></div>
@@ -2038,7 +2039,7 @@ const avKey = a => (a === 'heart' ? 'xavi' : AVATARS.includes(a) ? a : 'letter')
 // Hintgroepen die de host aan/uit kan zetten in de lobby
 const HINT_GROUPS = ['geo','people','money','codes','nb','name','hist','econ','cult'];
 // Toernooi: welke modi meedoen en de continenten die je kunt aan- en uitzetten.
-const TOUR_MODES = ['map','street','dutch','hunt','darts','drop','shape','draw','trace'], CONTS = ['EU','AM','AS','OC','AF'];
+const TOUR_MODES = ['map','street','dutch','hunt','darts','drop','shape','draw','memo','trace','bet'], CONTS = ['EU','AM','AS','OC','AF'];
 // Toernooi: vlak podium met een pin, zelfde stijl als de andere modusiconen (#m-tour).
 const TOUR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-tour"/></svg>`;
 const HINT_ICON = { geo:'g-geo', people:'g-people', money:'g-money', codes:'g-codes', nb:'g-nb', name:'g-name', hist:'g-hist', econ:'g-econ', cult:'g-cult' };
@@ -2101,6 +2102,7 @@ const I18N = {
   drawGot:'{a} van {b} geraden', drawBy:'Tekening van {n}', drawReal:'De echte vlag', drawSolo:'Geen raders, deze ronde silhouet', drawNeed2:'Met één speler wordt elke ronde Silhouet.', drawFull:'Het vel is vol',
   bet:'Wedden', exp:'experimenteel', md_bet:'Experimenteel, vanaf 3 spelers. Eén speler ziet het land en de vlag en wedt of het land geraden wordt. Daarna tekent een ander de vlag en raadt de rest.',
   memo:'Uit het hoofd', md_memo:'Iedereen tekent dezelfde vlag uit het hoofd. Hoe meer je tekening op de echte vlag lijkt, hoe meer punten.', memoNeed:'Teken eerst iets', memoFail:'De echte vlag laadde niet: deze ronde geen punten',
+  betYouTour:'Jij wedt: wordt dit land geraden?', betTour:'Eén speler wedt, één tekent, de rest raadt.',
   betNeed3:'Wedden kan vanaf 3 spelers.', betRoundsNote:'Het worden {n} rondes, zodat iedereen even vaak wedt, tekent en raadt.', betFew:'Minder dan 3 spelers: deze ronde gewoon Tekenen',
   betAsk:'Raadt {g} dit land als {d} de vlag tekent?', betAskN:'Raadt minstens de helft dit land als {d} de vlag tekent?', betYes:'Ja, geraden', betNo:'Nee, niet geraden', betY:'wel geraden', betN:'niet geraden',
   betMine:'Jouw inzet: {v}', betRes:'Inzet: {v}', betByGame:'(door het spel)', betAuto:'Niet gekozen, dus het spel koos voor je.', betSim:'{p}% gelijk',
@@ -2183,7 +2185,7 @@ const I18N = {
    <li><b>Silhouet</b>: je ziet alleen de omtrek van een land. <b>Makkelijk</b>: noord boven, met lengte en breedtelijnen en een schaal. <b>Normaal</b>: ${CONFIG.shape.rot[0]} tot ${CONFIG.shape.rot[1]} graden gedraaid, kleine eilanden weg. <b>Moeilijk</b>: willekeurig gedraaid, soms gespiegeld, alleen het grootste deel. Punten zoals bij Satelliet.</li>
    <li><b>Tekenen</b>: één speler ziet de naam van een land en tekent de vlag uit het hoofd, met acht kleuren, een kwast, een rechthoek en een rondje. De rest ziet de vlag ontstaan en raadt het land, met hints en punten zoals bij Satelliet: sneller is meer. De hint met de vlag vervalt. Geen letters of cijfers tekenen. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders: hoe minder het raden, hoe minder punten. Raadt minstens ${pc(CONFIG.draw.half)}, dan telt het voor de tekenaar als goed. <b>Makkelijk</b>: de tekenaar ziet de vlag als voorbeeld. <b>Moeilijk</b>: alleen de kwast, geen vormen. Iedereen tekent om de beurt. Met één speler wordt het Silhouet.</li>
    <li><b>Uit het hoofd</b>: iedereen ziet dezelfde landnaam en tekent de vlag uit het hoofd, elk op een eigen vel, met dezelfde kleuren en gereedschappen als bij Tekenen. Niemand ziet de tekening van een ander. Druk op Klaar, of teken door tot de tijd om is: dan telt wat er staat. De host vergelijkt elke tekening met de echte vlag: de goede kleuren op de goede plek. Wat een vel in één kleur al zou halen gaat eraf, dus een leeg vel is 0. De punten lopen mee met de gelijkenis, tot ${CONFIG.bet.max} bij ${pc(CONFIG.bet.full)} of meer (een wapen in het midden hoef je niet te tekenen). Vanaf ${pc(CONFIG.bet.good)} telt het als goed. Geen hints en geen tijdbonus. Bij de uitslag zie je ieders vlag naast de echte. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is, net als bij Wedden.</li>
-   <li><b>Wedden</b> (experimenteel, vanaf 3 spelers): elke ronde zijn er drie rollen, die doorschuiven. De <b>wedder</b> ziet het land en de vlag en zegt binnen ${CONFIG.bet.ms/1000} seconden of het land geraden wordt. Kiest de wedder niet, dan kiest het spel. Daarna tekent de <b>tekenaar</b> de vlag, met de echte vlag als voorbeeld, en de rest raadt het land, zonder hints. Raders krijgen punten zoals bij Tekenen: sneller is meer. De tekenaar krijgt punten voor hoe goed de tekening op de echte vlag lijkt, tot ${CONFIG.bet.max}. De wedder krijgt alleen punten bij een goede inzet: bij "wel geraden" ${String(CONFIG.bet.x).replace('.', ',')} keer de punten van de rader, bij "niet geraden" de punten van de tekenaar, en altijd minstens ${CONFIG.bet.min}. Met meer raders telt het als geraden als minstens ${pc(CONFIG.draw.half)} het land raadt. De anderen zien de inzet pas bij de uitslag. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is: het best, het middelste of het slechtst herkende derde van de vlaggen, volgens de cijfers van de Sporcle-quiz Flags of the World (ruim 14 miljoen keer gespeeld). Het aantal rondes gaat naar boven tot iedereen elke rol even vaak heeft. Valt het aantal spelers onder de 3, dan wordt het gewoon Tekenen.</li>
+   <li><b>Wedden</b> (experimenteel, vanaf 3 spelers): elke ronde zijn er drie rollen, die doorschuiven. De <b>wedder</b> ziet het land en de vlag en zegt binnen ${CONFIG.bet.ms/1000} seconden of het land geraden wordt. Kiest de wedder niet, dan kiest het spel. Daarna tekent de <b>tekenaar</b> de vlag, met de echte vlag als voorbeeld, en de rest raadt het land, zonder hints. Raders krijgen punten zoals bij Tekenen: sneller is meer. De tekenaar krijgt punten voor hoe goed de tekening op de echte vlag lijkt, tot ${CONFIG.bet.max}. De wedder krijgt alleen punten bij een goede inzet: bij "wel geraden" ${String(CONFIG.bet.x).replace('.', ',')} keer de punten van de rader, bij "niet geraden" de punten van de tekenaar, en altijd minstens ${CONFIG.bet.min}. Met meer raders telt het als geraden als minstens ${pc(CONFIG.draw.half)} het land raadt. De anderen zien de inzet pas bij de uitslag. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is: het best, het middelste of het slechtst herkende derde van de vlaggen, volgens de cijfers van de Sporcle-quiz Flags of the World (ruim 14 miljoen keer gespeeld). Het aantal rondes gaat naar boven tot iedereen elke rol even vaak heeft. Valt het aantal spelers onder de 3, dan wordt het gewoon Tekenen. In een toernooi doet Wedden alleen mee met 3 of meer spelers.</li>
    <li><b>Blitz</b>: één ronde van ${CONFIG.blitz.ms/1000} seconden. Iedereen krijgt dezelfde rij landen en werkt die in eigen tempo af. Elk goed antwoord is ${CONFIG.blitz.pts} punten, fout kost alleen tijd, overslaan mag. <b>Makkelijk</b>: vlaggen. <b>Normaal</b>: vlaggen en silhouetten door elkaar. <b>Moeilijk</b>: gedraaide silhouetten.</li>
    <li><b>Grens trekken</b>: iedereen ziet dezelfde landnaam en een lege kaart van de omgeving: land en zee, zonder grenzen. Teken de grens van het land op de goede plek. Elke lus is een eigen vlak, dus eilanden teken je los. De host meet de overlap met het echte land: plek en grootte tellen dus mee. Zestig procent van je punten komt uit je eigen overlap, veertig procent uit hoe dicht je bij de beste tekening van de ronde zit. Geen hints en geen tijdbonus. Klaar zet je tekening vast, anders telt hij bij het einde van de tijd. <b>Makkelijk</b>: grote landen, kaart dicht op het land. <b>Moeilijk</b>: ook kleine landen, een veel ruimere kaart. Landen zonder landgrens doen niet mee.</li>
    <li><b>Sabotage</b> zet de host aan in de lobby, vanaf 2 spelers. Kaarten komen uit je lader, het lege kaartje naast je hand. Die begint op ${CONFIG.sab.charge.start}% en krijgt er na elke ronde ${CONFIG.sab.charge.lead} tot ${CONFIG.sab.charge.last}% bij: wie achter staat het meest. Vol is een nieuwe kaart, hoogstens ${CONFIG.sab.hand} in je hand. Je speelt hoogstens één kaart per ronde. <b>Blackout</b>: het doelwit ziet de kaart niet meer. <b>Delusion</b>: de hele volgende ronde gaan de hints van het doelwit over een ander land, en dat krijgt het doelwit niet te horen. Het komt pas uit op het uitslagscherm. <b>Plunder</b>: je kaapt ${CONFIG.sab.loot}% van de punten die het doelwit die ronde haalt, ook als het al geantwoord heeft. Blackout en Plunder werken meteen, of de hele volgende ronde als je ze op het uitslagscherm speelt. Elke kaart bestaat in drie varianten: een willekeurige speler, een speler die jij kiest, of iedereen. Wie achter staat krijgt vaker een sterke variant. De tekenaar is niet te raken.</li>
@@ -2243,6 +2245,7 @@ const I18N = {
   drawGot:'{a} of {b} guessed', drawBy:'Drawing by {n}', drawReal:'The real flag', drawSolo:'No one to guess, silhouette this round', drawNeed2:'With one player every round becomes Silhouette.', drawFull:'The sheet is full',
   bet:'Bet', exp:'experimental', md_bet:'Experimental, from 3 players. One player sees the country and its flag and bets on whether the country will be guessed. Then someone else draws the flag and the rest guess.',
   memo:'From memory', md_memo:'Everyone draws the same flag from memory. The closer your drawing is to the real flag, the more points.', memoNeed:'Draw something first', memoFail:'The real flag did not load: no points this round',
+  betYouTour:'You bet: will this country be guessed?', betTour:'One player bets, one draws, the rest guess.',
   betNeed3:'Bet needs at least 3 players.', betRoundsNote:'It will be {n} rounds, so everyone bets, draws and guesses equally often.', betFew:'Fewer than 3 players: plain Draw this round',
   betAsk:'Will {g} guess this country when {d} draws the flag?', betAskN:'Will at least half guess this country when {d} draws the flag?', betYes:'Yes, guessed', betNo:'No, not guessed', betY:'guessed', betN:'not guessed',
   betMine:'Your bet: {v}', betRes:'Bet: {v}', betByGame:'(by the game)', betAuto:'You did not choose, so the game chose for you.', betSim:'{p}% alike',
@@ -2325,7 +2328,7 @@ const I18N = {
    <li><b>Silhouette</b>: you only see the outline of a country. <b>Easy</b>: north up, with grid lines and a scale. <b>Normal</b>: rotated ${CONFIG.shape.rot[0]} to ${CONFIG.shape.rot[1]} degrees, small islands left out. <b>Hard</b>: random rotation, sometimes mirrored, only the largest part. Points work as in Satellite.</li>
    <li><b>Draw</b>: one player sees the name of a country and draws its flag from memory, with eight colors, a brush, a rectangle and a circle. The others watch the flag appear and guess the country, with hints and points as in Satellite: faster is more. The flag hint is left out. No letters or numbers. The drawer gets ${pc(CONFIG.draw.share)} of the average of the guessers: the fewer get it, the fewer points. If at least ${pc(CONFIG.draw.half)} get it, it counts as correct for the drawer. <b>Easy</b>: the drawer sees the flag as an example. <b>Hard</b>: brush only, no shapes. Everyone takes turns. With one player it becomes Silhouette.</li>
    <li><b>From memory</b>: everyone sees the same country name and draws its flag from memory, each on their own sheet, with the same colors and tools as in Draw. Nobody sees anyone else's drawing. Press Done, or keep drawing until time runs out: then whatever is on the sheet counts. The host compares each drawing with the real flag: the right colors in the right place. What a single-color sheet would already score is taken off, so an empty sheet is 0. Points follow the similarity, up to ${CONFIG.bet.max} at ${pc(CONFIG.bet.full)} or more (you do not have to draw a coat of arms). From ${pc(CONFIG.bet.good)} it counts as correct. No hints and no time bonus. The result shows everyone's flag next to the real one. Easy, normal and hard set how well known the flag is, as in Bet.</li>
-   <li><b>Bet</b> (experimental, from 3 players): every round has three roles, which rotate. The <b>bettor</b> sees the country and its flag and has ${CONFIG.bet.ms/1000} seconds to say whether the country will be guessed. If the bettor does not choose, the game does. Then the <b>drawer</b> draws the flag, with the real flag as an example, and the rest guess the country, without hints. Guessers score as in Draw: faster is more. The drawer scores for how closely the drawing matches the real flag, up to ${CONFIG.bet.max}. The bettor only scores when the bet is right: for "guessed" ${CONFIG.bet.x} times the guesser's points, for "not guessed" the drawer's points, and always at least ${CONFIG.bet.min}. With more guessers it counts as guessed if at least ${pc(CONFIG.draw.half)} get the country. The others only see the bet on the result screen. Easy, normal and hard set how well known the flag is: the best, middle or worst recognised third of all flags, from the statistics of the Sporcle quiz Flags of the World (played over 14 million times). The number of rounds is rounded up until everyone has each role equally often. If fewer than 3 players are left, it becomes plain Draw.</li>
+   <li><b>Bet</b> (experimental, from 3 players): every round has three roles, which rotate. The <b>bettor</b> sees the country and its flag and has ${CONFIG.bet.ms/1000} seconds to say whether the country will be guessed. If the bettor does not choose, the game does. Then the <b>drawer</b> draws the flag, with the real flag as an example, and the rest guess the country, without hints. Guessers score as in Draw: faster is more. The drawer scores for how closely the drawing matches the real flag, up to ${CONFIG.bet.max}. The bettor only scores when the bet is right: for "guessed" ${CONFIG.bet.x} times the guesser's points, for "not guessed" the drawer's points, and always at least ${CONFIG.bet.min}. With more guessers it counts as guessed if at least ${pc(CONFIG.draw.half)} get the country. The others only see the bet on the result screen. Easy, normal and hard set how well known the flag is: the best, middle or worst recognised third of all flags, from the statistics of the Sporcle quiz Flags of the World (played over 14 million times). The number of rounds is rounded up until everyone has each role equally often. If fewer than 3 players are left, it becomes plain Draw. In a tournament Bet only takes part with 3 or more players.</li>
    <li><b>Blitz</b>: one round of ${CONFIG.blitz.ms/1000} seconds. Everyone gets the same row of countries and works through it at their own pace. Each right answer is ${CONFIG.blitz.pts} points, wrong only costs time, skipping is allowed. <b>Easy</b>: flags. <b>Normal</b>: flags and silhouettes mixed. <b>Hard</b>: rotated silhouettes.</li>
    <li><b>Outline</b>: everyone sees the same country name and an empty map of the region: land and sea, no borders. Draw the border of the country in the right place. Each loop is its own area, so draw islands separately. The host measures the overlap with the real country, so position and size count. Sixty percent of your points come from your own overlap, forty percent from how close you are to the best drawing of the round. No hints and no time bonus. Done locks your drawing, otherwise it counts when time runs out. <b>Easy</b>: large countries, map close to the country. <b>Hard</b>: small countries too, a much wider map. Countries without a land border are left out.</li>
    <li><b>Sabotage</b> is switched on by the host in the lobby, from 2 players. Cards come from your charger, the empty card next to your hand. It starts at ${CONFIG.sab.charge.start}% and gains ${CONFIG.sab.charge.lead} to ${CONFIG.sab.charge.last}% after every round: most for whoever is behind. Full means a new card, with at most ${CONFIG.sab.hand} in your hand. You play at most one card per round. <b>Blackout</b>: the target can no longer see the map. <b>Delusion</b>: for the whole next round the hints of the target are about a different country, and they are not told. It only comes out on the results screen. <b>Plunder</b>: you steal ${CONFIG.sab.loot}% of the points the target scores that round, even if they already answered. Blackout and Plunder work right away, or for the whole next round when you play them on the results screen. Every card comes in three variants: a random player, a player you pick, or everyone. Players who are behind get the strong variants more often. The drawer cannot be hit.</li>
@@ -4363,6 +4366,13 @@ if (navigator.locks) navigator.locks.request('lr_pid_' + me.id, { ifAvailable:tr
 const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hintCount:6, hintGroups:[...HINT_GROUPS], difficulty:'normal', continent:'ALL', weighting:'uniform', small:false, nlPlaces:'all', nlView:'sat', huntCities:[], sabotage:false, sabFreq:'sabLots', duel:true, fast:false, anticheat:true,
   tourModes:[...TOUR_MODES], tourConts:[...CONTS], tourProvs:[...PROV], tourRounds:CONFIG.tour.rounds, tourOrder:'mix', tourDiff:'normal', tourFinal:true };
 // Lijsten die je in een toernooi aan- en uitzet. solo: tik vanuit "alles aan" kiest alleen die ene.
+// Modi die in dit toernooi echt aan bod komen met np spelers. Tekenen vraagt er twee en Wedden drie: met minder vallen ze weg,
+// behalve als er niets anders gekozen is (dan wordt elke ronde een silhouet of een gewone tekenronde).
+function tourOn(s, np){
+  const pick = s.tourModes && s.tourModes.length ? s.tourModes : TOUR_MODES;
+  const ok = pick.filter(m => !(m === 'draw' && np < 2) && !(m === 'bet' && np < 3));
+  return ok.length ? ok : pick;
+}
 const TOUR_SETS = { tourModes:{ all:TOUR_MODES, name:m => t(m) }, tourConts:{ all:CONTS, name:c => t(c), solo:true }, tourProvs:{ all:PROV, name:p => t('p'+p), solo:true } };
 const roundsOf = s => s.mode === 'blitz' ? 1 : s.mode === 'tour' ? s.tourRounds || CONFIG.tour.rounds : s.mode === 'bet' && s.betRounds ? s.betRounds : s.rounds;   // betRounds: zet de host bij de start van Wedden
 // Toegestane waarden per instelling. Een OP stuurt instellingen over het netwerk, dus alles wat hier niet in staat wordt genegeerd.
@@ -5010,10 +5020,9 @@ function hostHandle(msg, peerId){
 }
 /* Toernooi: elke ronde een eigen modus, continent en moeilijkheid. De host maakt het schema bij de start. */
 // Evenveel rondes per modus (de rest gaat naar willekeurige modi). Door elkaar: nooit twee keer dezelfde na elkaar als het kan.
-// Tekenen vraagt twee spelers: alleen valt hij weg, behalve als hij de enige modus is (dan wordt elke ronde een silhouet).
+// Tekenen vraagt twee spelers en Wedden drie: met minder vallen ze weg (zie tourOn).
 function tourPlan(s, np = 2){
-  let pick = s.tourModes && s.tourModes.length ? s.tourModes : TOUR_MODES;
-  if (np < 2 && pick.length > 1) pick = pick.filter(m => m !== 'draw');
+  const pick = tourOn(s, np);
   const modes = shuffle(pick), n = s.tourRounds || CONFIG.tour.rounds, k = modes.length;
   const left = modes.map((m, i) => Math.floor(n/k) + (i < n%k ? 1 : 0));
   if (s.tourOrder === 'block') return modes.flatMap((m, i) => Array(left[i]).fill(m));
@@ -5130,7 +5139,9 @@ async function nextRound(){
 // Wedden: rollen schuiven elke ronde één plek door, op volgorde van binnenkomst. Wie wedt, tekent de ronde erna. Minder dan drie spelers: geen rollen.
 function betRoles(){
   const cp = connectedPlayers().slice().sort((a, b) => a.joinIdx - b.joinIdx), n = cp.length;
-  return n < 3 ? null : { bettor: cp[H.roundN % n], drawer: cp[(H.roundN + 1) % n] };
+  // In een toernooi staan de wedrondes verspreid: daar telt de hoeveelste wedronde dit is, zodat de rollen toch netjes doorschuiven.
+  const k = H.settings.mode === 'tour' && H.plan ? H.plan.slice(0, H.roundN).filter(m => m === 'bet').length : H.roundN;
+  return n < 3 ? null : { bettor: cp[k % n], drawer: cp[(k + 1) % n] };
 }
 // De inzet staat (auto: het spel koos, omdat de wedder niet op tijd was). Nu pas begint de klok van de ronde.
 function betClose(pick, auto){
@@ -5784,7 +5795,7 @@ function renderLobby(){
       ${role}${off?`<span class="badge off">${t('offline')}</span>`:''}
       ${manage ? `<button class="x" data-kick="${esc(p.id)}">&times;</button>`:''}</div>`;
   }).join('');
-  const tour = S.settings.mode === 'tour', modeKey = tour ? 'tour' : isNL(S.settings) ? S.settings.mode : 'world', tm = S.settings.tourModes || TOUR_MODES;
+  const tour = S.settings.mode === 'tour', modeKey = tour ? 'tour' : isNL(S.settings) ? S.settings.mode : 'world', tm = tourOn(S.settings, S.players.filter(p => p.connected).length);
   // data-for noemt een groep (world, dutch, hunt, tour) of een losse modus (darts). data-tm: in een toernooi alleen als een van die modi meedoet.
   document.querySelectorAll('[data-for],[data-not]').forEach(el => {
     const f = (el.dataset.for || modeKey).split(' ');
@@ -5855,7 +5866,10 @@ function renderLobby(){
 // Toernooi: modi, continenten en provincies als tegels, rondes met een teller.
 function renderTourSettings(edit, tm){
   const on = (k, v) => (S.settings[k] || TOUR_SETS[k].all).includes(v), lbl = s => esc(s);
-  const btn = (k, v, nm, inner, cls = '') => `<button class="chipbtn ${cls} ${on(k, v) ? 'on' : ''}" data-tv="${v}" aria-pressed="${on(k, v)}" aria-label="${lbl(nm)}" title="${lbl(nm)}"${cls === 'mc' ? ` data-m="${v}"` : ''}>${inner}</button>`;
+  // Wedden kan pas vanaf drie spelers: met minder staat de tegel vergrendeld en doet hij niet mee.
+  const few = S.players.filter(p => p.connected).length < 3;
+  const btn = (k, v, nm, inner, cls = '') => { const off = k === 'tourModes' && v === 'bet' && few, o = on(k, v) && !off;
+    return `<button class="chipbtn ${cls} ${o ? 'on' : ''}" data-tv="${v}" aria-pressed="${o}" aria-label="${lbl(nm)}" title="${lbl(off ? t('betNeed3') : nm)}"${cls === 'mc' ? ` data-m="${v}"` : ''}${off ? ' disabled' : ''}>${inner}</button>`; };
   $('#tourModes').innerHTML = TOUR_MODES.map(m => btn('tourModes', m, t(m), `<svg aria-hidden="true"><use href="#m-${m}"/></svg>`, 'mc')).join('');
   $('#tourConts').innerHTML = CONTS.map(c => btn('tourConts', c, t(c), `<svg class="ic" aria-hidden="true"><use href="#i-${c}"/></svg>`)).join('');
   $('#tourProvs').innerHTML = PROV_GRID.map(p => btn('tourProvs', p, t('p'+p), `<span class="pn">${esc(provShort(p))}</span>`)).join('');
@@ -5876,7 +5890,7 @@ function tourStep(d){
   if (!S || !canEdit()) return false;
   const cur = stepVal ?? roundsOf(S.settings), v = Math.max(CONFIG.tour.min, Math.min(CONFIG.tour.max, cur + d));
   if (v === cur) return false;
-  stepVal = v; $('#tourRoundsVal').textContent = v; tourSplit(v, (S.settings.tourModes || TOUR_MODES).length);
+  stepVal = v; $('#tourRoundsVal').textContent = v; tourSplit(v, tourOn(S.settings, S.players.filter(p => p.connected).length).length);
   $('#tourStep [data-step="-1"]').disabled = v <= CONFIG.tour.min; $('#tourStep [data-step="1"]').disabled = v >= CONFIG.tour.max;
   act({ t:'settings', p:{ tourRounds: v } }); beep(420 + v*14, .03);
   return true;
@@ -5885,7 +5899,7 @@ function tourIntro(r){
   const el = $('#tourCard'), m = r.mode || 'map';
   el.dataset.m = m;
   el.innerHTML = `<span class="tci"><svg aria-hidden="true"><use href="#m-${m}"/></svg></span><span class="tct"><small>${esc(t('roundLbl'))} ${r.n}/${roundsOf(S.settings)}${r.final ? ' · ' + esc(t('tourFin')) : ''}</small>`
-    + `<b>${esc(t(m))}${r.final ? ' <span class="x2">x2</span>' : ''}</b><i>${esc(t(drawMe(r) ? 'drawYouTour' : 'md_' + m))}</i></span>`;
+    + `<b>${esc(t(m))}${r.final ? ' <span class="x2">x2</span>' : ''}</b><i>${esc(t(betMe(r) ? 'betYouTour' : drawMe(r) ? 'drawYouTour' : r.bet ? 'betTour' : 'md_' + m))}</i></span>`;
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
   clearTimeout(tourT); tourT = setTimeout(() => el.classList.remove('go'), CONFIG.tour.cardMs);
 }
