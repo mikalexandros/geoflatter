@@ -1852,7 +1852,7 @@ const CONFIG = {
   // Straatjacht: namen van OpenStreetMap via Nominatim (geen key, max 1 verzoek per seconde). hit/good in meters.
   // falloffFrac en halfFrac zijn een deel van de straal, zodat elke moeilijkheid even streng is. scanShare: zoveel hangt af van ongebruikte scans.
   hunt: { maxCities: 12, radius: { easy: 800, normal: 1200, hard: 1700 }, scans: { easy: 8, normal: 6, hard: 4 }, timeoutMs: 9000, tapMs: 5000, backupMs: 2500, gapMs: 1100, tries: 6, poiChance: .3,
-    hitPx: 22, hitStreet: [25, 45], hitPoi: [35, 60], goodM: 30, halfFrac: .25, falloffFrac: .17, scanShare: .15, circleM: 220 },
+    hitPx: 22, hitStreet: [25, 45], hitPoi: [35, 60], goodM: 30, halfFrac: .25, falloffFrac: .17, scanShare: .15, circleM: 220, areaScans: 2 },
   // Darts: ringen in km rond de plek (wereld). Punten lopen vloeiend af: vol tot plateauKm, daarna e^(-afstand/falloffKm).
   // scale: ringen en afval per continent, zodat afstand overal evenveel uitmaakt. dblRings: zoveel binnenste ringen tellen dubbel bij x2.
   darts: { km: [150, 400, 800, 1600, 3200], plateauKm: 25, falloffKm: 1500, dblRings: 2, scale: { ALL: 1, AM: .85, AS: .75, AF: .6, OC: .55, EU: .33 } },
@@ -2879,6 +2879,30 @@ for (const line of NL_RAW.split('\n')){
   CITIES[c.id] = c; CITY_LIST.push(c);
   CITY_SEARCH.push({ code: c.id, keys: [...new Set([name, ...(alias ? alias.split(',') : [])].map(norm).filter(Boolean))] });
 }
+// Straatjacht in een plaats met kernen en wijken: het speelgebied is de hele gemeente in plaats van een cirkel om het centrum.
+// Per deel [naam, lat, lng, straal in m]. Een doel komt uit een deel (kans naar oppervlakte), het speelveld is de omhullende van alle delen.
+// Hoorn: de 14 wijken van de gemeente (woonplaatsen Hoorn, Zwaag, Blokker) plus Berkhout, dat bij Koggenland hoort maar er tegenaan ligt.
+const HUNT_AREAS = {
+  hoorn: [['Binnenstad',52.6395,5.0610,650], ['Venenlaankwartier',52.6470,5.0560,450], ['Hoorn-Noord',52.6560,5.0560,600], ['Grote Waal',52.6430,5.0790,650],
+    ['Hoorn 80',52.6520,5.0750,450], ['Kersenboogerd-Zuid',52.6510,5.0960,550], ['Kersenboogerd-Noord',52.6590,5.0950,550], ['Bangert en Oosterpolder',52.6680,5.0960,650],
+    ['Zwaag',52.6680,5.0720,700], ['Blokker',52.6680,5.1170,750], ['Risdam-Noord',52.6560,5.0370,550], ['Risdam-Zuid',52.6460,5.0370,550],
+    ['Nieuwe Steen',52.6385,5.0420,500], ['Zevenhuis',52.6560,5.0180,600], ['Berkhout',52.6422,4.9964,700]]
+};
+// Omhullende (convex) van de delen, middelpunt, kader, en een straal met dezelfde oppervlakte (voor de puntentelling).
+function huntAreaOf(parts){
+  const k = Math.cos(parts[0][1]*Math.PI/180), pts = [];
+  for (const [, lat, lng, r] of parts) for (let i=0; i<24; i++){ const a = i/24*2*Math.PI; pts.push([lng + r*Math.cos(a)/(111320*k), lat + r*Math.sin(a)/110570]); }
+  pts.sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+  const cross = (o,a,b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]), lo = [], up = [];
+  for (const p of pts){ while (lo.length > 1 && cross(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.slice().reverse()){ while (up.length > 1 && cross(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
+  const hull = [...lo.slice(0,-1), ...up.slice(0,-1)];
+  let A = 0; hull.forEach((p, i) => { const q = hull[(i+1)%hull.length]; A += p[0]*q[1] - q[0]*p[1]; });
+  const lats = hull.map(p => p[1]), lngs = hull.map(p => p[0]), box = [Math.min(...lats), Math.min(...lngs), Math.max(...lats), Math.max(...lngs)];
+  return { parts, hull, box, lat:(box[0]+box[2])/2, lng:(box[1]+box[3])/2, rad: Math.round(Math.sqrt(Math.abs(A)/2*110570*111320*k/Math.PI)) };
+}
+for (const [id, parts] of Object.entries(HUNT_AREAS)) if (CITIES[id]) CITIES[id].area = huntAreaOf(parts);
+const huntZone = h => h && h.wide && CITIES[h.city] && CITIES[h.city].area;
 const isNL = s => s && (s.mode === 'dutch' || s.mode === 'hunt');
 const nlOnLand = (lng, lat) => !GEO.NL || inCountry('NL', lng, lat);
 const kmBetween = (lat1, lng1, lat2, lng2) => { const dy = (lat2-lat1)*110.57, dx = (lng2-lng1)*111.32*Math.cos((lat1+lat2)*Math.PI/360); return Math.hypot(dx, dy); };
@@ -3025,13 +3049,13 @@ function huntLookup(lat, lng){
 }
 const HUNT_ICON = { s:'road', c:'church', m:'monument', h:'monument', t:'train', p:'tree', a:'building', b:'building' };
 const HUNT_ROADS = /^(residential|living_street|pedestrian|tertiary|secondary|primary|unclassified)$/;
-const HUNT_TERMS = ['kerk','museum','station','molen','park','bibliotheek','stadhuis','theater'];
+const HUNT_TERMS = ['kerk','museum','station','molen','park','bibliotheek','stadhuis','theater','school','ziekenhuis','zwembad','sporthal'];
 function huntPoiKind(x){
   const c = x.category, y = x.type;
-  if (c === 'amenity') return y === 'place_of_worship' ? 'c' : /^(townhall|library|theatre|cinema)$/.test(y) ? 'a' : null;
+  if (c === 'amenity') return y === 'place_of_worship' ? 'c' : /^(townhall|library|theatre|cinema|school|college|hospital)$/.test(y) ? 'a' : null;
   if (c === 'tourism') return y === 'museum' ? 'm' : y === 'attraction' ? 'h' : null;
   if (c === 'railway') return y === 'station' ? 't' : null;
-  if (c === 'leisure') return y === 'park' ? 'p' : null;
+  if (c === 'leisure') return y === 'park' ? 'p' : /^(sports_centre|sports_hall|swimming_pool|water_park)$/.test(y) ? 'a' : null;
   if (c === 'historic') return 'h';
   if (c === 'man_made') return y === 'windmill' ? 'h' : null;
   return null;
@@ -3109,9 +3133,12 @@ async function huntPrepare(h, s){
   const times = id => h.used.filter(x => x === id).length;
   const pickFixed = () => { const a = picks.filter(c => !tried.includes(c.id)), l = a.length ? a : picks, lo = Math.min(...l.map(c => times(c.id))); return rnd(l.filter(c => times(c.id) === lo)); };
   for (let i=0; i<3; i++){
-    const city = fixed ? pickFixed() : pickWeighted(nlPool(s, skip), c => Math.sqrt(c.pop) + 1), spot = fixed ? { lat:city.lat, lng:city.lng } : nlSpot(city);
-    const poi = Math.random() < CONFIG.hunt.poiChance ? await huntFindPoi(spot.lat, spot.lng, rad, h.huntUsed).catch(()=>null) : null;
-    const target = poi || await huntFindStreet(spot.lat, spot.lng, rad, h.huntUsed);
+    const city = fixed ? pickFixed() : pickWeighted(nlPool(s, skip), c => Math.sqrt(c.pop) + 1), area = city.area;
+    // Gemeente met delen: zoek in een deel (groot deel vaker), het speelveld is de hele gemeente.
+    const part = area && pickWeighted(area.parts, p => p[3]*p[3]);
+    const spot = area ? { lat:area.lat, lng:area.lng } : fixed ? { lat:city.lat, lng:city.lng } : nlSpot(city), from = part ? { lat:part[1], lng:part[2] } : spot, look = part ? part[3] : rad;
+    const poi = Math.random() < CONFIG.hunt.poiChance ? await huntFindPoi(from.lat, from.lng, look, h.huntUsed).catch(()=>null) : null;
+    const target = poi || await huntFindStreet(from.lat, from.lng, look, h.huntUsed);
     if (H !== h) return null;
     if (!target){ if (fixed){ tried.push(city.id); if (picks.every(c => tried.includes(c.id))) h.huntUsed = []; } else skip.push(city.id); continue; }
     h.huntUsed.push(target.n);
@@ -3121,8 +3148,8 @@ async function huntPrepare(h, s){
     const near = nb && (nb.name || (nb.address && nb.address.road));
     const ad = target.addr;
     return { code:city.id, lat:+spot.lat.toFixed(4), lng:+spot.lng.toFixed(4),
-      hunt:{ n:target.n, k:target.k, g:target.g, rad, scans:CONFIG.hunt.scans[s.difficulty], city:city.id,
-        hood: ad.neighbourhood || ad.quarter || ad.suburb || ad.city_district || '', pc: (ad.postcode || '').replace(/\s.*/, ''), near: near && near !== target.n ? near : '' } };
+      hunt:{ n:target.n, k:target.k, g:target.g, rad: area ? area.rad : rad, scans:CONFIG.hunt.scans[s.difficulty] + (area ? CONFIG.hunt.areaScans : 0), city:city.id, ...(area ? { wide:1 } : {}),
+        hood: ad.neighbourhood || ad.quarter || ad.suburb || ad.city_district || (area ? ad.village || ad.hamlet || part[0] : ''), pc: (ad.postcode || '').replace(/\s.*/, ''), near: near && near !== target.n ? near : '' } };
   }
   return null;
 }
@@ -4890,8 +4917,10 @@ function sabApply(r, pl, e, el, s){
 function sabDecoy(r, s, by){
   if (r.hunt){
     const [a, b] = huntMid(r.hunt.g), k = Math.cos(r.lat*Math.PI/180);
-    const ang = Math.atan2(r.lat - a, (r.lng - b)*k) + (Math.random() - .5)*2.4, d = r.hunt.rad*(.35 + Math.random()*.45);
-    const de = { by, pt: [R5(r.lat + d*Math.sin(ang)/110570), R5(r.lng + d*Math.cos(ang)/(111320*k))] };
+    const ang = Math.atan2(r.lat - a, (r.lng - b)*k) + (Math.random() - .5)*2.4, d = r.hunt.rad*(.35 + Math.random()*.45), z = huntZone(r.hunt);
+    // Gemeente met delen: een ander deel, ver genoeg van het doel, zodat de valse plek niet in het water of weiland valt.
+    const far = z && z.parts.filter(p => metres(p[1], p[2], a, b) > 1500), q = far && far.length && rnd(far);
+    const de = { by, pt: q ? [R5(q[1]), R5(q[2])] : [R5(r.lat + d*Math.sin(ang)/110570), R5(r.lng + d*Math.cos(ang)/(111320*k))] };
     nomReverse(de.pt[0], de.pt[1], 17).then(j => {
       const ad = (j && j.address) || {};
       de.ad = { hood: ad.neighbourhood || ad.quarter || ad.suburb || ad.city_district || '', pc: (ad.postcode || '').replace(/\s.*/, ''), near: (j && j.name) || ad.road || '' };
@@ -5434,7 +5463,9 @@ function showMap(r){
 }
 /* Straatjacht: kaart en scans */
 function huntClear(){ if (huntLayer){ huntLayer.remove(); huntLayer = null; } $('#map').classList.remove('hunting'); }
-function huntBounds(r){ return L.latLng(r.lat, r.lng).toBounds(r.hunt.rad*2); }
+function huntBounds(r){ const z = huntZone(r.hunt); return z ? L.latLngBounds([z.box[0], z.box[1]], [z.box[2], z.box[3]]) : L.latLng(r.lat, r.lng).toBounds(r.hunt.rad*2); }
+// Binnen het speelgebied: de cirkel, of bij een gemeente met delen de omhullende.
+function huntInside(r, lat, lng){ const z = huntZone(r.hunt); return z ? inRing(lng, lat, z.hull) : metres(lat, lng, r.lat, r.lng) <= r.hunt.rad; }
 // Het hele speelgebied in beeld, naast of boven het paneel (dat staat liggend opzij).
 function huntFit(m, r, animate){
   const W = innerWidth, side = innerHeight <= 500 && W > innerHeight;
@@ -5454,9 +5485,12 @@ function showHuntMap(r){
   huntLayer = L.layerGroup().addTo(m);
   $('#map').classList.add('hunting');
   // Alles buiten het speelgebied donker, zodat duidelijk is waar je moet zoeken.
-  const ring = []; for (let i=0; i<72; i++){ const a = i/72*2*Math.PI; ring.push([r.lat + rad*Math.sin(a)/110570, r.lng + rad*Math.cos(a)/(111320*Math.cos(r.lat*Math.PI/180))]); }
+  const z = huntZone(r.hunt), ring = z ? z.hull.map(([x, y]) => [y, x]) : [];
+  if (!z) for (let i=0; i<72; i++){ const a = i/72*2*Math.PI; ring.push([r.lat + rad*Math.sin(a)/110570, r.lng + rad*Math.cos(a)/(111320*Math.cos(r.lat*Math.PI/180))]); }
   L.polygon([[[r.lat+1,r.lng-2],[r.lat+1,r.lng+2],[r.lat-1,r.lng+2],[r.lat-1,r.lng-2]], ring], { stroke:false, fillColor:'#0a0b1a', fillOpacity:.58, interactive:false }).addTo(huntLayer);
   L.polyline([...ring, ring[0]], { color:'#b9a6ff', weight:2, opacity:.9, dashArray:'6 8', interactive:false }).addTo(huntLayer);
+  // Bij een gemeente met delen is het midden niet vanzelf duidelijk: een stip, want richting en afstand in de hints gaan daarvandaan.
+  if (z) L.circleMarker(c, { radius:4, color:'#b9a6ff', weight:2, fillColor:'#b9a6ff', fillOpacity:.5, interactive:false }).addTo(huntLayer);
   setTimeout(()=>m.invalidateSize(), 50);
 }
 function huntReset(r){ HS = { roundId:r.id, left:r.hunt.scans, pin:null, marker:null, log:[], lastD:null, circle:null }; }
@@ -5475,7 +5509,7 @@ async function huntTap(ll){
   const r = S.round, h = r.hunt;
   if (!HS || HS.roundId !== r.id || (myAnswer && myAnswer.roundId === r.id) || r.answered.includes(me.id) || sabOutId === r.id) return;
   const lat = R5(ll.lat), lng = R5(ll.lng), roundId = r.id, z = map.getZoom();
-  if (metres(lat, lng, r.lat, r.lng) > h.rad){ toast(t('huntOutside')); return; }
+  if (!huntInside(r, lat, lng)){ toast(t('huntOutside')); return; }
   if (Date.now() - (HS.at || 0) < 300) return;   // per ongeluk dubbel getikt: geen tweede scan
   HS.at = Date.now();
   HS.pin = [lat, lng];
