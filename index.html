@@ -228,8 +228,11 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .seg.modes button:active{transform:translateY(var(--dz));box-shadow:0 0 0 var(--side)}
 /* Kleur per modus: knoppen, tegels, schema en HUD lezen allemaal --mc */
 [data-m]{--mc:var(--acc)}
-[data-m=map]{--mc:#3f78a8}[data-m=street]{--mc:#3e8a63}[data-m=dutch]{--mc:#c26c2e}[data-m=hunt]{--mc:#7563b0}[data-m=darts]{--mc:#b44f63}[data-m=shape]{--mc:#a8823a}[data-m=draw]{--mc:#23919a}[data-m=trace]{--mc:#808a2c}[data-m=blitz]{--mc:#d0452b}[data-m=tour]{--mc:var(--gold)}
+[data-m=map]{--mc:#3f78a8}[data-m=street]{--mc:#3e8a63}[data-m=dutch]{--mc:#c26c2e}[data-m=hunt]{--mc:#7563b0}[data-m=darts]{--mc:#b44f63}[data-m=shape]{--mc:#a8823a}[data-m=draw]{--mc:#23919a}[data-m=trace]{--mc:#808a2c}[data-m=blitz]{--mc:#d0452b}[data-m=bet]{--mc:#a14f93}[data-m=tour]{--mc:var(--gold)}
 #modeDesc{font-size:13px;line-height:1.35}
+/* Wedden: pas vanaf drie spelers te kiezen, en gemerkt als experiment. */
+.seg.modes button:disabled{opacity:.45;pointer-events:none}
+.seg.modes .exp{display:block;margin-top:3px;font-size:10px;line-height:1;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 /* Oneven aantal modi: de laatste over de hele breedte */
 .seg.modes button:last-child:nth-child(odd),.seg.modes button:nth-last-child(2):nth-child(odd){grid-column:1/-1}
 .seg.modes .mi{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:4px;color:color-mix(in srgb,var(--mc) 78%,var(--ink));background:color-mix(in srgb,var(--mc) 16%,transparent);transition:background .15s,color .15s}
@@ -673,11 +676,14 @@ html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoff
 .shapetag .avatar{width:20px;height:20px;font-size:11px}
 .drawpanel{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-up);padding:10px 12px;display:flex;flex-direction:column;gap:9px;animation:slide .25s ease}
 .dtarget{display:flex;align-items:center;gap:12px;min-width:0}
-#drawName{font-size:clamp(20px,6vw,26px);line-height:1.05;overflow-wrap:anywhere;font-family:var(--display);font-weight:400;text-transform:uppercase}
+#drawName,#betName{font-size:clamp(20px,6vw,26px);line-height:1.05;overflow-wrap:anywhere;font-family:var(--display);font-weight:400;text-transform:uppercase}
 /* Makkelijk: de echte vlag als voorbeeld, tik om te vergroten. */
 .dref{flex:none;width:72px;height:48px;padding:0;border-radius:4px;border:1px solid var(--line);background:var(--card2);cursor:zoom-in;display:grid;place-items:center;overflow:hidden;transition:width .2s,height .2s}
 .dref img{width:100%;height:100%;object-fit:contain;display:block}
 .dref.big{width:210px;height:140px;cursor:zoom-out}
+.betrow{display:flex;gap:8px}
+.betrow .btn{flex:1;min-width:0;padding:12px 8px;font-size:16px;line-height:1.15}
+.who span .ic.fill,td .ic.fill{fill:currentColor;stroke:none}
 .dcolors{display:flex;gap:6px}
 .dtools{display:flex;align-items:center;gap:6px;min-width:0}
 .dtools .grow{flex:1}
@@ -1487,6 +1493,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
   <symbol id="m-darts" viewBox="0 0 24 24"><circle cx="10.5" cy="13.5" r="9.5" opacity=".45"/><path fill-rule="evenodd" d="M10.5 7a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm0 3.4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z"/><circle cx="10.5" cy="13.5" r="1.5"/><path d="M10.5 13.5l8.6-8.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M18.4 5.6l.3-4.4 2 2.1zM18.4 5.6l4.4-.3-2.1-2z"/></symbol>
   <symbol id="m-trace" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 6.5 9 4l4 1.5 3-1 2.5 3-1 3.5 1.5 3-3 3.5-4-.5-3 2-3-2.5.5-4L3 10zM6.68 7.76 9.56 5.96 12.44 7.04 14.6 6.32 16.4 8.48 15.68 11 16.76 13.16 14.6 15.68 11.72 15.32 9.56 16.76 7.4 14.96 7.76 12.08 5.24 10.28z"/><path d="M13.5 22.5l1-3.6 6.3-6.3a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2l-6.3 6.3z"/></symbol>
   <symbol id="m-shape" viewBox="0 0 24 24"><path d="M19.4 9.7 18.5 9.9 17.1 12.4 18.2 12.0 18.6 13.0 18.3 13.3 18.8 14.0 18.0 14.6 18.6 15.4 18.4 16.0 19.5 16.6 19.2 17.2 17.9 18.4 16.9 18.6 15.9 17.9 15.4 18.0 14.3 17.7 13.2 18.9 13.4 19.9 12.6 20.1 11.7 20.0 11.3 19.6 10.0 19.1 9.7 19.4 8.2 19.2 7.0 18.7 7.1 18.3 6.5 18.0 7.0 17.7 7.5 15.4 7.3 15.5 7.5 13.8 8.1 14.6 7.9 13.9 7.4 13.4 7.6 13.3 7.4 12.2 6.6 11.8 6.1 11.1 6.1 10.4 6.6 10.4 5.6 10.2 5.7 9.9 5.2 9.6 3.1 9.2 2.6 8.8 3.1 8.5 2.8 8.3 3.2 8.3 2.5 8.0 2.8 7.6 4.6 7.2 5.3 7.8 7.1 7.6 6.5 5.5 7.3 5.5 7.4 6.1 8.8 6.3 9.6 6.0 9.2 5.9 9.3 5.5 10.9 4.7 11.2 3.3 11.6 2.9 12.4 2.7 12.8 3.4 13.2 3.4 14.0 4.3 14.7 4.4 14.7 5.0 15.6 4.6 15.6 5.3 16.5 5.9 17.5 5.9 18.2 6.6 20.1 6.9 19.4 8.5zM21.9 19.2 22.0 20.5 21.5 22.0 21.0 21.6 20.9 20.7 20.9 19.7 21.7 19.4 21.8 18.7z"/></symbol>
+  <symbol id="m-bet" viewBox="0 0 24 24"><rect x="2" y="2" width="2.2" height="20" rx="1.1"/><path opacity=".45" d="M5.2 3.5h11.3a1 1 0 0 1 1 1v6.8a1 1 0 0 1-1 1H5.2z"/><path d="M5.2 3.5h11.3a1 1 0 0 1 1 1v2.1H5.2z"/><path fill-rule="evenodd" d="M16.3 11.2a5.6 5.6 0 1 1 0 11.2 5.6 5.6 0 0 1 0-11.2zm0 2.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><circle cx="16.3" cy="16.8" r="1.6"/></symbol>
   <symbol id="m-draw" viewBox="0 0 24 24"><rect x="2" y="2" width="2.2" height="20" rx="1.1"/><path opacity=".45" d="M5.2 3.5h13.3a1 1 0 0 1 1 1v8.3a1 1 0 0 1-1 1H5.2z"/><path d="M5.2 3.5h13.3a1 1 0 0 1 1 1v2.4H5.2z"/><g transform="rotate(45 16.5 15.5)"><rect x="14.4" y="6.5" width="4.2" height="10.2" rx="1"/><path d="M14.4 17.7h4.2l-2.1 4.3z" opacity=".45"/><path d="M15.8 20.6h1.4l-.7 1.4z"/></g></symbol>
   <!-- Sabotage: klein teken per soort (verduistering, spiraal, kaperschip). Kleuren staan in het teken zelf, zodat .ic ze niet leegmaakt. -->
   <symbol id="s-bo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.9 3.231" stroke-linecap="round"/></symbol>
@@ -1572,7 +1579,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="players" id="lobbyPlayers"></div>
     </div>
     <div class="card" id="settingsCard">
-      <div class="field"><label data-i="mode"></label><div class="seg modes" data-set="mode" data-opts="map,street,dutch,hunt,darts,shape,draw,trace,blitz,tour"></div><p class="sub" id="modeDesc"></p></div>
+      <div class="field"><label data-i="mode"></label><div class="seg modes" data-set="mode" data-opts="map,street,dutch,hunt,darts,shape,draw,trace,blitz,bet,tour"></div><p class="sub" id="modeDesc"></p></div>
       <div class="field" data-for="tour"><div class="lrow"><label data-i="tourModes"></label><button class="mini" data-all="tourModes" data-i="allOn"></button></div><div class="chips ico" id="tourModes" data-tset="tourModes" role="group"></div></div>
       <div class="field" data-for="tour"><label data-i="tourOrder"></label><div class="seg" data-set="tourOrder" data-opts="mix,cycle,block"></div></div>
       <div class="toggle" data-for="tour"><div class="tl"><label data-i="rounds"></label><small id="tourSplit"></small></div>
@@ -1600,9 +1607,9 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="toggle"><div class="tl"><label data-i="anticheat"></label><small data-i="anticheatSub"></small></div><button class="sw" data-sw="anticheat" aria-label="toggle"></button></div>
       <div class="field" data-for="world tour" data-tm="map street darts shape draw trace"><label data-i="weighting"></label><div class="seg" data-set="weighting" data-opts="uniform,area"></div></div>
       <div class="toggle" data-for="world tour" data-tm="map street darts shape draw trace"><label data-i="smallCountries"></label><button class="sw" data-sw="small" aria-label="toggle"></button></div>
-      <div class="field" data-not="trace blitz"><label data-i="hintCount"></label><div class="seg" data-set="hintCount" data-opts="4,6,8"></div></div>
-      <div class="field" data-not="trace blitz"><label data-i="hintEvery"></label><div class="seg" data-set="hintEvery" data-opts="5,10,15,20" data-suf="s"></div></div>
-      <div class="field" data-for="world tour" data-tm="map street darts shape draw" data-not="trace blitz"><label data-i="hintTypes"></label><div class="chips ico" id="hintChips" role="group"></div></div>
+      <div class="field" data-not="trace blitz bet"><label data-i="hintCount"></label><div class="seg" data-set="hintCount" data-opts="4,6,8"></div></div>
+      <div class="field" data-not="trace blitz bet"><label data-i="hintEvery"></label><div class="seg" data-set="hintEvery" data-opts="5,10,15,20" data-suf="s"></div></div>
+      <div class="field" data-for="world tour" data-tm="map street darts shape draw" data-not="trace blitz bet"><label data-i="hintTypes"></label><div class="chips ico" id="hintChips" role="group"></div></div>
       </div>
     </details>
     <button class="btn pri" id="startBtn"><svg class="ic"><use href="#i-play"/></svg><span id="startTxt"></span></button>
@@ -1658,6 +1665,10 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
       <div class="dcolors" id="drawColors"></div>
       <div class="dtools"><span class="dset" id="drawTools"></span><span class="grow"></span>
         <button class="iconbtn dbtn" id="drawUndo" type="button"><svg class="ic"><use href="#i-undo"/></svg></button><button class="iconbtn dbtn" id="drawClear" type="button"><svg class="ic"><use href="#i-trash"/></svg></button></div>
+    </div>
+    <div class="drawpanel" id="betPanel" hidden>
+      <div class="dtarget"><button class="dref" id="betRef" type="button"></button><div class="htxt"><small id="betAsk"></small><b id="betName"></b></div></div>
+      <div class="betrow"><button class="btn" id="betYes" type="button"></button><button class="btn" id="betNo" type="button"></button></div>
     </div>
     <div class="drawpanel" id="tracePanel" hidden>
       <div class="dtarget"><span class="dref tflag" id="traceFlag"></span><div class="htxt"><small data-i="traceYou"></small><b id="traceName"></b></div></div>
@@ -1929,6 +1940,12 @@ const CONFIG = {
     view: { easy: 1.5, normal: 2.1, hard: 3 }, margin: .08, grid: 240, shift: 3, full: .85, pow: 2, rel: .4, relMin: .3, good: .6, half: .25 },
   // Duel: regels voor precies twee spelers. win: bonus voor wie de ronde wint. rise: de laatste ronde telt zoveel keer, daarvoor loopt het gelijkmatig op vanaf x1 (stappen van step).
   duel: { win: 200, rise: 2, step: .25 },
+  // Wedden (experimenteel, vanaf drie spelers): ms: zo lang heeft de wedder om te kiezen, daarna kiest het spel. x: "wel geraden" en gelijk = x keer de punten van de rader.
+  // "Niet geraden" en gelijk = de punten van de tekenaar. min: een goede inzet levert altijd minstens zoveel op. max: punten van de tekenaar bij een tekening die helemaal klopt.
+  // Gelijkenis: tekening en echte vlag op een raster van grid breed, elke pixel naar de kwastkleuren. near: een kwastkleur telt als goed tot zoveel keer de afstand van de dichtstbijzijnde
+  // (donkerrood mag rood zijn). tol: zoveel pixels mag een rand verschoven zijn. Daarna gaat eraf wat een vel in één kleur al zou halen, zodat een leeg vel 0 is.
+  // full en pow: punten = max x (gelijkenis / full) tot de macht pow, hoogstens max (een wapen in het midden hoef je niet te tekenen). good, half: zo'n gelijkenis telt als goed of half.
+  bet: { ms: 15000, x: 1.5, min: 100, max: 1000, grid: 75, tol: 2, near: 1.35, full: .85, pow: 1.2, good: .6, half: .3 },
   // Sabotage: hand = hoogstens zoveel kaarten. Kaarten komen uit een lader per speler (0 tot 100): vol is een kaart, wat over is schuift door.
   // charge.start: lading bij het begin. charge.lead en charge.last: lading na elke ronde voor de koploper en voor de laatste; ertussen loopt het gelijkmatig.
   // Met 60, 30 en 50: niemand heeft een kaart in ronde 1, de koploper krijgt er om de 3 a 4 rondes een, de laatste om de 2.
@@ -2029,6 +2046,11 @@ const I18N = {
   shape:'Silhouet', md_shape:'Raad het land aan alleen zijn omtrek.',
   draw:'Tekenen', md_draw:'Eén speler tekent een vlag uit het hoofd, de rest raadt het land.', drawYou:'Teken de vlag van', drawYouTour:'Jij tekent. Onderin zie je welke vlag.', drawIs:'{n} tekent een vlag', drawWaitTxt:'{n} gaat tekenen...', drawHere:'Teken hier de vlag',
   drawGot:'{a} van {b} geraden', drawBy:'Tekening van {n}', drawReal:'De echte vlag', drawSolo:'Geen raders, deze ronde silhouet', drawNeed2:'Met één speler wordt elke ronde Silhouet.', drawFull:'Het vel is vol',
+  bet:'Wedden', exp:'experimenteel', md_bet:'Experimenteel, vanaf 3 spelers. Eén speler ziet het land en de vlag en wedt of het land geraden wordt. Daarna tekent een ander de vlag en raadt de rest.',
+  betNeed3:'Wedden kan vanaf 3 spelers.', betRoundsNote:'Het worden {n} rondes, zodat iedereen even vaak wedt, tekent en raadt.', betFew:'Minder dan 3 spelers: deze ronde gewoon Tekenen',
+  betAsk:'Raadt {g} dit land als {d} de vlag tekent?', betAskN:'Raadt minstens de helft dit land als {d} de vlag tekent?', betYes:'Ja, geraden', betNo:'Nee, niet geraden', betY:'wel geraden', betN:'niet geraden',
+  betMine:'Jouw inzet: {v}', betRes:'Inzet: {v}', betByGame:'(door het spel)', betAuto:'Niet gekozen, dus het spel koos voor je.', betSim:'{p}% gelijk',
+  betIs:'{n} wedt op deze ronde', betWaitTxt:'{n} zet in...', betHere:'Kies onderin: wel of niet geraden',
   blitz:'Blitz', md_blitz:'60 seconden. Vlaggen en silhouetten achter elkaar: zoveel mogelijk goed. Fout? Probeer opnieuw of sla over.', bzSkip:'Overslaan', bzWrong:'Niet goed', bzRes:'{a} goed, {b} overgeslagen', bzSub:'{n} vragen in {s} seconden',
   trace:'Grens trekken', md_trace:'Iedereen tekent de grens van hetzelfde land op een lege kaart. Wie het dichtst bij de echte grens zit, wint.', traceYou:'Teken de grens van', traceDone:'Klaar', traceHere:'Trek een lijn rond het land', traceMore:'Eiland? Nog een lus', traceFull:'Genoeg lijnen', traceNeed:'Teken eerst een lus', traceSent:'Ingeleverd', traceMatch:'{p}% raak', traceBest:'Dichtst bij de echte grens', traceNone:'geen tekening', traceReal:'Echte vorm', traceBlind:'Je ziet je lijnen niet',
   drawUndo:'Terug', drawClear:'Wissen', drawRefTip:'De vlag als voorbeeld, tik om te vergroten',
@@ -2105,6 +2127,7 @@ const I18N = {
    <li><b>Toernooi</b>: jij kiest welke modi meedoen, ${CONFIG.tour.min} tot ${CONFIG.tour.max} rondes, de volgorde, continenten en provincies. <b>Oplopend</b> gaat van makkelijk naar moeilijk. Met <b>finale</b> telt de laatste ronde dubbel. Elke ronde telt zoals in zijn eigen modus. Op het eindscherm zie je de punten per modus.</li>
    <li><b>Silhouet</b>: je ziet alleen de omtrek van een land. <b>Makkelijk</b>: noord boven, met lengte en breedtelijnen en een schaal. <b>Normaal</b>: ${CONFIG.shape.rot[0]} tot ${CONFIG.shape.rot[1]} graden gedraaid, kleine eilanden weg. <b>Moeilijk</b>: willekeurig gedraaid, soms gespiegeld, alleen het grootste deel. Punten zoals bij Satelliet.</li>
    <li><b>Tekenen</b>: één speler ziet de naam van een land en tekent de vlag uit het hoofd, met acht kleuren, een kwast, een rechthoek en een rondje. De rest ziet de vlag ontstaan en raadt het land, met hints en punten zoals bij Satelliet: sneller is meer. De hint met de vlag vervalt. Geen letters of cijfers tekenen. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders: hoe minder het raden, hoe minder punten. Raadt minstens ${pc(CONFIG.draw.half)}, dan telt het voor de tekenaar als goed. <b>Makkelijk</b>: de tekenaar ziet de vlag als voorbeeld. <b>Moeilijk</b>: alleen de kwast, geen vormen. Iedereen tekent om de beurt. Met één speler wordt het Silhouet.</li>
+   <li><b>Wedden</b> (experimenteel, vanaf 3 spelers): elke ronde zijn er drie rollen, die doorschuiven. De <b>wedder</b> ziet het land en de vlag en zegt binnen ${CONFIG.bet.ms/1000} seconden of het land geraden wordt. Kiest de wedder niet, dan kiest het spel. Daarna tekent de <b>tekenaar</b> de vlag, met de echte vlag als voorbeeld, en de rest raadt het land, zonder hints. Raders krijgen punten zoals bij Tekenen: sneller is meer. De tekenaar krijgt punten voor hoe goed de tekening op de echte vlag lijkt, tot ${CONFIG.bet.max}. De wedder krijgt alleen punten bij een goede inzet: bij "wel geraden" ${String(CONFIG.bet.x).replace('.', ',')} keer de punten van de rader, bij "niet geraden" de punten van de tekenaar, en altijd minstens ${CONFIG.bet.min}. Met meer raders telt het als geraden als minstens ${pc(CONFIG.draw.half)} het land raadt. De anderen zien de inzet pas bij de uitslag. Makkelijk, normaal en moeilijk bepalen hoe bekend de vlag is: het best, het middelste of het slechtst herkende derde van de vlaggen, volgens de cijfers van de Sporcle-quiz Flags of the World (ruim 14 miljoen keer gespeeld). Het aantal rondes gaat naar boven tot iedereen elke rol even vaak heeft. Valt het aantal spelers onder de 3, dan wordt het gewoon Tekenen.</li>
    <li><b>Blitz</b>: één ronde van ${CONFIG.blitz.ms/1000} seconden. Iedereen krijgt dezelfde rij landen en werkt die in eigen tempo af. Elk goed antwoord is ${CONFIG.blitz.pts} punten, fout kost alleen tijd, overslaan mag. <b>Makkelijk</b>: vlaggen. <b>Normaal</b>: vlaggen en silhouetten door elkaar. <b>Moeilijk</b>: gedraaide silhouetten.</li>
    <li><b>Grens trekken</b>: iedereen ziet dezelfde landnaam en een lege kaart van de omgeving: land en zee, zonder grenzen. Teken de grens van het land op de goede plek. Elke lus is een eigen vlak, dus eilanden teken je los. De host meet de overlap met het echte land: plek en grootte tellen dus mee. Zestig procent van je punten komt uit je eigen overlap, veertig procent uit hoe dicht je bij de beste tekening van de ronde zit. Geen hints en geen tijdbonus. Klaar zet je tekening vast, anders telt hij bij het einde van de tijd. <b>Makkelijk</b>: grote landen, kaart dicht op het land. <b>Moeilijk</b>: ook kleine landen, een veel ruimere kaart. Landen zonder landgrens doen niet mee.</li>
    <li><b>Sabotage</b> zet de host aan in de lobby, vanaf 2 spelers. Kaarten komen uit je lader, het lege kaartje naast je hand. Die begint op ${CONFIG.sab.charge.start}% en krijgt er na elke ronde ${CONFIG.sab.charge.lead} tot ${CONFIG.sab.charge.last}% bij: wie achter staat het meest. Vol is een nieuwe kaart, hoogstens ${CONFIG.sab.hand} in je hand. Je speelt hoogstens één kaart per ronde. <b>Blackout</b>: het doelwit ziet de kaart niet meer. <b>Delusion</b>: de hele volgende ronde gaan de hints van het doelwit over een ander land, en dat krijgt het doelwit niet te horen. Het komt pas uit op het uitslagscherm. <b>Plunder</b>: je kaapt ${CONFIG.sab.loot}% van de punten die het doelwit die ronde haalt, ook als het al geantwoord heeft. Blackout en Plunder werken meteen, of de hele volgende ronde als je ze op het uitslagscherm speelt. Elke kaart bestaat in drie varianten: een willekeurige speler, een speler die jij kiest, of iedereen. Wie achter staat krijgt vaker een sterke variant. De tekenaar is niet te raken.</li>
@@ -2158,6 +2181,11 @@ const I18N = {
   shape:'Silhouette', md_shape:'Guess the country from its outline alone.',
   draw:'Draw', md_draw:'One player draws a flag from memory, the rest guess the country.', drawYou:'Draw the flag of', drawYouTour:'You draw. The flag to draw is at the bottom.', drawIs:'{n} is drawing a flag', drawWaitTxt:'{n} is about to draw...', drawHere:'Draw the flag here',
   drawGot:'{a} of {b} guessed', drawBy:'Drawing by {n}', drawReal:'The real flag', drawSolo:'No one to guess, silhouette this round', drawNeed2:'With one player every round becomes Silhouette.', drawFull:'The sheet is full',
+  bet:'Bet', exp:'experimental', md_bet:'Experimental, from 3 players. One player sees the country and its flag and bets on whether the country will be guessed. Then someone else draws the flag and the rest guess.',
+  betNeed3:'Bet needs at least 3 players.', betRoundsNote:'It will be {n} rounds, so everyone bets, draws and guesses equally often.', betFew:'Fewer than 3 players: plain Draw this round',
+  betAsk:'Will {g} guess this country when {d} draws the flag?', betAskN:'Will at least half guess this country when {d} draws the flag?', betYes:'Yes, guessed', betNo:'No, not guessed', betY:'guessed', betN:'not guessed',
+  betMine:'Your bet: {v}', betRes:'Bet: {v}', betByGame:'(by the game)', betAuto:'You did not choose, so the game chose for you.', betSim:'{p}% alike',
+  betIs:'{n} is betting on this round', betWaitTxt:'{n} is placing a bet...', betHere:'Choose below: guessed or not',
   blitz:'Blitz', md_blitz:'60 seconds. Flags and silhouettes in a row: get as many right as you can. Wrong? Try again or skip.', bzSkip:'Skip', bzWrong:'Not right', bzRes:'{a} right, {b} skipped', bzSub:'{n} questions in {s} seconds',
   trace:'Outline', md_trace:'Everyone draws the border of the same country on an empty map. Whoever gets closest to the real border wins.', traceYou:'Draw the border of', traceDone:'Done', traceHere:'Draw a line around the country', traceMore:'Island? Another loop', traceFull:'That is enough lines', traceNeed:'Draw a loop first', traceSent:'Handed in', traceMatch:'{p}% match', traceBest:'Closest to the real border', traceNone:'no drawing', traceReal:'Real shape', traceBlind:'You cannot see your lines',
   drawUndo:'Undo', drawClear:'Clear', drawRefTip:'The flag as an example, tap to enlarge',
@@ -2234,6 +2262,7 @@ const I18N = {
    <li><b>Tournament</b>: you pick which modes take part, ${CONFIG.tour.min} to ${CONFIG.tour.max} rounds, the order, continents and provinces. <b>Rising</b> goes from easy to hard. With the <b>final</b> on, the last round counts double. Each round scores as in its own mode. The final screen shows points per mode.</li>
    <li><b>Silhouette</b>: you only see the outline of a country. <b>Easy</b>: north up, with grid lines and a scale. <b>Normal</b>: rotated ${CONFIG.shape.rot[0]} to ${CONFIG.shape.rot[1]} degrees, small islands left out. <b>Hard</b>: random rotation, sometimes mirrored, only the largest part. Points work as in Satellite.</li>
    <li><b>Draw</b>: one player sees the name of a country and draws its flag from memory, with eight colors, a brush, a rectangle and a circle. The others watch the flag appear and guess the country, with hints and points as in Satellite: faster is more. The flag hint is left out. No letters or numbers. The drawer gets ${pc(CONFIG.draw.share)} of the average of the guessers: the fewer get it, the fewer points. If at least ${pc(CONFIG.draw.half)} get it, it counts as correct for the drawer. <b>Easy</b>: the drawer sees the flag as an example. <b>Hard</b>: brush only, no shapes. Everyone takes turns. With one player it becomes Silhouette.</li>
+   <li><b>Bet</b> (experimental, from 3 players): every round has three roles, which rotate. The <b>bettor</b> sees the country and its flag and has ${CONFIG.bet.ms/1000} seconds to say whether the country will be guessed. If the bettor does not choose, the game does. Then the <b>drawer</b> draws the flag, with the real flag as an example, and the rest guess the country, without hints. Guessers score as in Draw: faster is more. The drawer scores for how closely the drawing matches the real flag, up to ${CONFIG.bet.max}. The bettor only scores when the bet is right: for "guessed" ${CONFIG.bet.x} times the guesser's points, for "not guessed" the drawer's points, and always at least ${CONFIG.bet.min}. With more guessers it counts as guessed if at least ${pc(CONFIG.draw.half)} get the country. The others only see the bet on the result screen. Easy, normal and hard set how well known the flag is: the best, middle or worst recognised third of all flags, from the statistics of the Sporcle quiz Flags of the World (played over 14 million times). The number of rounds is rounded up until everyone has each role equally often. If fewer than 3 players are left, it becomes plain Draw.</li>
    <li><b>Blitz</b>: one round of ${CONFIG.blitz.ms/1000} seconds. Everyone gets the same row of countries and works through it at their own pace. Each right answer is ${CONFIG.blitz.pts} points, wrong only costs time, skipping is allowed. <b>Easy</b>: flags. <b>Normal</b>: flags and silhouettes mixed. <b>Hard</b>: rotated silhouettes.</li>
    <li><b>Outline</b>: everyone sees the same country name and an empty map of the region: land and sea, no borders. Draw the border of the country in the right place. Each loop is its own area, so draw islands separately. The host measures the overlap with the real country, so position and size count. Sixty percent of your points come from your own overlap, forty percent from how close you are to the best drawing of the round. No hints and no time bonus. Done locks your drawing, otherwise it counts when time runs out. <b>Easy</b>: large countries, map close to the country. <b>Hard</b>: small countries too, a much wider map. Countries without a land border are left out.</li>
    <li><b>Sabotage</b> is switched on by the host in the lobby, from 2 players. Cards come from your charger, the empty card next to your hand. It starts at ${CONFIG.sab.charge.start}% and gains ${CONFIG.sab.charge.lead} to ${CONFIG.sab.charge.last}% after every round: most for whoever is behind. Full means a new card, with at most ${CONFIG.sab.hand} in your hand. You play at most one card per round. <b>Blackout</b>: the target can no longer see the map. <b>Delusion</b>: for the whole next round the hints of the target are about a different country, and they are not told. It only comes out on the results screen. <b>Plunder</b>: you steal ${CONFIG.sab.loot}% of the points the target scores that round, even if they already answered. Blackout and Plunder work right away, or for the whole next round when you play them on the results screen. Every card comes in three variants: a random player, a player you pick, or everyone. Players who are behind get the strong variants more often. The drawer cannot be hit.</li>
@@ -3315,7 +3344,11 @@ let drawPtr = null, drawTimer = 0, drawRaf = 0, drawInv = null;
 const drawPen = { c:0, t:'w1' };   // gekozen kleur en gereedschap, blijft staan tussen rondes
 const okInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const drawMe = r => !!(r && r.draw && r.draw.by === me.id);
-const iDraw = () => !!(S && S.phase === 'round' && drawMe(S.round) && DR && DR.roundId === S.round.id);
+const iDraw = () => !!(S && S.phase === 'round' && drawMe(S.round) && !betOpen(S.round) && DR && DR.roundId === S.round.id);
+// Wedden: de wedder (r.bet.by) raadt net als de tekenaar niet mee. Zolang de inzet open is, staat de ronde stil.
+const betMe = r => !!(r && r.bet && r.bet.by === me.id);
+const betOpen = r => !!(r && r.bet && !r.bet.pick);
+const offGuess = (r, id) => !!(r && ((r.draw && r.draw.by === id) || (r.bet && r.bet.by === id)));
 // Moeilijk: alleen de kwast. Stond er nog een vorm gekozen, dan wordt dat de gewone kwast.
 const drawTool = r => r && r.draw && r.draw.brush && drawPen.t[0] !== 'w' ? 'w1' : drawPen.t;
 // Alles wat over het netwerk binnenkomt opnieuw opbouwen: alleen gehele getallen binnen het vel, niets extra.
@@ -3388,7 +3421,8 @@ function drawPaint(){
   }
   while (kids.length > st.length) g.lastChild.remove();
   const r = S && S.round, dp = r && r.draw && playerById(r.draw.by);
-  $('#drawWait').textContent = st.length || !dp ? '' : drawMe(r) ? t('drawHere') : t('drawWaitTxt', { n: dp.name });
+  const bp = betOpen(r) && playerById(r.bet.by);
+  $('#drawWait').textContent = st.length || !dp ? '' : bp ? (betMe(r) ? t('betHere') : t('betWaitTxt', { n: bp.name })) : drawMe(r) ? t('drawHere') : t('drawWaitTxt', { n: dp.name });
   $('#drawUndo').disabled = !undo; $('#drawClear').disabled = !st.length;
 }
 const drawSoon = () => { if (!drawRaf) drawRaf = requestAnimationFrame(drawPaint); };
@@ -3458,7 +3492,8 @@ function showDraw(r){
 function drawHud(r){
   const mine = drawMe(r), dp = playerById(r.draw.by), tag = $('#drawTag'), tools = $('#drawPanel');
   tag.hidden = mine;
-  if (!mine) tag.innerHTML = `${dp ? avaHtml(dp, 'xs') : ''}<span>${esc(t('drawIs', { n: dp ? dp.name : '?' }))}</span>`;
+  const bp = betOpen(r) && playerById(r.bet.by);
+  if (!mine) tag.innerHTML = bp ? `${avaHtml(bp, 'xs')}<span>${esc(t('betIs', { n: bp.name }))}</span>` : `${dp ? avaHtml(dp, 'xs') : ''}<span>${esc(t('drawIs', { n: dp ? dp.name : '?' }))}</span>`;
   else if (tools.dataset.k !== r.id + lang){
     tools.dataset.k = r.id + lang;
     $('#drawName').textContent = plain(cname(DR ? DR.code : countryAt(r.lat, r.lng)));
@@ -3525,6 +3560,84 @@ function drawHud(r){
   // Ctrl+Z of Cmd+Z is terug.
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && iDraw() && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); drawOp({ u:1 }); } });
 }
+
+/* ================= WEDDEN (experimenteel) ================= */
+// Vanaf drie spelers. Elke ronde drie rollen, die doorschuiven: de wedder ziet het land en de vlag en zegt of het land geraden wordt,
+// de tekenaar tekent de vlag (met de echte vlag als voorbeeld) en de rest raadt, zonder hints. Het is een tekenronde (r.draw) met een inzet erbij (r.bet).
+// r.bet: { by, pick ('y' = wel geraden, 'n' = niet geraden, leeg = nog open), auto (het spel koos) }, met endAt bij de host en leftMs in de snapshot.
+// Zolang de inzet open is, staat de ronde stil: niemand tekent of raadt, en de klok van de ronde begint pas daarna.
+// De inzet staat in de gewone snapshot, net als het antwoord: het scherm laat hem pas bij de uitslag aan de anderen zien.
+//
+// Hoe bekend een vlag is: het deel goede antwoorden per land in de Sporcle-quiz "Flags of the World",
+// https://www.sporcle.com/games/g/worldflags/results (197 landen, 14,2 miljoen keer gespeeld, gemiddeld 62% goed, cijfers van 20 juli 2026).
+// Per land de code en het promillage goed: JP859 is Japan met 85,9% (de bekendste vlag), GW448 is Guinee-Bissau met 44,8% (de minst bekende).
+// Makkelijk, normaal en moeilijk zijn het best, het middelste en het slechtst herkende derde. Gebieden zonder cijfer doen niet mee.
+const FLAG_KNOWN = Object.fromEntries(('JP859 CA858 BR854 KR853 US853 GB850 IN846 CN843 DE843 ES839 FR838 CH834 AR833 TR832 GR831 SE831 AU830 IT829 IL829 MX827 ZA827 IE827 UA818 JM817 FI817 NP812 PL811 NO811 SA807 RU804 PT803 NZ802 BE801 KP797 QA796 DK790 GE787 PK787 VN785 CY783 NG782 EG779 AL777 IS775 HR772 LB770 MA769 BD767 NL763 LK760 KE758 IR756 TH755 IQ753 CL750 ID746 VA745 RO744 UY743 SK740 MK738 MY736 CZ730 CO729 AT729 PA728 VE726 EE723 CU722 BT718 PH718 CI716 SI716 RS715 SG714 KH711 PS710 SO702 BB701 HU700 TN698 DZ696 AF696 LU696 XK691 LV689 FJ688 AE688 MC688 UG686 KZ686 SC682 MT680 PE679 BH674 MN672 JO672 AO672 LA671 EC669 GH667 DO665 TW663 NE662 BG657 BA656 BY656 TD654 ET652 HN649 SM645 UZ641 ME637 BS631 LR629 SN626 CR625 KW623 HT621 MD620 LC619 AD619 AM619 YE617 SY617 TM615 AZ612 PG609 CM605 FM604 CD604 MV603 GT602 BW601 ZW600 LT598 TT597 OM596 LI595 PY594 BN589 MM588 SD587 NI586 MG586 SV585 KG585 PW582 SZ579 TO577 ZM576 LS575 DM573 MZ572 CF570 CV566 KI562 LY559 SS557 MH551 MW547 TZ547 WS547 BZ544 TJ534 BI533 ML533 BO529 TG529 TV529 VC526 GD526 BF525 TL525 SR524 DJ521 GY519 ER517 BJ515 GA513 AG513 SL512 MR507 RW501 MU500 KM493 NR493 VU486 SB485 KN476 GN476 NA472 ST472 GQ471 GM469 CG460 GW448').split(' ').map(x => [x.slice(0, 2), +x.slice(2) / 10]));
+const FLAG_RANK = Object.keys(FLAG_KNOWN).sort((a, b) => FLAG_KNOWN[b] - FLAG_KNOWN[a]);
+const betTier = code => { const i = FLAG_RANK.indexOf(code); return i < 0 ? null : ['easy', 'normal', 'hard'][Math.min(2, Math.floor(i * 3 / FLAG_RANK.length))]; };
+// Aantal rondes: naar boven afgerond op een veelvoud van het aantal spelers, zodat iedereen elke rol even vaak heeft.
+const betRounds = (rounds, n) => Math.ceil(rounds / n) * n;
+// Gelijkenis tussen de tekening en de echte vlag (alleen de host rekent). Beide gaan naar een klein raster, elke pixel naar de acht kwastkleuren.
+// Kleuren vergelijken in CIELAB, dat volgt wat het oog ziet. Helderheid telt half: het marineblauw van een echte vlag hoort bij de blauwe kwast, niet bij zwart.
+function betLab(r, g, b){
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, f = v => v > .008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+  const R = lin(r), G = lin(g), B = lin(b), x = f((.4124*R + .3576*G + .1805*B) / .9505), y = f(.2126*R + .7152*G + .0722*B), z = f((.0193*R + .1192*G + .9505*B) / 1.089);
+  return [(116*y - 16) / 2, 500*(x - y), 200*(y - z)];
+}
+const BET_PAL = DRAW_HEX.map(h => betLab(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))));
+const betDist = (r, g, b, q) => { const p = betLab(r, g, b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+// Welke kwastkleuren bij deze pixel passen, als bits. near 1: alleen de dichtstbijzijnde.
+function betBits(d, i, near){
+  const ds = BET_PAL.map(q => betDist(d[i], d[i+1], d[i+2], q)), lim = Math.min(...ds) * near + (near > 1 ? 10 : 0);
+  return ds.reduce((a, x, k) => x <= lim ? a | 1 << k : a, 0);
+}
+const betGrid = () => [CONFIG.bet.grid, Math.round(CONFIG.bet.grid * CONFIG.draw.h / CONFIG.draw.w)];
+function betCanvas(){
+  const [w, h] = betGrid(), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently:true });
+  cx.fillStyle = DRAW_HEX[1]; cx.fillRect(0, 0, w, h);
+  return cx;
+}
+// De echte vlag, uitgerekt naar het vel. Per pixel: de kleuren die daar of binnen tol pixels goed zijn. Laden duurt even, dus de host begint bij de start van de ronde.
+// Lukt het laden of het uitlezen niet, dan blijft mask leeg en krijgt de tekenaar punten zoals bij Tekenen (zie betScores).
+let BF = null;
+function betMask(d, w, h){
+  const T = CONFIG.bet.tol, own = new Uint8Array(w*h), m = new Uint8Array(w*h);
+  for (let i = 0; i < w*h; i++) own[i] = betBits(d, i*4, CONFIG.bet.near);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    let b = 0;
+    for (let v = Math.max(0, y-T); v <= Math.min(h-1, y+T); v++) for (let u = Math.max(0, x-T); u <= Math.min(w-1, x+T); u++) b |= own[v*w + u];
+    m[y*w + x] = b;
+  }
+  return m;
+}
+function betFlag(code){
+  if (BF && BF.code === code) return;
+  const f = BF = { code, mask:null }, img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => { try { const [w, h] = betGrid(), cx = betCanvas(); cx.drawImage(img, 0, 0, w, h); f.mask = betMask(cx.getImageData(0, 0, w, h).data, w, h); } catch(e){} };
+  img.src = `https://flagcdn.com/w320/${code.toLowerCase()}.png`;
+}
+// 0 tot 1: het deel van het vel waar de tekening een passende kleur heeft, min wat een vel in één kleur al zou halen. Niet te berekenen: null.
+function betSim(mask, ops){
+  if (!mask) return null;
+  try {
+    const [w, h] = betGrid(), cx = betCanvas(), N = w*h, fill = new Array(BET_PAL.length).fill(0);
+    cx.scale(w / CONFIG.draw.w, h / CONFIG.draw.h); cx.lineCap = cx.lineJoin = 'round';
+    for (const x of drawStrokes(ops).st){
+      cx.fillStyle = cx.strokeStyle = DRAW_HEX[x.c];
+      if (x.r) cx.fillRect(x.r[0], x.r[1], x.r[2] - x.r[0], x.r[3] - x.r[1]);
+      else if (x.o){ cx.beginPath(); cx.arc(x.o[0], x.o[1], x.o[2], 0, 2*Math.PI); cx.fill(); }
+      else { cx.lineWidth = DRAW_W[x.w]; cx.stroke(new Path2D(strokeD(x.p))); }
+    }
+    const d = cx.getImageData(0, 0, w, h).data;
+    let hit = 0;
+    for (let i = 0; i < N; i++){ if (mask[i] & betBits(d, i*4, 1)) hit++; for (let k = 0; k < fill.length; k++) if (mask[i] >> k & 1) fill[k]++; }
+    const base = Math.max(...fill) / N;
+    return Math.max(0, Math.min(1, (hit / N - base) / Math.max(.03, 1 - base)));
+  } catch(e){ return null; }
+}
+
 
 /* ================= GRENS TREKKEN ================= */
 // Iedereen tekent de grens van hetzelfde land op een lege kaart: land en zee rond het land, zonder grenzen. Een tekening is een lijst lussen
@@ -4037,9 +4150,9 @@ const DEFAULT_SETTINGS = { mode:'map', rounds:5, roundTime:60, hintEvery:10, hin
   tourModes:[...TOUR_MODES], tourConts:[...CONTS], tourProvs:[...PROV], tourRounds:CONFIG.tour.rounds, tourOrder:'mix', tourDiff:'normal', tourFinal:true };
 // Lijsten die je in een toernooi aan- en uitzet. solo: tik vanuit "alles aan" kiest alleen die ene.
 const TOUR_SETS = { tourModes:{ all:TOUR_MODES, name:m => t(m) }, tourConts:{ all:CONTS, name:c => t(c), solo:true }, tourProvs:{ all:PROV, name:p => t('p'+p), solo:true } };
-const roundsOf = s => s.mode === 'blitz' ? 1 : s.mode === 'tour' ? s.tourRounds || CONFIG.tour.rounds : s.rounds;
+const roundsOf = s => s.mode === 'blitz' ? 1 : s.mode === 'tour' ? s.tourRounds || CONFIG.tour.rounds : s.mode === 'bet' && s.betRounds ? s.betRounds : s.rounds;   // betRounds: zet de host bij de start van Wedden
 // Toegestane waarden per instelling. Een OP stuurt instellingen over het netwerk, dus alles wat hier niet in staat wordt genegeerd.
-const SETTING_OPTS = { mode:['map','street','dutch','hunt','darts','shape','draw','trace','blitz','tour'], tourOrder:['mix','cycle','block'], tourDiff:['easy','normal','hard','rise'], nlPlaces:['all','big','towns'], nlView:['sat','photo'], rounds:[5,10,15], roundTime:[30,60,90],
+const SETTING_OPTS = { mode:['map','street','dutch','hunt','darts','shape','draw','trace','blitz','bet','tour'], tourOrder:['mix','cycle','block'], tourDiff:['easy','normal','hard','rise'], nlPlaces:['all','big','towns'], nlView:['sat','photo'], rounds:[5,10,15], roundTime:[30,60,90],
   difficulty:['easy','normal','hard'], continent:['ALL','EU','AM','AS','OC','AF'], weighting:['uniform','area'], hintCount:[4,6,8], hintEvery:[5,10,15,20], sabFreq:['sabLots','sabLess'] };
 function cleanSettings(p){
   const out = {};
@@ -4523,6 +4636,8 @@ function becomeHost(oldHostPeer){
     const moreHints = r.hunt ? huntHintKeys(r.hunt, r.hintTotal) : chooseHints(code, r.hintTotal, snap.settings.hintGroups, r.continent, drawSkip(r), r.difficulty);
     H.round = { ...r, code, pins: {}, hintKeys: [...r.hints.map(h=>h.k), ...moreHints.filter(k=>!r.hints.some(h=>h.k===k))].slice(0, r.hintTotal),
       startAt: now() - elapsed, answers: {}, order: 0, forced: r.hints.length, wants: {}, skips: {} };
+    // Wedden: een open inzet loopt door met de tijd die er nog was, en de nieuwe host laadt de echte vlag voor de gelijkenis.
+    if (r.bet){ if (!r.bet.pick) H.round.bet = { ...r.bet, endAt: now() + Math.max(0, (r.bet.leftMs || 0) - (now() - recvAt)) }; betFlag(code); }
     if (myAnswer && myAnswer.roundId === r.id) H.round.answers[me.id] = { ...myAnswer, ms: Math.round(r.durationMs*(1-myAnswer.frac)), order: H.round.order++ };
     else if (HS && HS.pin && HS.roundId === r.id) H.round.pins[me.id] = { pin:HS.pin, scans:r.hunt.scans-HS.left };
     else if (DS && DS.pin && DS.roundId === r.id) H.round.pins[me.id] = { pin:DS.pin, dbl:DS.dbl };
@@ -4583,6 +4698,7 @@ function hostHandle(msg, peerId){
     case 'settings': {
       if (H.phase !== 'lobby' || !isOp(peerId)) return;
       const clean = cleanSettings(p);
+      if (clean.mode === 'bet' && H.settings.mode !== 'bet' && connectedPlayers().length < 3) delete clean.mode;   // Wedden: pas vanaf drie spelers
       if (!Object.keys(clean).length) return;
       H.settings = { ...H.settings, ...clean };
       if (peerId === selfId) { try { store.set('lr_settings', JSON.stringify(H.settings)); } catch(e){} }   // een OP overschrijft de opgeslagen keuze van de host niet
@@ -4612,8 +4728,15 @@ function hostHandle(msg, peerId){
       break;
     }
     case 'card': sabPlay(player, p); break;
+    case 'bet': {
+      // Alleen de wedder, één keer, zolang de inzet open is.
+      const r = H.round;
+      if (!player || H.phase !== 'round' || !r || !r.bet || r.bet.pick || p.roundId !== r.id || r.bet.by !== player.id || (p.pick !== 'y' && p.pick !== 'n')) return;
+      betClose(p.pick, false); break;
+    }
     case 'start':
       if (H.phase === 'lobby' ? !isOp(peerId) : peerId !== selfId) return;
+      if (H.phase === 'lobby' && H.settings.mode === 'bet' && connectedPlayers().length < 3){ if (peerId === selfId) toast(t('betNeed3')); return; }
       if (H.phase === 'result' && fastOpen()) return;   // eerst de snelle ronde afmaken
       if (H.phase === 'lobby' || H.phase === 'result') nextRound(); break;
     case 'op': {
@@ -4630,7 +4753,7 @@ function hostHandle(msg, peerId){
     case 'answer': {
       if (!player || H.phase !== 'round' || !H.round || p.roundId !== H.round.id || H.finding) return;   // finding: de ronde wordt net vervangen door een andere foto
       if (H.round.answers[player.id]) return;  // eerste telt
-      if (H.round.draw && H.round.draw.by === player.id) return;   // de tekenaar raadt niet
+      if (offGuess(H.round, player.id) || betOpen(H.round)) return;   // de tekenaar en de wedder raden niet, en niemand raadt voor de inzet er is
       const tr = H.round.trace ? traceClean(p.tr) : null;
       if (H.round.trace ? !(tr && tr.length) : H.round.hunt ? !huntValidPin(p.pin) : H.round.darts ? !dartValidPin(p.pin) : !own(isNL({ mode: H.round.mode }) ? CITIES : COUNTRIES, p.code)) return;
       // lagF: de vertraging die we compenseren, als deel van de ronde.
@@ -4660,6 +4783,7 @@ function hostHandle(msg, peerId){
     case 'rematch':
       if (peerId !== selfId) return;
       H.phase = 'lobby'; H.roundN = 0; H.used = []; H.result = null; H.final = null; H.round = null; H.huntUsed = []; H.huntPre = null; H.plan = null; H.cfg = null; H.ev = [];
+      delete H.settings.betRounds;
       H.players = H.players.filter(x=>x.connected);
       H.players.forEach(x=>Object.assign(x,{score:0,correct:0,best:0,fastest:null,stk:0,bm:null,drew:0,drewAt:0,cards:[],fx:[],played:0,sp:0,sh:0,ch:CONFIG.sab.charge.start,ac:0,acMs:0,acN:0}));
       broadcast(); break;
@@ -4710,12 +4834,20 @@ async function nextRound(){
   const h = H;
   clearTimeout(h.autoNext);
   if (h.finding) return;
+  // Wedden: bij de start het aantal rondes vastleggen, afgerond op een veelvoud van het aantal spelers.
+  if (h.roundN === 0 && !h.redo){
+    const { betRounds:_, ...rest } = h.settings, np = connectedPlayers().length;
+    h.settings = rest.mode === 'bet' && np >= 3 ? { ...rest, betRounds: betRounds(rest.rounds, np) } : rest;
+  }
   if (h.roundN >= roundsOf(h.settings)) return finish();
-  const s = roundCfg(h);
+  let s = roundCfg(h);
   if (s.mode === 'blitz') return blitzRound(s);
   let loc = null;
+  // Wedden vraagt drie spelers. Vallen er spelers weg, dan is het een gewone tekenronde (of met één speler een silhouet).
+  const roles = s.mode === 'bet' ? betRoles() : null;
+  if (s.mode === 'bet' && !roles){ s = { ...s, mode:'draw' }; toast(t('betFew')); }
   // Tekenen vraagt twee spelers. Alleen wordt het een silhouet: hetzelfde soort ronde, zonder tekenaar.
-  const drawer = s.mode === 'draw' ? pickDrawer() : null;
+  const drawer = roles ? roles.drawer : s.mode === 'draw' ? pickDrawer() : null, bettor = roles ? roles.bettor : null;
   const nl = isNL(s), hunt = s.mode === 'hunt', darts = s.mode === 'darts', shape = s.mode === 'shape' || (s.mode === 'draw' && !drawer), trace = s.mode === 'trace';
   if (s.mode === 'draw' && !drawer) toast(t('drawSolo'));
   const photoMode = s.mode === 'street' || ((s.mode === 'dutch' || darts) && s.nlView === 'photo');
@@ -4726,7 +4858,7 @@ async function nextRound(){
     if (H !== h) return;  // host is tijdens het zoeken vertrokken
     if (!loc) toast(t(hunt ? 'noArea' : 'noPhoto'));
   }
-  loc = loc || (nl ? nlLocation(s, H.used) : trace ? shapeLocation(s, H.used, traceOk(s.difficulty)) : shape || drawer ? shapeLocation(s, H.used) : randomLocation(s, H.used));
+  loc = loc || (nl ? nlLocation(s, H.used) : trace ? shapeLocation(s, H.used, traceOk(s.difficulty)) : bettor ? shapeLocation(s, H.used, c => betTier(c) === s.difficulty) : shape || drawer ? shapeLocation(s, H.used) : randomLocation(s, H.used));
   if (!loc) return finish();
   // Geen straatdata of foto: de ronde telt als wat er echt gespeeld wordt.
   const mode = hunt && !loc.hunt ? 'dutch' : s.mode === 'street' && !loc.photo ? 'map' : s.mode === 'draw' && !drawer ? 'shape' : s.mode;
@@ -4736,8 +4868,8 @@ async function nextRound(){
   const total = roundsOf(H.settings), final = H.settings.mode === 'tour' && !!H.settings.tourFinal && total > 1 && H.roundN === total;
   const durationMs = H.settings.roundTime*1000, hintIntervalMs = H.settings.hintEvery*1000;
   const wanted = Math.min(H.settings.hintCount || 6, Math.max(2, Math.ceil(durationMs / hintIntervalMs)));
-  // Grens trekken: geen hints, de naam staat al op het vel.
-  const hintKeys = trace ? [] : loc.hunt ? huntHintKeys(loc.hunt, wanted) : chooseHints(loc.code, wanted, H.settings.hintGroups, s.continent, drawer ? ['flag'] : null, s.difficulty), hintTotal = hintKeys.length;
+  // Grens trekken: geen hints, de naam staat al op het vel. Wedden: ook geen hints, het gaat erom of de rader de vlag herkent.
+  const hintKeys = trace || bettor ? [] : loc.hunt ? huntHintKeys(loc.hunt, wanted) : chooseHints(loc.code, wanted, H.settings.hintGroups, s.continent, drawer ? ['flag'] : null, s.difficulty), hintTotal = hintKeys.length;
   // Sabotage: bij de eerste ronde begint iedereen met een lege hand en een deels gevulde lader. Niet opnieuw als die ronde overnieuw begint (andere foto).
   if (sabOn(H.settings) && H.roundN === 1 && !H.redo){
     for (const p of H.players) Object.assign(p, { cards:[], fx:[], played:0, sp:0, sh:0, ch:CONFIG.sab.charge.start });
@@ -4746,7 +4878,9 @@ async function nextRound(){
   H.round = { id: Math.random().toString(36).slice(2,9), n: H.roundN, mode, continent: s.continent, final, lat: loc.lat, lng: loc.lng, code: loc.code, photo: loc.photo || null,
     hunt: loc.hunt || null, darts, pins: {}, shape: shape ? shapeSpec(s.difficulty) : null, trace: trace ? traceSpec(s.difficulty, loc.code) : null, duel: duelStake(H.roundN, total),
     // Tekenaar: makkelijk met de echte vlag als voorbeeld, moeilijk alleen de kwast (geen rechthoek of rondje).
-    draw: drawer ? { by:drawer.id, ref:s.difficulty === 'easy', brush:s.difficulty === 'hard' } : null,
+    // Wedden: de tekenaar ziet altijd de echte vlag en heeft alle gereedschap. Moeilijkheid zit daar in hoe bekend de vlag is.
+    draw: drawer ? { by:drawer.id, ref:!!bettor || s.difficulty === 'easy', brush:!bettor && s.difficulty === 'hard' } : null,
+    bet: bettor ? { by:bettor.id, pick:null, auto:false, endAt: now() + CONFIG.bet.ms } : null,
     ring: loc.hunt || shape || drawer || trace ? 0 : +ringKm(loc.code, loc.lat, loc.lng).toFixed(3),
     zoom: loc.hunt ? 14 : (nl ? CONFIG.nl.zoom : CONFIG.zoom)[s.difficulty], pan: loc.hunt ? 1 : shape || drawer || trace ? 0 : (nl ? CONFIG.nl.pan : CONFIG.pan)[s.difficulty], difficulty: s.difficulty,
     durationMs, hintIntervalMs, hintTotal, hintKeys, hints: [], startAt: now(), answers: {}, order: 0, forced: 0, wants: {}, skips: {}, redo: !!H.redo };
@@ -4754,12 +4888,25 @@ async function nextRound(){
   H.phase = 'round'; H.result = null;
   // Sabotage die op deze ronde wachtte. Wie tekent raadt niet: bij die speler wacht het een ronde langer.
   // Grens trekken heeft geen hints: Delusion wacht daar op de volgende ronde met hints.
-  for (const p of H.players) if (p.fx && p.fx.length && !(drawer && drawer.id === p.id)){
+  for (const p of H.players) if (p.fx && p.fx.length && !offGuess(H.round, p.id)){
     const now_ = trace ? p.fx.filter(e => e.k !== 'de') : p.fx;
     for (const e of now_) sabApply(H.round, p, e, s);
     p.fx = p.fx.filter(e => !now_.includes(e));
   }
+  if (bettor) betFlag(H.round.code);   // de echte vlag alvast laden, voor de gelijkenis aan het einde
   releaseHints(); broadcast();
+}
+// Wedden: rollen schuiven elke ronde één plek door, op volgorde van binnenkomst. Wie wedt, tekent de ronde erna. Minder dan drie spelers: geen rollen.
+function betRoles(){
+  const cp = connectedPlayers().slice().sort((a, b) => a.joinIdx - b.joinIdx), n = cp.length;
+  return n < 3 ? null : { bettor: cp[H.roundN % n], drawer: cp[(H.roundN + 1) % n] };
+}
+// De inzet staat (auto: het spel koos, omdat de wedder niet op tijd was). Nu pas begint de klok van de ronde.
+function betClose(pick, auto){
+  const r = H.round; if (!r || !r.bet || r.bet.pick) return;
+  r.bet = { by: r.bet.by, pick, auto: !!auto };
+  r.startAt = now();
+  broadcast();
 }
 function releaseHints(){
   const r = H.round, el = now() - r.startAt;
@@ -4797,7 +4944,7 @@ function graceEnd(){
   return true;
 }
 // Wie raadt: iedereen behalve de tekenaar. Telt voor "iedereen klaar" en "hint nu".
-const guessers = () => connectedPlayers().filter(p => !(H.round && H.round.draw && p.id === H.round.draw.by));
+const guessers = () => connectedPlayers().filter(p => !offGuess(H.round, p.id));
 // Tekenaar: wie het minst tekende, dan wie het langst geleden tekende, dan wie het eerst joinde. Minder dan twee spelers: niemand.
 function pickDrawer(){
   const cp = connectedPlayers();
@@ -4833,7 +4980,7 @@ function checkWants(){
 }
 // Iedereen heeft geantwoord: dan hoeft de ronde niet uit te lopen.
 function checkAllAnswered(){
-  if (H.phase !== 'round' || !H.round || H.finding) return false;
+  if (H.phase !== 'round' || !H.round || H.finding || betOpen(H.round)) return false;
   const r = H.round, cp = guessers();
   if (cp.length && cp.every(p => r.answers[p.id] && !r.answers[p.id].verify)) { endRound(); return true; }
   return false;
@@ -4852,6 +4999,8 @@ function startHostLoop(){
     if (H.phase === 'result' && fastOpen() && H.fast && now() >= H.fast.endAt) return fastEnd();
     if (now() - (H.lastBeat||0) > 3000) { H.lastBeat = now(); broadcast(); return; }
     if (H.phase !== 'round' || !H.round || H.finding) return;
+    // Wedden: de ronde wacht op de inzet. Te laat: het spel kiest.
+    if (betOpen(H.round)){ if (now() >= (H.round.bet.endAt || 0)) betClose(rnd(['y', 'n']), true); return; }
     if (releaseHints()) broadcast();
     if (now() - H.round.startAt >= H.round.durationMs) endRound();
   }, 200);
@@ -4865,9 +5014,9 @@ function acLive(p){
   const t1 = now();
   if (H.phase === 'round' && H.round){
     const r = H.round;
-    if (t1 - r.startAt >= r.durationMs) return false;
+    if (t1 - r.startAt >= r.durationMs || betOpen(r)) return false;
     if (r.blitz){ const m = r.blitz.p[p.id]; return !m || m.i < r.blitz.q.length; }
-    return !r.answers[p.id] && !(r.draw && r.draw.by === p.id);
+    return !r.answers[p.id] && !offGuess(r, p.id);
   }
   if (H.phase === 'result' && fastOpen() && H.fast) return t1 >= H.fast.openAt && t1 <= H.fast.endAt && !H.fast.ans[p.id];
   return false;
@@ -4901,7 +5050,7 @@ const sabOn = s => !!(s && s.sabotage && s.mode !== 'blitz');
 // Wie een kaart kan raken: elke verbonden speler behalve jezelf. Werkt de kaart meteen, dan niet de tekenaar en niet wie al klaar is (done).
 // Plunder raakt ook wie al klaar is: de punten worden pas aan het einde van de ronde verdeeld. Wel is een doelwit na maxLoot kapers vol.
 const sabCanHit = (r, p, byId, direct, done, k) => p.id !== byId && p.connected
-  && !(direct && r && ((r.draw && r.draw.by === p.id) || (k === 'pl' ? sabLooters(r, p.id).length >= CONFIG.sab.maxLoot : done(p))));
+  && !(direct && r && (offGuess(r, p.id) || (k === 'pl' ? sabLooters(r, p.id).length >= CONFIG.sab.maxLoot : done(p))));
 // Plunder: wie er deze ronde van deze speler kaapt (bys), en de verdeling aan het einde van de ronde.
 const sabLooters = (r, pid) => (r && r.fx && r.fx[pid] && r.fx[pid].pl && r.fx[pid].pl.bys) || [];
 // fin: per speler de punten van deze ronde, na duel, x2 en vuurreeks. Elke kaper pakt CONFIG.sab.loot procent daarvan, het doelwit levert dat in.
@@ -5066,6 +5215,21 @@ function drawerScore(r, base){
   const pts = n ? Math.round(CONFIG.draw.share * gs.reduce((a, p) => a + base[p.id].pts, 0) / n) : 0;
   return { pts, kind: n && right >= n * CONFIG.draw.half ? 'good' : right ? 'half' : 'miss', drew: [right, n] };
 }
+// Wedden: punten voor de tekenaar en de wedder. Raders: wie niet tekent of wedt, met dezelfde regel als bij Tekenen (verbonden of geantwoord).
+// Tekenaar: gelijkenis met de echte vlag (zie CONFIG.bet). Is die niet te berekenen (de vlag laadde niet), dan de regel van Tekenen.
+// "Wel geraden" klopt als minstens CONFIG.draw.half van de raders het land raadt. De wedder met gelijk krijgt bij "wel" x keer het gemiddelde van wie het raadde,
+// bij "niet" de punten van de tekenaar, en altijd minstens min. Ongelijk: niets.
+function betScores(r, base){
+  const C = CONFIG.bet, on = new Set(connectedPlayers().map(p => p.id));
+  const gs = H.players.filter(p => !offGuess(r, p.id) && base[p.id] && (r.answers[p.id] || on.has(p.id)));
+  const ok = gs.filter(p => base[p.id].kind === 'good'), n = gs.length, right = ok.length, avg = right ? ok.reduce((a, p) => a + base[p.id].pts, 0) / right : 0;
+  const sim = betSim(BF && BF.code === r.code ? BF.mask : null, DR && DR.roundId === r.id ? DR.ops : []);
+  const drew = sim == null ? drawerScore(r, Object.fromEntries(gs.map(p => [p.id, base[p.id]])))
+    : { pts: Math.round(C.max * Math.min(1, sim / C.full) ** C.pow), kind: sim >= C.good ? 'good' : sim >= C.half ? 'half' : 'miss', sim: Math.round(sim * 100) };
+  const pick = r.bet.pick || 'n', yes = n > 0 && right >= n * CONFIG.draw.half, won = (pick === 'y') === yes;
+  base[r.draw.by] = drew;
+  base[r.bet.by] = { pts: won ? Math.max(C.min, Math.round(yes ? C.x * avg : drew.pts)) : 0, kind: won ? 'good' : 'miss', bet: { pick, ok: won, auto: !!r.bet.auto } };
+}
 // Vuurreeks per speler: goed = reeks +1 (tot CONFIG.streak.max), anders weer 0. Vanaf 2 op rij step per extra goede, bij max blijft het vast. Telt niet mee in x2 of duelinzet.
 function streakBonus(p, kind){
   const C = CONFIG.streak;
@@ -5134,7 +5298,7 @@ function endRound(){
   const base = {};
   const tsc = r.trace ? traceScores(r, ansOf) : null;
   for (const p of H.players) if (p.id !== by){ const a = ansOf(p); base[p.id] = tsc ? tsc[p.id] : r.hunt ? huntScore(a, r) : r.darts ? dartScore(a, r) : scoreFor(a, r); }
-  if (by) base[by] = drawerScore(r, base);
+  if (r.bet) betScores(r, base); else if (by) base[by] = drawerScore(r, base);
   // Duel: wie als enige de meeste punten heeft, wint de ronde.
   const mult = roundX(r), topPts = Math.max(0, ...H.players.map(p => base[p.id].pts));
   const winner = r.duel && topPts > 0 && H.players.filter(p => base[p.id].pts === topPts).length === 1 ? H.players.find(p => base[p.id].pts === topPts).id : null;
@@ -5148,7 +5312,7 @@ function endRound(){
   }
   const loot = sabLoot(r, fin);   // Plunder: buit verdelen
   const rows = H.players.map(p => {
-    const a = p.id === by ? undefined : ansOf(p), { win, sb } = fin[p.id], pl = loot[p.id];
+    const a = offGuess(r, p.id) ? undefined : ansOf(p), { win, sb } = fin[p.id], pl = loot[p.id];
     let s = fin[p.id].s;
     if (pl) s = { ...s, pts: s.pts - pl.lost + pl.got };
     p.score += s.pts;
@@ -5156,13 +5320,13 @@ function endRound(){
     if (s.kind==='good'){ p.correct++; if (a && a.ms != null && (p.fastest==null || a.ms < p.fastest)) p.fastest = a.ms; }
     if (s.pts > p.best) p.best = s.pts;
     return { id:p.id, guess: a && !pinMode ? a.code : null, ms: a ? a.ms : null, hints: a ? a.hintsSeen : null, pts: s.pts, kind: s.kind, total: p.score, order: a ? a.order : 99, pin: a && pinMode && !r.trace ? a.pin : null, dist: pinMode && !r.trace ? s.dist : null, scans: a && r.hunt ? a.scans : null,
-      ring: r.darts ? s.ring : null, dbl: !!(r.darts && a && a.dbl), drew: s.drew || null, ...(win ? { win } : {}), ...(p.stk >= 2 ? { stk: p.stk, sb } : {}),
+      ring: r.darts ? s.ring : null, dbl: !!(r.darts && a && a.dbl), drew: s.drew || null, ...(s.sim != null ? { sim: s.sim } : {}), ...(s.bet ? { bet: s.bet } : {}), ...(win ? { win } : {}), ...(p.stk >= 2 ? { stk: p.stk, sb } : {}),
       ...(r.trace ? { tr: a && a.tr ? a.tr : null, pct: s.pct != null ? s.pct : null } : {}), ...(r.ac && r.ac[p.id] ? { ac: r.ac[p.id] } : {}), ...(pl ? { pl } : {}) };
   }).sort((a,b)=> b.pts-a.pts || a.order-b.order);
   const mid = r.hunt ? huntMid(r.hunt.g) : [r.lat, r.lng];
   H.result = { roundId: r.id, n: r.n, mode: r.mode, final: !!r.final, code: r.code, lat: mid[0], lng: mid[1], photo: r.photo, rows, last: H.roundN >= roundsOf(H.settings), nextAt: CONFIG.resultAutoMs, darts: !!r.darts,
     dkm: r.darts ? dartKm(r) : null, shape: r.shape || null, trace: r.trace || null, duel: r.duel || null,
-    draw: r.draw ? { by:r.draw.by, ops: DR && DR.roundId === r.id ? DR.ops.slice() : [] } : null,
+    draw: r.draw ? { by:r.draw.by, ops: DR && DR.roundId === r.id ? DR.ops.slice() : [], ...(r.bet && base[by].sim != null ? { sim: base[by].sim } : {}) } : null,
     hunt: r.hunt ? { n:r.hunt.n, k:r.hunt.k, city:r.hunt.city, g:r.hunt.g } : null,
     fx: r.fx || null };   // sabotage van deze ronde: hier komt ook Delusion uit, en wat Plunder opleverde
   H.phase = 'result'; H.round = null;
@@ -5193,8 +5357,8 @@ function publicState(){
     players: H.players.map(({id,peerId,name,color,avatar,joinIdx,score,connected,correct,best,fastest,op,bm,drew,drewAt,cards,played,fx,sp,sh,ch,stk,aw,ac}) => ({id,peerId,name,color,avatar,joinIdx,score,connected,correct,best,fastest,op:!!op,stk:stk||0,
       ...(H.settings.anticheat && aw ? { aw:true } : {}), ...(ac ? { ac } : {}),...(bm ? {bm} : {}),...(drew ? {drew,drewAt} : {}),
       ...(sab ? { cards: cards || [], ch: ch ?? CONFIG.sab.charge.start, played: played || 0, fx: fx || [], sp: sp || 0, sh: sh || 0 } : {})})),
-    round: r ? { id:r.id, n:r.n, mode:r.mode, continent:r.continent, final:!!r.final, lat:r.lat, lng:r.lng, photo:r.photo, hunt:r.hunt||null, darts:!!r.darts, shape:r.shape||null, trace:r.trace||null, duel:r.duel||null, draw:r.draw||null, drawN: r.draw && DR && DR.roundId === r.id ? DR.ops.length : 0, ring:r.ring||0, zoom:r.zoom, pan:r.pan, difficulty:r.difficulty, durationMs:r.durationMs, hintIntervalMs:r.hintIntervalMs, hintTotal:r.hintTotal, ...(r.blitz ? { blitz:r.blitz } : {}),
-      hints: r.hints, remainingMs: Math.max(0, r.durationMs - (now()-r.startAt)), answered: Object.keys(r.answers), wants: Object.keys(r.wants||{}), skips: Object.keys(r.skips||{}), redo: !!r.redo,
+    round: r ? { id:r.id, n:r.n, mode:r.mode, continent:r.continent, final:!!r.final, lat:r.lat, lng:r.lng, photo:r.photo, hunt:r.hunt||null, darts:!!r.darts, shape:r.shape||null, trace:r.trace||null, duel:r.duel||null, draw:r.draw||null, ...(r.bet ? { bet: { by:r.bet.by, pick:r.bet.pick || null, auto:!!r.bet.auto, leftMs: r.bet.pick ? 0 : Math.max(0, (r.bet.endAt || 0) - now()) } } : {}), drawN: r.draw && DR && DR.roundId === r.id ? DR.ops.length : 0, ring:r.ring||0, zoom:r.zoom, pan:r.pan, difficulty:r.difficulty, durationMs:r.durationMs, hintIntervalMs:r.hintIntervalMs, hintTotal:r.hintTotal, ...(r.blitz ? { blitz:r.blitz } : {}),
+      hints: r.hints, remainingMs: betOpen(r) ? r.durationMs : Math.max(0, r.durationMs - (now()-r.startAt)), answered: Object.keys(r.answers), wants: Object.keys(r.wants||{}), skips: Object.keys(r.skips||{}), redo: !!r.redo,
       ...(r.fx ? { fx: r.fx, alt: r.alt || {} } : {}) } : null,
     ...(sab && H.ev && H.ev.length ? { ev: H.ev } : {}),
     result: H.result ? { ...H.result, nextAt: Math.max(0, resAutoMs() - (now()-(H.resultStart||now()))), ...(H.result.fast ? { fast: fastPublic() } : {}) } : null,
@@ -5301,6 +5465,7 @@ function onState(snap){
   // Spelers even laten weten dat de host een foto of buurt aan het zoeken is.
   if (!isHost && !!S.finding !== ovFinding){ ovFinding = !!S.finding; overlay(ovFinding ? t('loading') : null); }
   if (prev && prev.round && S.round && prev.round.id===S.round.id && S.round.hints.length > prev.round.hints.length) beep(740,.07);
+  if (prev && prev.round && S.round && prev.round.id===S.round.id && betOpen(prev.round) && !betOpen(S.round)) beep(660,.1,'triangle');   // Wedden: de inzet staat, tekenen maar
   // Nieuwe ronde: meldingen van de vorige ronde gaan weg, anders hangen ze over het nieuwe beeld.
   if (S.round && !(prev && prev.round && prev.round.id === S.round.id)) $('#emoLayer').innerHTML = '';
   sabNews(prev, snap);
@@ -5310,7 +5475,7 @@ function onState(snap){
 function rerender(){
   if (!S) return;
   // Heartbeats veranderen alleen de klok: dan niets opnieuw tekenen.
-  const sig = lang + JSON.stringify(S, (k,v) => k==='remainingMs' || k==='nextAt' ? undefined : v);
+  const sig = lang + JSON.stringify(S, (k,v) => k==='remainingMs' || k==='nextAt' || k==='leftMs' ? undefined : v);
   if (sig === lastSig) return;
   lastSig = sig;
   if (S.phase === 'lobby') renderLobby();
@@ -5372,7 +5537,10 @@ function renderLobby(){
   });
   // Straatjacht in een vaste plaats: plaatsen en provincies doen dan niets (in een toernooi alleen als Nederland niet meedoet).
   if ((S.settings.huntCities || []).length && (modeKey === 'hunt' || (tour && !tm.includes('dutch')))){ $('#nlPlacesField').hidden = true; $('#tourProvsField').hidden = true; }
-  $('#modeDesc').textContent = t('md_' + S.settings.mode) + (S.settings.mode === 'draw' && S.players.filter(p => p.connected).length < 2 ? ' ' + t('drawNeed2') : '');
+  // Wedden kan vanaf drie spelers. Het aantal rondes gaat naar boven tot iedereen elke rol even vaak heeft.
+  const nOn = S.players.filter(p => p.connected).length, betSel = S.settings.mode === 'bet', betFew = nOn < 3;
+  $('#modeDesc').textContent = t('md_' + S.settings.mode) + (S.settings.mode === 'draw' && nOn < 2 ? ' ' + t('drawNeed2') : '')
+    + (betSel ? ' ' + (betFew ? t('betNeed3') : t('betRoundsNote', { n: betRounds(S.settings.rounds, nOn) })) : '');
   $('#huntCityLbl').textContent = t(tour ? 'huntCityTour' : 'huntCity');
   const justOn = tour && lobbyMode !== 'tour'; lobbyMode = S.settings.mode;
   const hc_ = $('#huntCity');
@@ -5394,6 +5562,7 @@ function renderLobby(){
       const cls = S.settings[key]===val ? 'on' : '';
       if (key==='continent') return `<button class="${cls}" data-val="${o}" aria-label="${esc(label)}" title="${esc(label)}"><svg class="ic"><use href="#i-${o}"/></svg></button>`;
       if (key==='mode' && o==='tour') return `<button class="tourBtn ${cls}${cls && justOn ? ' go' : ''}" data-val="${o}" data-m="${o}"><span class="mi">${TOUR_ICON}</span><span class="ml"><b>${label}</b></span></button>`;
+      if (key==='mode' && o==='bet') return `<button class="${cls}" data-val="${o}" data-m="${o}"${betFew && !cls ? ' disabled' : ''}><span class="mi"><svg aria-hidden="true"><use href="#m-${o}"/></svg></span><span class="ml">${label}<small class="exp">${esc(t('exp'))}</small></span></button>`;
       if (key==='mode') return `<button class="${cls}" data-val="${o}" data-m="${o}"><span class="mi"><svg aria-hidden="true"><use href="#m-${o}"/></svg></span><span class="ml">${label}</span></button>`;
       if (key==='tourOrder'){ const tmodes = S.settings.tourModes && S.settings.tourModes.length ? S.settings.tourModes : TOUR_MODES, om = [0,1,2].map(i => tmodes[i % tmodes.length]);
         const pat = { mix:[1,0,2,0,1,2], cycle:[0,1,2,0,1,2], block:[0,0,1,1,2,2] }[o];
@@ -5420,6 +5589,7 @@ function renderLobby(){
   if (tour) renderTourSettings(edit, tm);
   const n = S.players.filter(p=>p.connected).length;
   $('#startBtn').style.display = edit ? '' : 'none';
+  $('#startBtn').disabled = betSel && betFew;
   $('#startTxt').textContent = n < 2 ? t('startSolo') : t('startGame');
   $('#waitHost').style.display = edit ? 'none' : '';
 }
@@ -5803,7 +5973,7 @@ function renderGame(){
     $('#guess').value = ''; closeAc(); $('#hintList').innerHTML = ''; delete $('#hintList').dataset.sig;
     // In Straatjacht is de kaart het spel: op een telefoon de hints standaard inklappen tot de nieuwste.
     $('#hintsBox').classList.toggle('shut', ui.hide.includes('hints') || (!!r.hunt && innerHeight < 900));
-    if (matchMedia('(pointer:fine)').matches && !drawMe(r)) setTimeout(()=>$('#guess').focus(), 100);
+    if (matchMedia('(pointer:fine)').matches && !offGuess(r, me.id)) setTimeout(()=>$('#guess').focus(), 100);
     if (S.settings.mode === 'tour') tourIntro(r); else $('#tourCard').classList.remove('go');
     beep(520,.12,'triangle');
   }
@@ -5834,7 +6004,7 @@ function renderGame(){
     sc.classList.remove('zap'); void sc.offsetWidth; sc.classList.add('zap');
   }
   $('#mapctl').classList.toggle('off', r.pan === 0 || dark);
-  $('#hintsBox').hidden = drawMe(r) || !!r.trace || !!r.blitz;
+  $('#hintsBox').hidden = drawMe(r) || !!r.trace || !!r.blitz || !!r.bet;
   if (r.blitz) showBlitz(r);   // de tekenaar kent het antwoord: zonder hints blijft er meer vel over
   const hl = $('#hintList'), sig = r.id + ':' + lang + ':' + r.hints.length;
   if (hl.dataset.sig !== sig){
@@ -5850,20 +6020,20 @@ function renderGame(){
   // Na opnieuw verbinden weet de host al dat je hebt geantwoord, ook als deze pagina dat is vergeten.
   const mineLocked = myAnswer && myAnswer.roundId === r.id, locked = mineLocked || r.answered.includes(me.id);
   // Hint nu: alleen wie nog moet antwoorden stemt mee. Wie al klaar is heeft de hint niet meer nodig.
-  const pend = S.players.filter(p => p.connected && !(r.draw && r.draw.by === p.id) && !r.answered.includes(p.id));
+  const pend = S.players.filter(p => p.connected && !offGuess(r, p.id) && !r.answered.includes(p.id));
   const wants = (r.wants || []).filter(id => pend.some(p => p.id === id)), iWant = wants.includes(me.id);
   const hn = $('#hintNow'); hn.style.display = r.hints.length < r.hintTotal && !locked && pend.some(p => p.id === me.id) ? '' : 'none';
   hn.classList.toggle('voted', iWant);
   hn.textContent = pend.length > 1 ? t(iWant ? 'hintVoted' : 'hintNowVote', { a: wants.length, b: pend.length }) : t('hintNow');
   // Andere foto: alleen bij een straatfoto, en alleen als de host het kent (een oudere host stuurt geen skips mee).
-  const conn = S.players.filter(p=>p.connected && !(r.draw && r.draw.by === p.id)).length, skips = r.skips || [], iSkip = skips.includes(me.id), sb = $('#skipBtn');
+  const conn = S.players.filter(p=>p.connected && !offGuess(r, p.id)).length, skips = r.skips || [], iSkip = skips.includes(me.id), sb = $('#skipBtn');
   $('#photoRow').hidden = !r.photo; sb.hidden = !Array.isArray(r.skips);
   sb.classList.toggle('voted', iSkip);
   sb.textContent = conn > 1 ? t(iSkip ? 'skipVoted' : 'skipVote', { a: skips.length, b: conn }) : t('skipPhoto');
-  $('#who').innerHTML = S.players.length > 1 ? S.players.map(p => { const ok = r.answered.includes(p.id), dr = r.draw && r.draw.by === p.id;
+  $('#who').innerHTML = S.players.length > 1 ? S.players.map(p => { const ok = r.answered.includes(p.id), dr = r.draw && r.draw.by === p.id, bt = r.bet && r.bet.by === p.id;
     const bz = r.blitz ? ' ' + (p.id === me.id && BZ ? BZ.ok : (r.blitz.p[p.id] || { ok:0 }).ok) : '';
-    return `<span class="${ok?'done':''} ${p.connected?'':'off'}${p.aw?' away':''}" data-pid="${esc(p.id)}">${dotHtml(p)}${esc(p.name)}${bz}${fxIcons(r.fx && r.fx[p.id])}${p.aw ? `<b class="acTag">${esc(t('acAway'))}</b>` : ''}${dr ? '<svg class="ic"><use href="#i-pen"/></svg>' : ok ? ' &#10003;' : ''}</span>`; }).join('') : '';
-  $('#answerBox').style.display = (locked || r.hunt || r.darts || r.trace || drawMe(r)) && !r.blitz ? 'none' : '';
+    return `<span class="${ok?'done':''} ${p.connected?'':'off'}${p.aw?' away':''}" data-pid="${esc(p.id)}">${dotHtml(p)}${esc(p.name)}${bz}${fxIcons(r.fx && r.fx[p.id])}${p.aw ? `<b class="acTag">${esc(t('acAway'))}</b>` : ''}${dr ? '<svg class="ic"><use href="#i-pen"/></svg>' : bt ? '<svg class="ic fill" viewBox="0 0 24 24"><use href="#m-bet"/></svg>' : ok ? ' &#10003;' : ''}</span>`; }).join('') : '';
+  $('#answerBox').style.display = (locked || r.hunt || r.darts || r.trace || offGuess(r, me.id) || betOpen(r)) && !r.blitz ? 'none' : '';
   $('#drawPanel').hidden = !drawMe(r);
   $('#tracePanel').hidden = !r.trace || locked;
   $('#trace').classList.toggle('done', !!r.trace && locked);
@@ -5881,7 +6051,36 @@ function renderGame(){
   else if (locked) lb.innerHTML = r.hunt
     ? `<svg class="ic"><use href="#i-pin"/></svg><b>${esc(plain(mineLocked && myAnswer.name || t('huntPinned')))}</b><span>${t('lockedAs')}</span>`
     : mineLocked ? `${flagImg(myAnswer.code, 40)}<b>${esc(plain(cname(myAnswer.code)))}</b><span>${t('lockedAs')}</span>` : `<b>${t('lockedAs')}</b>`;
+  // Wedden: de wedder kiest onderin zolang de inzet open is. Daarna staat daar zijn inzet, en kijkt hij mee.
+  const iBet = betMe(r), bOpen = betOpen(r);
+  $('#betPanel').hidden = !(iBet && bOpen);
+  if (iBet && bOpen) betHud(r);
+  if (iBet && !bOpen){
+    const code = countryAt(r.lat, r.lng);
+    lb.style.display = '';
+    lb.innerHTML = `${flagImg(code, 40)}<b>${esc(plain(cname(code)))}</b><span>${esc(t('betMine', { v: t(r.bet.pick === 'y' ? 'betY' : 'betN') }))}</span>`;
+    if (r.bet.auto && betTold !== r.id){ betTold = r.id; toast(t('betAuto')); }
+  }
 }
+// Wedden: het paneel van de wedder. Eén keer per ronde en taal opbouwen.
+let betTold = null;
+function betHud(r){
+  const p = $('#betPanel'); if (p.dataset.k === r.id + lang) return;
+  p.dataset.k = r.id + lang;
+  const code = countryAt(r.lat, r.lng), dp = playerById(r.draw.by), d = dp ? dp.name : '?', gs = S.players.filter(x => x.connected && !offGuess(r, x.id)), ref = $('#betRef');
+  ref.innerHTML = flagImg(code, 320); ref.classList.remove('big'); ref.title = t('drawRefTip'); ref.setAttribute('aria-label', t('drawRefTip'));
+  $('#betName').textContent = plain(cname(code));
+  $('#betAsk').textContent = gs.length === 1 ? t('betAsk', { g: gs[0].name, d }) : t('betAskN', { d });
+  $('#betYes').textContent = t('betYes'); $('#betNo').textContent = t('betNo');
+}
+function betPick(pick){
+  const r = S && S.phase === 'round' && S.round;
+  if (!r || !betMe(r) || !betOpen(r)) return;
+  beep(740, .05); act({ t:'bet', p:{ roundId: r.id, pick } });
+}
+$('#betYes').addEventListener('click', () => betPick('y'));
+$('#betNo').addEventListener('click', () => betPick('n'));
+$('#betRef').addEventListener('click', e => e.currentTarget.classList.toggle('big'));
 
 /* Blitz op het scherm. BZ: mijn eigen stand, die loopt voor op de host (die bevestigt alleen). */
 let BZ = null;
@@ -5938,8 +6137,10 @@ function tick(){
   if (S.phase === 'round' && S.round){
     const r = S.round;
     const rem = remNow(r);
-    setTimer(fmtTime(rem)); $('#timerChip').parentElement.classList.toggle('low', rem < 10000);
-    $('#timerBar').style.transform = `scaleX(${Math.max(0, Math.min(1, rem / r.durationMs))})`;
+    // Wedden: zolang de inzet open is, telt de klok de tijd van de wedder af. De ronde zelf begint daarna.
+    const bo = betOpen(r), shown = bo ? r.bet.leftMs - (now() - recvAt) - latency : rem;
+    setTimer(fmtTime(shown)); $('#timerChip').parentElement.classList.toggle('low', shown < (bo ? 5000 : 10000));
+    $('#timerBar').style.transform = `scaleX(${Math.max(0, Math.min(1, shown / (bo ? CONFIG.bet.ms : r.durationMs)))})`;
     const elapsed = r.durationMs - rem;
     const nextIdx = r.hints.length;
     if (nextIdx < r.hintTotal){
@@ -6089,7 +6290,7 @@ $('#ac').addEventListener('pointerdown', e => { const d = e.target.closest('[dat
 $('#guessBtn').addEventListener('click', () => submitGuess(acItems[acSel]));
 function submitGuess(code){
   if (S && S.phase === 'round' && S.round && S.round.blitz) return blitzGuess(code);
-  if (!S || S.phase!=='round' || !S.round || S.round.hunt || drawMe(S.round) || myAnswer) return;
+  if (!S || S.phase!=='round' || !S.round || S.round.hunt || offGuess(S.round, me.id) || betOpen(S.round) || myAnswer) return;
   const nl = nlNow();
   if (!code){ const exact = (nl ? CITY_SEARCH : SEARCH).find(s => s.keys.includes(norm($('#guess').value))); code = exact && exact.code; }
   if (!code){ toast(t(nl ? 'unknownNl' : 'unknown')); return; }
@@ -6139,7 +6340,7 @@ function renderResult(){
   if (RD && rd.dataset.k !== R.roundId + lang){
     rd.dataset.k = R.roundId + lang;
     const dp = playerById(RD.by) || { name:'?', color:'#888' };
-    rd.innerHTML = `<figure><div class="dpane drawing">${drawSvg(RD.ops)}</div><figcaption>${dotHtml(dp)}<span>${esc(t('drawBy', { n: dp.name }))}</span></figcaption></figure>`
+    rd.innerHTML = `<figure><div class="dpane drawing">${drawSvg(RD.ops)}</div><figcaption>${dotHtml(dp)}<span>${esc(t('drawBy', { n: dp.name }) + (RD.sim != null ? ', ' + t('betSim', { p: RD.sim }) : ''))}</span></figcaption></figure>`
       + `<figure><div class="dpane real">${flagImg(R.code, 320)}</div><figcaption>${esc(t('drawReal'))}</figcaption></figure>`;
   }
   // Grens trekken: ieders omtrek over de echte vorm, de beste met een gouden rand.
@@ -6162,6 +6363,8 @@ function renderResult(){
   $('#resBody').innerHTML = R.rows.map((row, i) => {
     const p = playerById(row.id) || { name:'?', color:'#888' };
     const g = row.bz ? `<span class="${row.kind}">${esc(t('bzRes', { a: row.bz.ok, b: row.bz.sk }))}</span>` : R.trace ? (row.tr ? `<span class="${row.kind}">${esc(t('traceMatch', { p: row.pct || 0 }))}</span>` : `<span class="sub">${t('noAnswer')}</span>`)
+      : row.bet ? `<span class="${row.kind}"><svg class="ic pen fill" viewBox="0 0 24 24"><use href="#m-bet"/></svg>${esc(t('betRes', { v: t(row.bet.pick === 'y' ? 'betY' : 'betN') }) + (row.bet.auto ? ' ' + t('betByGame') : ''))}</span>`
+      : row.sim != null ? `<span class="${row.kind}"><svg class="ic pen"><use href="#i-pen"/></svg>${esc(t('betSim', { p: row.sim }))}</span>`
       : row.drew ? `<span class="${row.kind}"><svg class="ic pen"><use href="#i-pen"/></svg>${esc(t('drawGot', { a: row.drew[0], b: row.drew[1] }))}</span>`
       : row.dist != null && R.darts ? `<span class="${row.kind}">${t('dr' + row.ring)}, ${row.dist.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB')} km</span>${row.dbl ? ' <b class="x2">x2</b>' : ''}`
       : row.dist != null ? `<span class="${row.kind}">${row.dist} m</span>`
@@ -6434,7 +6637,7 @@ $('#zHome').addEventListener('click', () => {
 });
 // Begin gewoon te typen tijdens een ronde
 document.addEventListener('keydown', e => {
-  if (!S || S.phase !== 'round' || S.round?.hunt || S.round?.darts || drawMe(S.round) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  if (!S || S.phase !== 'round' || S.round?.hunt || S.round?.darts || offGuess(S.round, me.id) || betOpen(S.round) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
   const g = $('#guess'); if (document.activeElement !== g && myAnswer == null && /\S/.test(e.key) && document.activeElement.tagName !== 'INPUT') g.focus();
 });
 const cleanCode = v => String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
