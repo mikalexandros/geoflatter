@@ -1630,7 +1630,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
     <details class="card" id="hintCard">
       <summary data-i="more"></summary>
       <div class="more">
-      <div class="toggle" data-not="blitz"><div class="tl"><label data-i="sabotage"></label><small data-i="sabotageSub"></small></div><button class="sw" data-sw="sabotage" aria-label="toggle"></button></div>
+      <div class="toggle" id="sabRow" data-not="blitz"><div class="tl"><label data-i="sabotage"></label><small id="sabSub" data-i="sabotageSub"></small></div><button class="sw" data-sw="sabotage" aria-label="toggle"></button></div>
       <div class="field" id="sabFreqField" hidden><label data-i="sabFreq"></label><div class="seg" data-set="sabFreq" data-opts="sabLots,sabLess"></div></div>
       <div class="sabdeck" id="sabDeck" hidden></div>
       <div class="toggle"><div class="tl"><label data-i="anticheat"></label><small data-i="anticheatSub"></small></div><button class="sw" data-sw="anticheat" aria-label="toggle"></button></div>
@@ -5845,15 +5845,19 @@ function renderLobby(){
     return `<button class="chipbtn ${o?'on':''}" data-g="${g}" aria-pressed="${o}" aria-label="${nm}" title="${nm}"><svg class="ic" aria-hidden="true"><use href="#${HINT_ICON[g]}"/></svg></button>`; }).join('');
   // Duel kan alleen met precies 2 spelers: bij 1 of 3+ spelers staat de schakelaar uit en vergrendeld, zonder uitleg.
   const crowded = S.players.filter(p => p.connected).length !== 2;
+  // Sabotage kan pas vanaf 2 spelers: alleen staat de schakelaar uit en vergrendeld, zonder uitleg.
+  const alone = S.players.filter(p => p.connected).length < 2;
+  $('#sabSub').hidden = alone;
   $('#duelSub').hidden = crowded;
   document.querySelectorAll('.sw[data-sw]').forEach(sw => {
-    const off = crowded && sw.dataset.sw === 'duel';
+    const off = (crowded && sw.dataset.sw === 'duel') || (alone && sw.dataset.sw === 'sabotage');
     sw.classList.toggle('on', !off && !!S.settings[sw.dataset.sw]); sw.style.pointerEvents = edit && !off ? '' : 'none'; sw.disabled = off;
   });
   $('#duelRow').style.opacity = crowded ? .5 : '';
+  $('#sabRow').style.opacity = alone ? .5 : '';
   // Sabotage aan: de drie soorten kaarten als voorproefje, tik voor uitleg en om te zien wat er over het scherm trekt. In de lobby begint ook het tellen van meldingen opnieuw.
-  $('#sabFreqField').hidden = !S.settings.sabotage;
-  const deck = $('#sabDeck'); deck.hidden = !S.settings.sabotage; sabSeen = 0;
+  $('#sabFreqField').hidden = alone || !S.settings.sabotage;
+  const deck = $('#sabDeck'); deck.hidden = alone || !S.settings.sabotage; sabSeen = 0;
   if (!deck.hidden && deck.dataset.lang !== lang){ deck.dataset.lang = lang; deck.innerHTML = SAB_TYPES.map(k => `<button class="sc play" type="button" data-k="${k}" aria-label="${esc(t('sab_' + k))}">${SAB_ART[k]}<span class="sc-nm">${esc(t('sab_' + k))}</span></button>`).join(''); }
   if (tour) renderTourSettings(edit, tm);
   const n = S.players.filter(p=>p.connected).length;
