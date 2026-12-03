@@ -330,7 +330,7 @@ Staat **Duel** aan in de lobby (standaard aan) en zijn er precies 2 verbonden sp
 
 Lobby-optie, standaard uit. Na elke ronde (elke modus, ook de laatste) is er 1 op 3 kans op een bonusvraag over het land of de plaats van die ronde. De vraag ligt over het uitslagscherm heen, zodat de hoofdstad en het werelddeel daar niet voorzeggen.
 
-* Vier keuzes, 8 seconden (na 1,2 s intro). Klaar zodra iedereen koos.
+* Vier keuzes, 8 seconden (na 2 s intro). Klaar zodra iedereen koos.
 * Soorten: buurland (telt dubbel in de loting), hoofdstad, werelddeel, vlag, officiële taal. Nederland en Straatjacht: provincie. Blitz: een land uit de rij.
 * Soorten die niet passen vallen weg: een eiland zonder landgrens krijgt geen buurlandvraag. Foute keuzes komen zoveel mogelijk uit hetzelfde werelddeel.
 * Goed: 200 x (0,5 + 0,5 x resterende tijd). De bonus gaat bij de stand op en staat als bliksem-badge in de uitslag. Telt niet mee in duel, x2 of vuurreeks.

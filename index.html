@@ -398,31 +398,87 @@ details.card[open]>summary::after{content:'\2212'}
 .fbadge small{font-size:11px;color:var(--mute);margin-left:3px}
 .fbadge.fast{color:var(--delft);gap:2px}
 .fbadge.fast .ic{width:13px;height:13px;fill:currentColor;stroke:none}
-/* Snelle ronde: meerkeuzevraag over het uitslagscherm heen */
-#fastOv{z-index:1900;background:rgba(12,12,10,.9)}
-#fastOv .card{max-width:440px;gap:12px;text-align:left;align-items:stretch}
-.fasthead{display:flex;align-items:center;gap:8px;font-family:var(--display);text-transform:uppercase;font-size:22px;color:var(--acc)}
-.fasthead .ic{width:22px;height:22px;fill:currentColor;stroke:none}
-.fasthead .pill{margin-left:auto;font-family:var(--font);text-transform:none;color:var(--ink);cursor:default;min-height:32px;font-variant-numeric:tabular-nums}
-.fastbar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
-.fastbar i{display:block;height:100%;background:var(--acc);transform-origin:left;transition:transform .2s linear}
-.fastq{font-size:20px;line-height:1.3;margin:2px 0 0;color:var(--ink)}
-.fastopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fastopts .btn{min-height:56px;font-size:16px;padding:8px 10px;line-height:1.2;text-align:center}
-.fastopts .btn img{height:30px;width:auto;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
-.fastopts.flags .btn{min-height:70px}
-.fastopts.flags .btn img{height:44px}
-.fastopts .btn.sel{border-color:var(--delft);box-shadow:0 0 0 2px var(--delft)}
-.fastopts .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:none}
-.fastopts .btn.no{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:none}
-.fastopts .btn:disabled{cursor:default;opacity:1}
-.fastopts .btn:disabled:not(.ok):not(.no):not(.sel){opacity:.55}
-#fastOv.intro .fastopts,#fastOv.intro .fastq{visibility:hidden}
-#fastOv.intro .fasthead{animation:fastPop .5s ease-out}
-@keyframes fastPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-.fastfoot{display:flex;flex-wrap:wrap;gap:6px 12px;min-height:20px;font-size:14px;color:var(--mute)}
-.fastfoot .good{color:var(--ok)}
-@media (max-width:380px){.fastopts .btn{font-size:14px}.fastq{font-size:18px}}
+/* Snelle ronde: neemt het hele scherm over, zodat het uitslagscherm niet voorzegt. Zelfde stippenpapier als Blitz. */
+#fastOv{z-index:1900;padding:0;display:none;align-items:stretch;justify-content:center;overflow-y:auto;
+  background:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 1px,transparent 1.5px) 0 0/22px 22px,var(--paper)}
+#fastOv.on{display:flex;animation:fade .2s}
+.fx-wrap{width:100%;max-width:480px;display:flex;flex-direction:column;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));margin:auto 0}
+.fx-top{display:flex;align-items:center;gap:12px}
+.fx-stamp{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:var(--on-acc);font-family:var(--display);text-transform:uppercase;font-size:20px;letter-spacing:.02em;padding:7px 14px 6px 10px;border-radius:5px;box-shadow:0 var(--dz) 0 var(--acc-edge);transform:skewX(-8deg)}
+.fx-stamp>*{transform:skewX(8deg)}
+.fx-stamp svg{width:20px;height:20px;fill:currentColor}
+.fx-pts{min-width:0;line-height:1.25;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fx-ring{position:relative;width:58px;height:58px;margin-left:auto;flex:none}
+.fx-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fx-ring circle{fill:none;stroke-width:5}
+.fx-ring .bg{stroke:var(--card2);fill:var(--card)}
+.fx-ring .arc{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:132;transition:stroke-dashoffset .2s linear,stroke .2s}
+.fx-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.fx-ring.low .arc{stroke:var(--bad)}
+.fx-ring.low b{color:var(--bad);animation:fxBeat .5s ease-in-out infinite alternate}
+.fx-ring.done{visibility:hidden}
+.fx-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 var(--dz) 0 var(--side);padding:16px;display:flex;flex-direction:column;gap:12px}
+.fx-kind{align-self:flex-start;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:4px;padding:3px 8px}
+.fx-subj{display:flex;align-items:center;gap:14px;min-width:0}
+.fx-flag{flex:none;width:72px;height:50px;display:grid;place-items:center;border-radius:4px;overflow:hidden;background:var(--card2);box-shadow:0 0 0 1px var(--line)}
+.fx-flag img{width:100%;height:100%;object-fit:cover}
+.fx-flag svg{width:28px;height:28px;fill:none;stroke:var(--mute);stroke-width:2}
+.fx-flag.q{font-family:var(--display);font-size:30px;color:var(--mute)}
+.fx-name{font-family:var(--display);text-transform:uppercase;font-size:clamp(24px,8vw,34px);line-height:1;overflow-wrap:break-word;hyphens:auto;min-width:0}
+.fx-q{font-size:19px;line-height:1.3;color:var(--ink2);margin:0}
+.fastopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fxo{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;text-align:left;font:inherit;font-size:16px;line-height:1.2;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;box-shadow:0 4px 0 var(--side);cursor:pointer;
+  transition:transform .08s,box-shadow .08s,background .2s,border-color .2s,opacity .25s;animation:fxIn .35s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--d,0)*60ms)}
+.fxo:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--side)}
+.fxo:disabled{cursor:default}
+.fxk{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;background:var(--card2);font-family:var(--display);font-size:14px;color:var(--mute)}
+.fxv{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow-wrap:break-word;hyphens:auto;font-weight:600}
+.fxv img{height:22px;width:auto;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.fastopts.flags .fxo{min-height:92px;justify-content:center}
+.fastopts.flags .fxk{position:absolute;top:6px;left:6px;width:22px;height:22px;font-size:12px}
+.fastopts.flags .fxv{flex:none;justify-content:center}
+.fastopts.flags .fxv img{height:58px}
+.fxr{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.fxo.sel{border-color:var(--delft);box-shadow:0 0 0 2px var(--delft),0 4px 0 var(--side);transform:translateY(2px)}
+.fxo.sel .fxk{background:var(--delft);color:#fff}
+.fxo.ok{background:#2a8048;border-color:#2a8048;color:#fff;box-shadow:0 4px 0 #1b5a31;animation:fxPop .4s ease-out}
+.fxo.ok .fxk{background:rgba(255,255,255,.22);color:#fff}
+.fxo.ok .fxr{display:grid;background:#fff;color:#2a8048}
+.fxo.no{background:#c0322b;border-color:#c0322b;color:#fff;box-shadow:0 4px 0 #84201b;animation:fxShake .4s}
+.fxo.no .fxk{background:rgba(255,255,255,.22);color:#fff}
+.fxo.no .fxr{display:grid;background:#fff;color:#c0322b}
+.fxo.dim{opacity:.4}
+.fx-foot{display:flex;flex-direction:column;gap:8px;align-items:center;min-height:56px}
+.fx-msg{font-size:14px;color:var(--mute);text-align:center}
+.fx-msg.good{color:var(--ok);font-weight:700}
+.fx-players{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.fx-pl{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute);max-width:64px}
+.fx-pl .nm{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-pl.wait .avatar{opacity:.35;animation:fxWait 1.2s ease-in-out infinite}
+.fx-pl .tag{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--delft);box-shadow:0 0 0 2px var(--paper)}
+.fx-pl .tag svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5}
+.fx-pl.win .tag{background:#2a8048}
+.fx-pl .avatar{width:38px;height:38px;font-size:17px}
+.fx-pl .avatar .av{width:26px;height:26px}
+.fx-pl.lose .tag{background:#c0322b}
+.fx-pl.win .avatar{animation:fxPop .45s ease-out}
+/* Intro: bliksem en titel slaan in over bewegende snelheidsstrepen. */
+.fx-intro{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:var(--acc);
+  background:repeating-linear-gradient(-62deg,transparent 0 26px,color-mix(in srgb,var(--acc) 9%,transparent) 26px 30px) 0 0/200% 100%,var(--paper);animation:fxLines .6s linear infinite}
+#fastOv.intro .fx-intro{display:flex}
+#fastOv.intro .fx-wrap{visibility:hidden}
+.fx-intro svg{width:96px;height:96px;fill:currentColor;filter:drop-shadow(0 5px 0 var(--acc-edge));animation:fxSlam .5s cubic-bezier(.2,.9,.3,1.4) both}
+.fx-intro b{font-family:var(--display);text-transform:uppercase;font-size:clamp(40px,13vw,64px);line-height:.95;color:var(--ink);animation:fxSlam .5s .12s cubic-bezier(.2,.9,.3,1.4) both}
+.fx-intro small{font-size:15px;color:var(--mute);animation:fade .3s .35s both}
+@keyframes fxIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes fxShake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes fxBeat{to{transform:scale(1.15)}}
+@keyframes fxWait{50%{opacity:.6}}
+@keyframes fxSlam{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}60%{opacity:1;transform:scale(.92)}100%{transform:none}}
+@keyframes fxLines{to{background-position:-60px 0,0 0}}
+@media (prefers-reduced-motion:reduce){#fastOv *,.fx-intro{animation:none!important}}
+@media (max-width:360px){.fxo{font-size:14px;min-height:58px;gap:7px}.fxk{width:22px;height:22px}.fx-q{font-size:17px}}
 .chip.timer{min-width:78px;align-items:center;position:relative;overflow:hidden}
 #timerChip{display:flex;justify-content:center}
 #timerChip i{font-style:normal;width:.72em;text-align:center}
@@ -1583,7 +1639,13 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 </section>
 
 <!-- OVERLAYS -->
-<div class="ov" id="fastOv" role="dialog" aria-live="polite"><div class="card"><div class="fasthead"><svg class="ic" viewBox="0 0 24 24"><use href="#m-blitz"/></svg><span data-i="fastTitle"></span><span class="pill" id="fastTime"></span></div><div class="fastbar"><i id="fastBar"></i></div><p class="fastq" id="fastQ"></p><div class="fastopts" id="fastOpts"></div><div class="fastfoot" id="fastFoot"></div></div></div>
+<div class="ov" id="fastOv" role="dialog" aria-live="polite"><div class="fx-wrap">
+  <div class="fx-top"><span class="fx-stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-blitz"/></svg><span data-i="fastTitle"></span></span><span class="fx-pts" id="fxPts"></span>
+    <div class="fx-ring" id="fxRing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="bg" cx="24" cy="24" r="21"/><circle class="arc" id="fxArc" cx="24" cy="24" r="21"/></svg><b id="fastTime"></b></div></div>
+  <div class="fx-card"><span class="fx-kind" id="fxKind"></span><div class="fx-subj"><span class="fx-flag" id="fxFlag"></span><b class="fx-name" id="fxName"></b></div><p class="fx-q" id="fastQ"></p></div>
+  <div class="fastopts" id="fastOpts"></div>
+  <div class="fx-foot"><div class="fx-msg" id="fxMsg"></div><div class="fx-players" id="fastFoot"></div></div>
+</div><div class="fx-intro" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#m-blitz"/></svg><b data-i="fastTitle"></b><small id="fxIntroPts"></small></div></div>
 <div class="ov" id="ovLoad"><div class="card"><div class="ldr" id="ovAni"></div><b id="ovText"></b><p class="sub" id="ovSub"></p><button class="btn sec" id="ovCancel" style="display:none" data-i="cancel"></button></div></div>
 <div class="ov modal" id="ovRules"><div class="card">
   <h2 data-i="rules"></h2>
@@ -1776,7 +1838,7 @@ const CONFIG = {
   // rot: graden. Normaal draait tussen de twee waarden, links of rechts. Moeilijk draait willekeurig en spiegelt de helft van de keren.
   blitz: { ms: 60000, pts: 100, n: 150 },
   // Snelle ronde: kans na elke ronde, intro (alleen de titel), tijd om te kiezen, hoe lang het antwoord blijft staan, max punten (de helft bij de laatste tel).
-  fast: { chance: 1/3, introMs: 1200, ms: 8000, showMs: 3500, pts: 200 },   // Blitz: duur, punten per goed antwoord, lengte van de rij vragen
+  fast: { chance: 1/3, introMs: 2000, ms: 8000, showMs: 3500, pts: 200 },   // Blitz: duur, punten per goed antwoord, lengte van de rij vragen
   shape: { reach: 1.5, reachMin: 5, reachMax: 25, keep: { easy: .002, normal: .01 }, rot: [15, 60], flipChance: .5, pad: .08 },
   // Tekenen: het vel is een vlag van w x h. flushMs: zo vaak gaan nieuwe punten de deur uit. step: punten dichter bij elkaar vallen weg.
   // maxPts en maxOps: grens per ronde (de host stuurt de hele tekening mee naar het uitslagscherm). syncMs: zo lang stil en achter, dan opvragen.
@@ -1899,8 +1961,9 @@ const I18N = {
   sabotage:'Sabotage', sabotageSub:'Kaarten om elkaar dwars te zitten, vanaf 2 spelers',
   duel:'Duel', duelSub:'Met precies 2 spelers: bonus voor de rondewinnaar, latere rondes tellen zwaarder', duelWin:'rondewinst +{n}',
   fast:'Snelle ronde', fastSub:'Na een ronde 1 op 3 kans op een snelle bonusvraag over dat land', fastTitle:'Snelle ronde',
-  fq_nb:'Welk land grenst aan {c}?', fq_cap:'Wat is de hoofdstad van {c}?', fq_cont:'In welk werelddeel ligt {c}?', fq_flag:'Welke vlag is van {c}?', fq_lang:'Welke taal is officieel in {c}?', fq_prov:'In welke provincie ligt {c}?',
-  fastWait:'{a} van {b} gekozen', fastPicked:'Gekozen, wachten op de rest', fastNone:'Niemand had hem goed', fastLate:'Te laat', fastTip:'Snelle ronde +{n}',
+  fq_nb:'Welk land grenst hieraan?', fq_cap:'Wat is de hoofdstad?', fq_cont:'In welk werelddeel ligt het?', fq_flag:'Welke vlag hoort hierbij?', fq_lang:'Welke taal is hier officieel?', fq_prov:'In welke provincie ligt het?',
+  fk_nb:'Buurland', fk_cap:'Hoofdstad', fk_cont:'Werelddeel', fk_flag:'Vlag', fk_lang:'Taal', fk_prov:'Provincie', fastPts:'+{a} tot {b} punten', fastYou:'Goed! +{n}', fastWrong:'Helaas, fout',
+  fastWait:'{a} van {b} gekozen', fastPicked:'Gekozen, wachten op de rest', fastNone:'Niemand had hem goed', fastTip:'Snelle ronde +{n}',
   sab_bo:'Blackout', sab_de:'Delusion', sab_jl:'Jetlag', sabv_r:'Willekeurig', sabv_c:'Kies', sabv_a:'Iedereen',
   sabd_bo:'Het doelwit ziet de kaart, foto of tekening niet meer. De hints werken nog.',
   sabd_de:'Alle hints van het doelwit gaan over een ander, willekeurig land. Het doelwit krijgt dat niet te horen.',
@@ -2026,8 +2089,9 @@ const I18N = {
   sabotage:'Sabotage', sabotageSub:'Cards to mess with each other, from 2 players',
   duel:'Duel', duelSub:'With exactly 2 players: bonus for the round winner, later rounds count for more', duelWin:'round win +{n}',
   fast:'Fast Round', fastSub:'After a round, a 1 in 3 chance of a quick bonus question about that country', fastTitle:'Fast Round',
-  fq_nb:'Which country borders {c}?', fq_cap:'What is the capital of {c}?', fq_cont:'Which continent is {c} in?', fq_flag:'Which flag belongs to {c}?', fq_lang:'Which language is official in {c}?', fq_prov:'Which province is {c} in?',
-  fastWait:'{a} of {b} answered', fastPicked:'Locked in, waiting for the rest', fastNone:'Nobody got it', fastLate:'Too late', fastTip:'Fast Round +{n}',
+  fq_nb:'Which country borders it?', fq_cap:'What is the capital?', fq_cont:'Which continent is it in?', fq_flag:'Which flag is it?', fq_lang:'Which language is official here?', fq_prov:'Which province is it in?',
+  fk_nb:'Neighbour', fk_cap:'Capital', fk_cont:'Continent', fk_flag:'Flag', fk_lang:'Language', fk_prov:'Province', fastPts:'+{a} to {b} points', fastYou:'Correct! +{n}', fastWrong:'Wrong answer',
+  fastWait:'{a} of {b} answered', fastPicked:'Locked in, waiting for the rest', fastNone:'Nobody got it', fastTip:'Fast Round +{n}',
   sab_bo:'Blackout', sab_de:'Delusion', sab_jl:'Jetlag', sabv_r:'Random', sabv_c:'Pick', sabv_a:'Everyone',
   sabd_bo:'The target can no longer see the map, photo or drawing. Hints still work.',
   sabd_de:'Every hint the target gets is about a different, random country. They are not told.',
@@ -4923,7 +4987,7 @@ function fastQuestion(code){
     let q = null;
     if (k === 'nb') q = pick(rnd(nb), pool(same.filter(x => !nb.includes(x))), nb);
     else if (k === 'cap') q = pick(c.cap, pool(same).map(x => COUNTRIES[x].cap));
-    else if (k === 'cont'){ const opts = shuffle(CONTS); q = { opts, a: opts.indexOf(c.cont) }; }
+    else if (k === 'cont') q = pick(c.cont, CONTS);
     else if (k === 'flag') q = pick(code, pool(same));
     else if (k === 'lang') q = pick(rnd(c.lang), pool(same).flatMap(x => COUNTRIES[x].lang || []).concat(others.flatMap(x => COUNTRIES[x].lang || [])), c.lang);
     if (q && q.a >= 0) return { k, s:code, ...q };
@@ -5622,9 +5686,11 @@ function tick(){
 }
 setInterval(tick, 200);
 
-/* Snelle ronde (client): de vraag over het uitslagscherm. myFast: mijn keuze, voor de host hem bevestigt. */
-let myFast = null, fastShown = null, fastBeep = null;
+/* Snelle ronde (client): neemt het scherm over tijdens de uitslag. myFast: mijn keuze, voor de host hem bevestigt.
+   De knoppen worden één keer per vraag gebouwd (met hun inloopanimatie); daarna wisselen alleen de klassen. */
+let myFast = null, fastShown = null, fastBeep = null, fastLow = null;
 const fastNow = () => S && S.phase === 'result' && S.result && S.result.fast;
+const FX_KEYS = 'ABCD';
 function fastOptHtml(k, v){
   if (k === 'flag') return flagImg(v, 160);
   if (k === 'nb') return `${flagImg(v, 40)}<span>${esc(plain(cname(v)))}</span>`;
@@ -5636,41 +5702,76 @@ function fastOptHtml(k, v){
 function renderFast(){
   const F = fastNow();
   if (!F){ $('#fastOv').classList.remove('on'); return; }
-  if (fastShown !== F.id){ fastShown = F.id; myFast = null; beep(880, .08); setTimeout(() => beep(1175, .1), 110); }
-  const mine = F.done ? (F.res[me.id] || null) : null, chosen = mine ? mine[0] : myFast && myFast.id === F.id ? myFast.i : F.picked.includes(me.id) ? -2 : -1;
-  $('#fastQ').textContent = t('fq_' + F.k, { c: plain(cname(F.s)) });
-  const box = $('#fastOpts');
-  box.classList.toggle('flags', F.k === 'flag');
-  box.innerHTML = F.opts.map((v, i) => {
-    const cls = F.done ? (i === F.a ? 'ok' : i === chosen ? 'no' : '') : i === chosen ? 'sel' : '';
-    return `<button class="btn ${cls}" type="button" data-fi="${i}"${F.done || chosen !== -1 ? ' disabled' : ''}>${fastOptHtml(F.k, v)}</button>`;
+  const C = CONFIG.fast, box = $('#fastOpts');
+  if (fastShown !== F.id + lang){
+    if (!fastShown || !fastShown.startsWith(F.id)){ myFast = null; beep(660, .07); setTimeout(() => beep(990, .07), 90); setTimeout(() => beep(1320, .12), 180); }
+    fastShown = F.id + lang;
+    const city = CITIES[F.s];
+    $('#fxKind').textContent = t('fk_' + F.k);
+    $('#fxName').textContent = plain(cname(F.s));
+    const fl = $('#fxFlag');
+    fl.className = 'fx-flag' + (F.k === 'flag' ? ' q' : '');
+    fl.innerHTML = F.k === 'flag' ? '?' : city ? '<svg viewBox="0 0 24 24"><use href="#i-pin"/></svg>' : flagImg(F.s, 160);
+    $('#fastQ').textContent = t('fq_' + F.k);
+    const pts = t('fastPts', { a: C.pts/2, b: C.pts });
+    $('#fxPts').textContent = pts; $('#fxIntroPts').textContent = pts;
+    box.classList.toggle('flags', F.k === 'flag');
+    box.innerHTML = F.opts.map((v, i) => `<button class="fxo" type="button" data-fi="${i}" style="--d:${i}" aria-keyshortcuts="${i+1}"><span class="fxk">${FX_KEYS[i]}</span><span class="fxv">${fastOptHtml(F.k, v)}</span><span class="fxr"></span></button>`).join('');
+  }
+  const mine = F.done ? (F.res[me.id] || null) : null;
+  const chosen = mine ? mine[0] : myFast && myFast.id === F.id ? myFast.i : F.picked.includes(me.id) ? -2 : -1;
+  box.querySelectorAll('.fxo').forEach((b, i) => {
+    const ok = F.done && i === F.a, no = F.done && i === chosen && i !== F.a;
+    b.classList.toggle('ok', ok); b.classList.toggle('no', no);
+    b.classList.toggle('sel', !F.done && i === chosen);
+    b.classList.toggle('dim', (F.done && !ok && !no) || (!F.done && chosen !== -1 && i !== chosen));
+    b.disabled = F.done || chosen !== -1;
+    b.querySelector('.fxr').textContent = ok ? '✓' : no ? '✕' : '';
+  });
+  // Spelers: wie nog kiest knippert, wie koos krijgt een slotje, bij de onthulling de punten.
+  const on = S.players.filter(p => p.connected || (F.done && F.res[p.id]));
+  $('#fastFoot').innerHTML = on.map(p => {
+    const r = F.done ? F.res[p.id] : null, picked = F.picked.includes(p.id) || (p.id === me.id && chosen !== -1);
+    const cls = F.done ? (r && r[1] ? 'win' : 'lose') : picked ? 'in' : 'wait';
+    const tag = F.done ? (r && r[1] ? `<span class="tag">+${r[1]}</span>` : `<span class="tag">0</span>`) : picked ? '<span class="tag"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>' : '';
+    return `<div class="fx-pl ${cls}">${avaHtml(p)}${tag}<span class="nm">${esc(p.id === me.id ? t('you') : p.name)}</span></div>`;
   }).join('');
-  const foot = $('#fastFoot');
+  const msg = $('#fxMsg');
+  msg.className = 'fx-msg' + (mine && mine[1] ? ' good' : '');
   if (F.done){
-    const got = Object.entries(F.res).filter(([, x]) => x[1] > 0).sort((a, b) => b[1][1] - a[1][1]);
-    foot.innerHTML = got.length ? got.map(([id, x]) => { const p = playerById(id) || { name:'?', color:'#888' }; return `<span class="good">${dotHtml(p)} ${esc(p.name)} +${x[1]}</span>`; }).join('') : esc(t('fastNone'));
-    if (F.a >= 0 && fastBeep !== F.id){ fastBeep = F.id; beep(mine && mine[1] ? 1046 : 220, .15, mine && mine[1] ? 'sine' : 'sawtooth'); }
-  } else foot.textContent = chosen !== -1 ? t('fastPicked') : t('fastWait', { a: F.picked.length, b: S.players.filter(p => p.connected).length });
+    const any = Object.values(F.res).some(x => x[1] > 0);
+    msg.textContent = mine && mine[1] ? t('fastYou', { n: mine[1] }) : mine ? t('fastWrong') : any ? '' : t('fastNone');
+    if (F.a >= 0 && fastBeep !== F.id){ fastBeep = F.id; if (mine && mine[1]){ beep(880, .08); setTimeout(() => beep(1320, .16), 90); } else beep(200, .2, 'sawtooth', .05); }
+  } else msg.textContent = chosen !== -1 ? t('fastPicked') : t('fastWait', { a: F.picked.length, b: S.players.filter(p => p.connected).length });
   fastTick();
 }
 function fastTick(){
   const F = fastNow(), ov = $('#fastOv');
   const left = F ? F.remainingMs - (now() - recvAt) : 0;
-  if (!F || (F.done && left <= 0)){ ov.classList.remove('on'); return; }
+  if (!F || (F.done && left <= 0)){ ov.classList.remove('on', 'intro'); return; }
   ov.classList.add('on');
   const C = CONFIG.fast, intro = !F.done && left > C.ms;
   ov.classList.toggle('intro', intro);
-  const open = F.done ? 0 : Math.min(C.ms, Math.max(0, left));
-  $('#fastBar').style.transform = `scaleX(${F.done ? 0 : open / C.ms})`;
-  $('#fastTime').textContent = F.done ? '' : Math.ceil(open / 1000) + 's';
-  $('#fastTime').style.display = F.done ? 'none' : '';
+  const open = F.done ? 0 : Math.min(C.ms, Math.max(0, left)), secs = Math.ceil(open / 1000);
+  $('#fxArc').style.strokeDashoffset = String(132 * (1 - open / C.ms));
+  $('#fastTime').textContent = secs;
+  const ring = $('#fxRing'), low = !F.done && !intro && open <= 3000;
+  ring.classList.toggle('low', low); ring.classList.toggle('done', !!F.done);
+  if (low && fastLow !== F.id + secs){ fastLow = F.id + secs; beep(520, .04); }
 }
-$('#fastOpts').addEventListener('click', e => {
-  const b = e.target.closest('[data-fi]'), F = fastNow();
+function fastPick(i){
+  const F = fastNow(), b = $('#fastOpts').children[i];
   if (!b || !F || F.done || b.disabled || $('#fastOv').classList.contains('intro')) return;
-  myFast = { id: F.id, i: +b.dataset.fi };
-  act({ t:'fast', p:{ id: F.id, i: myFast.i } });
+  myFast = { id: F.id, i };
+  act({ t:'fast', p:{ id: F.id, i } });
+  beep(740, .05);
   renderFast();
+}
+$('#fastOpts').addEventListener('click', e => { const b = e.target.closest('[data-fi]'); if (b) fastPick(+b.dataset.fi); });
+document.addEventListener('keydown', e => {
+  if (!$('#fastOv').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const k = e.key.toUpperCase(), i = '1234'.includes(k) ? +k - 1 : FX_KEYS.indexOf(k);
+  if (i >= 0 && k){ e.preventDefault(); fastPick(i); }
 });
 
 /* latency meten naar host */
