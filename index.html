@@ -26,11 +26,11 @@
 :root{
   --paper:#e8edef;--card:#fbfcfc;--card-hi:#fbfcfc;--card2:#e1e6e8;--line:#c9d0d3;--ink:#1a1d1f;--mute:#5c666b;
   --acc:#cc4318;--acc-d:#b83a12;--acc-hi:#cc4318;--acc-edge:#8c2b0c;--on-acc:#fff;--delft:#1f4e96;--sea:#1f5280;
-  --gold:#9a6a08;--on-gold:#fff;--bad:#c0322b;--ok:#2f7a4a;--r:6px;--d-easy:#2f8a4e;--d-normal:#b98a0a;--d-hard:#c0322b;
+  --gold:#9a6a08;--on-gold:#fff;--bad:#c0322b;--ok:#2f7a4a;--r:8px;--rs:6px;--d-easy:#2f8a4e;--d-normal:#b98a0a;--d-hard:#c0322b;
   --display:'The Logo Font','The Bold Font',Impact,'Arial Black',sans-serif;--font:'Madani','The Bold Font',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --field:#fff;--flash:#fbe3d6;--done:#dcecdf;--ink2:#343a3d;--glass:rgba(251,252,252,.97);--sel:#fff;
-  --shadow:0 2px 0 rgba(26,29,31,.08);
-  --shadow-up:0 2px 0 rgba(26,29,31,.14);
+  --shadow:0 1px 0 rgba(26,29,31,.06),0 6px 14px -10px rgba(26,29,31,.22);
+  --shadow-up:0 2px 0 rgba(26,29,31,.12),0 8px 18px -10px rgba(26,29,31,.3);
   /* Plak: elke knop is een schijf met een zijkant (--side), --dz hoog. Indrukken laat hem zakken. */
   --side:#b3bcc0;--dz:3px;
 }
@@ -40,8 +40,8 @@
   --acc:#cf4519;--acc-d:#bd3d14;--acc-hi:#f06a3f;--acc-edge:#8f300f;--on-acc:#fff;--delft:#2a5aa8;--sea:#7eaed6;
   --gold:#e0b04a;--on-gold:#15151f;--bad:#ee6a5a;--ok:#74c08d;--d-easy:#6cc488;--d-normal:#e6bd4a;--d-hard:#f0695a;
   --field:#0f1214;--flash:#3d2a1e;--done:#1f3326;--ink2:#cfd5d7;--glass:rgba(27,31,34,.97);--sel:#2f3539;
-  --shadow:0 2px 0 rgba(0,0,0,.35);
-  --shadow-up:0 2px 0 rgba(0,0,0,.45);
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 8px 18px -10px rgba(0,0,0,.6);
+  --shadow-up:0 2px 0 rgba(0,0,0,.4),0 10px 22px -10px rgba(0,0,0,.65);
   --side:#08090a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-synthesis:none}
@@ -63,7 +63,7 @@ body.chat-on #lobby,body.chat-on #result,body.chat-on #final{padding-bottom:calc
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.wrap{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.wrap{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .brand{display:flex;align-items:center;gap:12px;margin:8px 0 4px}
 /* Logo: de maten hangen aan de lettergrootte van de titel (em). De schijf staat op de regel, de pin steekt boven de letters uit zonder de rij hoger te maken. */
 .logo{font-size:clamp(40px,12.5vw,62px);width:.96em;height:1.05em;flex:none;align-self:flex-end;margin:-.3em 0 .08em;color:var(--ink)}
@@ -90,7 +90,7 @@ h2{font-size:20px;margin:0}
 .brand{position:relative;isolation:isolate}
 [data-theme=dark] .brand::before{content:'';position:absolute;z-index:-1;inset:-46% 0 -58%;background:radial-gradient(closest-side,rgba(255,226,160,.1),transparent);pointer-events:none}
 /* Thema als zonlamp: zon en maan draaien boven de schijf, wie vooraan hangt is aan (zie lampDraw). */
-.lamp{display:block;width:100%;height:58px;padding:0;border:0;border-radius:5px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;overflow:hidden}
+.lamp{display:block;width:100%;height:58px;padding:0;border:0;border-radius:var(--rs);background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;overflow:hidden}
 .lamp svg{display:block;width:100%;height:100%}
 .lp-orbit{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:2 4}
 .lp-sea{fill:var(--acc)}.lp-land,.lp-wall{fill:var(--acc-edge)}
@@ -106,12 +106,18 @@ h2{font-size:20px;margin:0}
 #settingsCard,.more{gap:12px}
 #settingsCard,#hintCard{padding:14px}
 .eyebrow,label{font-size:13px;color:var(--mute)}
-input[type=text],select{width:100%;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:13px 14px;outline:none;transition:border-color .15s,box-shadow .15s;box-shadow:none}
+/* Kopjes boven een veld: klein en in kapitalen, zodat de keuzes eronder de aandacht krijgen. De naam van een schakelaar is gewone tekst. */
+.field>label,.lrow>label,.bk>label{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em}
+.toggle .tl label,.toggle>label{font-size:15px;color:var(--ink)}
+.toggle .tl small{line-height:1.3}
+/* Instellingen: een dunne lijn boven elke schakelaar, dan leest de lijst rustiger. */
+#settingsCard>.toggle,.more>.toggle{padding-top:12px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+input[type=text],select{width:100%;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:var(--rs);padding:13px 14px;outline:none;transition:border-color .15s,box-shadow .15s;box-shadow:none}
 input[type=text]:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8a8f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;padding-right:38px}
 select:disabled{opacity:.7;cursor:default}
 .ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:1px solid var(--line);border-radius:5px;padding:12px 16px;font-size:18px;cursor:pointer;background:var(--card2);box-shadow:0 var(--dz) 0 var(--side);transition:transform .08s,box-shadow .08s,filter .15s,border-color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:1px solid var(--line);border-radius:var(--rs);padding:12px 16px;font-size:18px;cursor:pointer;background:var(--card2);box-shadow:0 var(--dz) 0 var(--side);transition:transform .08s,box-shadow .08s,filter .15s,border-color .15s}
 .btn:active{transform:translateY(var(--dz));box-shadow:0 0 0 var(--side)}
 .btn.pri{background:var(--acc);border-color:var(--acc-edge);color:var(--on-acc);box-shadow:0 4px 0 var(--acc-edge)}
 .btn.pri:active{transform:translateY(4px);box-shadow:0 0 0 var(--acc-edge)}
@@ -133,11 +139,11 @@ select:disabled{opacity:.7;cursor:default}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .topbar .row{flex:none;gap:8px}
 .topbar .row>*{flex:none}
-.pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:38px;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:6px 12px;font-size:13px;cursor:pointer;user-select:none;transition:transform .08s,box-shadow .08s,border-color .15s;box-shadow:0 var(--dz) 0 var(--side)}
+.pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:38px;background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:6px 12px;font-size:13px;cursor:pointer;user-select:none;transition:transform .08s,box-shadow .08s,border-color .15s;box-shadow:0 var(--dz) 0 var(--side)}
 span.pill{cursor:default;box-shadow:var(--shadow)}
 button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 0 0 var(--side)}
 .pill .ic{width:15px;height:15px}
-.iconbtn{width:38px;height:38px;display:inline-grid;place-items:center;padding:0;background:var(--card);border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:transform .08s,box-shadow .08s,border-color .15s;box-shadow:0 var(--dz) 0 var(--side)}
+.iconbtn{width:38px;height:38px;display:inline-grid;place-items:center;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--rs);cursor:pointer;transition:transform .08s,box-shadow .08s,border-color .15s;box-shadow:0 var(--dz) 0 var(--side)}
 .avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;color:#fff;transition:background .2s,transform .2s;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 3px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
 .avatar.bump{transform:scale(1.12)}
 .avatar .av{width:32px;height:32px;flex:none}
@@ -166,14 +172,14 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .colors{display:flex;gap:8px;flex-wrap:wrap}
 .colors button{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none;transition:transform .15s}
 .colors button.on{box-shadow:0 0 0 2.5px var(--ink)}
-.dd{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px 6px 10px;background:var(--field);border:1px solid var(--line);border-radius:5px;cursor:pointer;text-align:left;box-shadow:none}
+.dd{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px 6px 10px;background:var(--field);border:1px solid var(--line);border-radius:var(--rs);cursor:pointer;text-align:left;box-shadow:none}
 .dd[aria-expanded=true]{border-color:var(--acc)}
 .dd .ddt{flex:1;min-width:0}
 .dd .chv{transform:none;transition:transform .2s;color:var(--mute)}
 .dd[aria-expanded=true] .chv{transform:rotate(180deg)}
 #colorTxt{font-family:var(--display);letter-spacing:.05em}
 .dot.big{width:26px;height:26px}
-.ddp{margin-top:8px;padding:12px;background:var(--card2);border:1px solid var(--line);border-radius:6px;max-height:264px;overflow-y:auto;overscroll-behavior:contain}
+.ddp{margin-top:8px;padding:12px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r);max-height:264px;overflow-y:auto;overscroll-behavior:contain}
 .ddp[hidden]{display:none}
 .pick{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:14px}
 .pick input{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:5px;background:none;cursor:pointer}
@@ -184,17 +190,17 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 /* lobby */
 .code{font-size:54px;letter-spacing:.12em;padding-left:.12em;text-align:center;line-height:1.1}
 .players{display:flex;flex-direction:column;gap:6px}
-.pl{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:5px;padding:9px 12px}
+.pl{display:flex;align-items:center;gap:10px;min-height:48px;background:var(--card2);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:var(--rs);padding:8px 10px 8px 12px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 16%,transparent)}
 .pl .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge{font-size:12px;padding:3px 7px;border-radius:3px;background:var(--delft);color:#fff}
+.badge{font-size:11px;letter-spacing:.03em;padding:3px 7px;border-radius:4px;background:var(--delft);color:#fff}
 .badge.off{background:var(--line);color:var(--mute)}
 .badge.op{background:none;color:var(--ink);box-shadow:0 0 0 1px var(--delft) inset}
-.opbtn{font:inherit;font-size:12px;font-weight:700;padding:3px 7px;border-radius:3px;border:0;background:none;color:var(--mute);box-shadow:0 0 0 1px var(--line) inset;cursor:pointer}
+.opbtn{font:inherit;font-size:11px;font-weight:700;padding:3px 7px;border-radius:4px;border:0;background:none;color:var(--mute);box-shadow:0 0 0 1px var(--line) inset;cursor:pointer}
 .opbtn.on{background:var(--delft);color:#fff;box-shadow:none}
 .x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:22px;padding:2px 8px;line-height:1}
-.seg{display:flex;background:var(--card2);border-radius:5px;padding:3px 3px 5px;gap:2px;box-shadow:inset 0 0 0 1px var(--line)}
-.seg button{flex:1;min-width:0;min-height:32px;border:0;background:none;padding:5px 4px;border-radius:3px;font-size:14px;line-height:1.15;color:var(--mute);cursor:pointer;transition:background .15s,color .15s}
+.seg{display:flex;background:var(--card2);border-radius:var(--rs);padding:3px 3px 5px;gap:2px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{flex:1;min-width:0;min-height:32px;border:0;background:none;padding:5px 4px;border-radius:4px;font-size:14px;line-height:1.15;color:var(--mute);cursor:pointer;transition:background .15s,color .15s}
 /* Eenheid achter een getal (30s): cijfers komen uit een zwaardere letter, dus de s iets kleiner */
 .seg .u{font-size:.88em;opacity:.8}
 .seg button.on{background:var(--sel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 2px 0 1px var(--side)}
@@ -224,18 +230,19 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .seg.diff button[data-val=rise].on::before{opacity:.62;clip-path:polygon(0 100%,0 78%,100% 8%,100% 100%);background-size:220% 100%;animation:riseFlow 3.6s ease-in-out infinite alternate}
 @keyframes riseFlow{from{background-position:0 0}to{background-position:100% 0}}
 .seg.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;background:none;padding:0;box-shadow:none;border-radius:0}
-.seg.modes button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:52px;padding:7px 8px;text-align:left;font-weight:700;font-size:15px;line-height:1.1;color:var(--ink2);background:var(--card2);border:1.5px solid transparent;border-radius:6px;box-shadow:0 var(--dz) 0 var(--side);transition:background .15s,border-color .15s,color .15s,transform .08s,box-shadow .08s}
+.seg.modes button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:52px;padding:7px 8px;text-align:left;font-weight:700;font-size:15px;line-height:1.1;color:var(--ink2);background:var(--card2);border:1.5px solid transparent;border-radius:var(--r);box-shadow:0 var(--dz) 0 var(--side);transition:background .15s,border-color .15s,color .15s,transform .08s,box-shadow .08s}
 .seg.modes button:active{transform:translateY(var(--dz));box-shadow:0 0 0 var(--side)}
 /* Kleur per modus: knoppen, tegels, schema en HUD lezen allemaal --mc */
 [data-m]{--mc:var(--acc)}
 [data-m=map]{--mc:#3f78a8}[data-m=street]{--mc:#3e8a63}[data-m=dutch]{--mc:#c26c2e}[data-m=hunt]{--mc:#7563b0}[data-m=darts]{--mc:#b44f63}[data-m=drop]{--mc:#a84a96}[data-m=shape]{--mc:#a8823a}[data-m=draw]{--mc:#23919a}[data-m=trace]{--mc:#808a2c}[data-m=blitz]{--mc:#d0452b}[data-m=memo]{--mc:#64788f}[data-m=bet]{--mc:#a14f93}[data-m=tour]{--mc:var(--gold)}
-#modeDesc{font-size:13px;line-height:1.35}
+#modeDesc{font-size:13px;line-height:1.4;padding:8px 10px;border-radius:var(--rs);background:color-mix(in srgb,var(--card2) 70%,transparent)}
+#modeDesc:empty{display:none}
 /* Wedden: pas vanaf drie spelers te kiezen, en gemerkt als experiment. */
 .seg.modes button:disabled{opacity:.45;pointer-events:none}
 .seg.modes .exp{display:block;margin-top:3px;font-size:10px;line-height:1;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 /* Oneven aantal modi: de laatste over de hele breedte */
 .seg.modes button:last-child:nth-child(odd),.seg.modes button:nth-last-child(2):nth-child(odd){grid-column:1/-1}
-.seg.modes .mi{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:4px;color:color-mix(in srgb,var(--mc) 78%,var(--ink));background:color-mix(in srgb,var(--mc) 16%,transparent);transition:background .15s,color .15s}
+.seg.modes .mi{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:var(--rs);color:color-mix(in srgb,var(--mc) 78%,var(--ink));background:color-mix(in srgb,var(--mc) 16%,transparent);transition:background .15s,color .15s}
 .seg.modes .mi svg{width:26px;height:26px;fill:currentColor;stroke:none}
 .seg.modes .ml{min-width:0}
 .seg.modes button.on{color:var(--ink);background:color-mix(in srgb,var(--mc) 9%,var(--sel));border-color:color-mix(in srgb,var(--mc) 80%,var(--ink));box-shadow:0 var(--dz) 0 color-mix(in srgb,var(--mc) 58%,#000)}
@@ -262,7 +269,7 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .chips.ico .chipbtn.mc.on{background:var(--mc);border-color:var(--mc);color:#fff;box-shadow:0 2px 0 color-mix(in srgb,var(--mc) 55%,#000)}
 .chips.ico .chipbtn:not(.mc) .ic{width:26px;height:26px}
 .provs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.provs .chipbtn{min-width:0;padding:7px 4px;border-radius:4px;font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.provs .chipbtn{min-width:0;padding:7px 4px;border-radius:5px;font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .provs.ro .chipbtn{cursor:default}
 .provs.ro .chipbtn:not(.on){opacity:.6}
 /* Provincies: vlak tegeltje met de vlag in 3:2 ervoor. Uit is de vlag grijs. */
@@ -286,8 +293,8 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .provs [data-tv=NB]{--fl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Crect x='0' y='0' width='30' height='20' fill='%23fff'/%3E%3Cpath fill='%23d21034' d='M0 0h5v5h-5ZM10 0h5v5h-5ZM20 0h5v5h-5ZM5 5h5v5h-5ZM15 5h5v5h-5ZM25 5h5v5h-5ZM0 10h5v5h-5ZM10 10h5v5h-5ZM20 10h5v5h-5ZM5 15h5v5h-5ZM15 15h5v5h-5ZM25 15h5v5h-5Z'/%3E%3C/svg%3E")}
 .toggle .tl{display:flex;flex-direction:column;gap:2px;min-width:0}
 .toggle .tl small{font-size:12px;color:var(--mute)}
-.stepper{display:flex;align-items:center;gap:2px;background:var(--card2);border-radius:5px;padding:3px 3px 5px;box-shadow:inset 0 0 0 1px var(--line);flex:none}
-.stepper button{width:40px;height:34px;display:grid;place-items:center;border:0;border-radius:3px;background:var(--sel);color:var(--ink);cursor:pointer;padding:0;box-shadow:0 0 0 1px var(--line),0 2px 0 1px var(--side);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,box-shadow .08s,opacity .15s}
+.stepper{display:flex;align-items:center;gap:2px;background:var(--card2);border-radius:var(--rs);padding:3px 3px 5px;box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.stepper button{width:40px;height:34px;display:grid;place-items:center;border:0;border-radius:4px;background:var(--sel);color:var(--ink);cursor:pointer;padding:0;box-shadow:0 0 0 1px var(--line),0 2px 0 1px var(--side);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,box-shadow .08s,opacity .15s}
 .stepper button:active{transform:translateY(2px);box-shadow:0 0 0 1px var(--line)}
 .stepper button:disabled{opacity:.3;pointer-events:none}
 .stepper b{min-width:46px;text-align:center;font-family:var(--display);font-weight:400;font-size:21px;line-height:1}
@@ -320,13 +327,13 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .set .toggle .sw{justify-self:end}
 .shead .iconbtn{background:transparent;box-shadow:none;border-color:transparent;color:var(--mute)}
 .swatches{display:flex;gap:8px}
-.swatches button{flex:1;height:30px;border-radius:5px;border:0;padding:0;cursor:pointer;background:var(--acc);box-shadow:0 2px 0 var(--acc-edge);transition:transform .1s,box-shadow .15s}
+.swatches button{flex:1;height:30px;border-radius:var(--rs);border:0;padding:0;cursor:pointer;background:var(--acc);box-shadow:0 2px 0 var(--acc-edge);transition:transform .1s,box-shadow .15s}
 .swatches button:active{transform:translateY(2px);box-shadow:0 0 0 var(--acc-edge)}
 .swatches button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .seg .op{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--ink);background:color-mix(in srgb,var(--ink) calc(var(--o)*100%),transparent)}
 .set .seg .ic{width:20px;height:20px}
 .set .seg button[data-vol="0"].on .ic{color:var(--bad)}
-.pv{position:relative;height:128px;border-radius:6px;border:1px solid var(--line);overflow:hidden;pointer-events:none;background:linear-gradient(135deg,transparent 47%,color-mix(in srgb,var(--sea) 18%,transparent) 48% 52%,transparent 53%) 0 0/30px 30px,color-mix(in srgb,var(--sea) 16%,var(--card2))}
+.pv{position:relative;height:128px;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;pointer-events:none;background:linear-gradient(135deg,transparent 47%,color-mix(in srgb,var(--sea) 18%,transparent) 48% 52%,transparent 53%) 0 0/30px 30px,color-mix(in srgb,var(--sea) 16%,var(--card2))}
 .pv .hud{padding:8px 8px 0}
 .pv .mapctl{position:absolute;right:8px;left:auto;bottom:8px;top:auto;flex-direction:row}
 .pv .mapctl button{cursor:default;width:34px;height:34px}
@@ -352,12 +359,12 @@ html[data-ho="3"]{--ha:50%}
 html[data-hide~=round] .c-round,html[data-hide~=score] .c-score,html[data-hide~=net] .c-net,html[data-hide~=zoom] .c-zoom,html[data-hide~=chat] #chatBtn,html[data-hide~=chat] #emoBtn{display:none!important}
 html[data-fx=off] *,html[data-fx=off] *::before,html[data-fx=off] *::after{animation:none!important;transition:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
-.chipbtn{border:1px solid var(--line);background:transparent;border-radius:3px;padding:7px 13px;font-size:14px;cursor:pointer;color:var(--mute);transition:all .15s}
+.chipbtn{border:1px solid var(--line);background:transparent;border-radius:var(--rs);padding:7px 13px;font-size:14px;cursor:pointer;color:var(--mute);transition:all .15s}
 .chipbtn.on{background:var(--delft);border-color:var(--delft);color:#fff;box-shadow:0 2px 0 color-mix(in srgb,var(--delft) 55%,#000)}
 .chips.ro .chipbtn{pointer-events:none}
 /* Soorten hints als icoontegels, meerdere tegelijk aan. Naam via title en een melding bij tikken. */
 .chips.ico{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.chips.ico .chipbtn{display:grid;place-items:center;min-width:0;height:40px;padding:0;border-radius:5px}
+.chips.ico .chipbtn{display:grid;place-items:center;min-width:0;height:40px;padding:0;border-radius:var(--rs)}
 .chips.ico .chipbtn .ic{width:22px;height:22px}
 /* Zichtbaarheid van HUD-onderdelen: aan ziet eruit als een gekozen segment, uit is gedimd */
 #hideTiles .chipbtn{height:40px;color:var(--mute);opacity:.5}
@@ -365,11 +372,11 @@ html[data-fx=off] *,html[data-fx=off] *::before,html[data-fx=off] *::after{anima
 #hideTiles .chipbtn .ic{width:20px;height:20px}
 .chips.ico.ro .chipbtn{pointer-events:auto;cursor:default}
 .chips.ico.ro .chipbtn:not(.on){opacity:.6}
-details.card>summary{font-family:var(--display);text-transform:uppercase;font-size:20px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card>summary{font-family:var(--display);text-transform:uppercase;font-size:20px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
 details.card>summary::-webkit-details-marker{display:none}
 details.card{display:block}
 .more{display:flex;flex-direction:column;margin-top:12px}
-details.card>summary::after{content:'+';color:var(--mute);font-family:var(--font)}
+details.card>summary::after{content:'+';display:grid;place-items:center;width:28px;height:28px;border-radius:var(--rs);background:var(--card2);color:var(--mute);font-family:var(--font);font-size:20px;line-height:1}
 details.card[open]>summary::after{content:'\2212'}
 /* game */
 #game{padding:0;overflow:hidden}
@@ -377,10 +384,10 @@ details.card[open]>summary::after{content:'\2212'}
 #map{isolation:isolate}
 .hud{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));display:flex;gap:6px;z-index:500;pointer-events:none;align-items:stretch}
 .hud>*{pointer-events:auto}
-.hud .iconbtn{width:44px;height:auto;border-radius:6px;background:var(--glass);box-shadow:var(--shadow-up)}
+.hud .iconbtn{width:44px;height:auto;border-radius:var(--r);background:var(--glass);box-shadow:var(--shadow-up)}
 .hud .iconbtn:active{transform:translateY(1px);box-shadow:var(--shadow-up)}
-.chip{background:var(--glass);border:1px solid var(--line);border-radius:6px;padding:6px 11px;font-size:14px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;box-shadow:var(--shadow-up)}
-.chip small{font-size:11px;color:var(--mute)}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:6px 11px;font-size:14px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;box-shadow:var(--shadow-up)}
+.chip small{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
 .chip b{font-weight:400;font-size:19px}
 .chip.fire{flex-direction:row;align-items:center;gap:3px;padding:4px 9px 4px 6px;--lv:0}
 .chip.fire b{font-family:var(--display);font-size:18px}
@@ -422,7 +429,7 @@ details.card[open]>summary::after{content:'\2212'}
 .fx-ring.low .arc{stroke:var(--bad)}
 .fx-ring.low b{color:var(--bad);animation:fxBeat .5s ease-in-out infinite alternate}
 .fx-ring.done{visibility:hidden}
-.fx-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 var(--dz) 0 var(--side);padding:16px;display:flex;flex-direction:column;gap:12px}
+.fx-card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 var(--dz) 0 var(--side);padding:16px;display:flex;flex-direction:column;gap:12px}
 .fx-kind{align-self:flex-start;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:4px;padding:3px 8px}
 .fx-subj{display:flex;align-items:center;gap:14px;min-width:0}
 .fx-flag{flex:none;width:72px;height:50px;display:grid;place-items:center;border-radius:4px;overflow:hidden;background:var(--card2);box-shadow:0 0 0 1px var(--line)}
@@ -432,11 +439,11 @@ details.card[open]>summary::after{content:'\2212'}
 .fx-name{font-family:var(--display);text-transform:uppercase;font-size:clamp(24px,8vw,34px);line-height:1;overflow-wrap:break-word;hyphens:auto;min-width:0}
 .fx-q{font-size:19px;line-height:1.3;color:var(--ink2);margin:0}
 .fastopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fxo{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;text-align:left;font:inherit;font-size:16px;line-height:1.2;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;box-shadow:0 4px 0 var(--side);cursor:pointer;
+.fxo{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;text-align:left;font:inherit;font-size:16px;line-height:1.2;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 0 var(--side);cursor:pointer;
   transition:transform .08s,box-shadow .08s,background .2s,border-color .2s,opacity .25s;animation:fxIn .35s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--d,0)*60ms)}
 .fxo:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--side)}
 .fxo:disabled{cursor:default}
-.fxk{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;background:var(--card2);font-family:var(--display);font-size:14px;color:var(--mute)}
+.fxk{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:5px;background:var(--card2);font-family:var(--display);font-size:14px;color:var(--mute)}
 .fxv{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow-wrap:break-word;hyphens:auto;font-weight:600}
 .fxv img{height:22px;width:auto;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
 .fastopts.flags .fxo{min-height:92px;justify-content:center}
@@ -496,7 +503,7 @@ details.card[open]>summary::after{content:'\2212'}
 .netdot{width:9px;height:9px;border-radius:50%;background:var(--ok);margin:auto}
 .netdot.mid{background:var(--gold)}.netdot.bad{background:var(--bad)}
 .mapctl{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:500;display:flex;flex-direction:column;gap:6px}
-.mapctl button{width:44px;height:44px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--shadow-up);cursor:pointer;padding:0;transition:background .15s,transform .1s}
+.mapctl button{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r);border:1px solid var(--line);background:var(--glass);box-shadow:var(--shadow-up);cursor:pointer;padding:0;transition:background .15s,transform .1s}
 .mapctl button:active{transform:scale(.92)}
 .mapctl.off{display:none}
 .panel{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:500;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px;max-width:580px;margin:0 auto;pointer-events:none}
@@ -509,10 +516,10 @@ details.card[open]>summary::after{content:'\2212'}
 body.kb .photorow{display:none}
 .hints{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-up);display:flex;flex-direction:column;overflow:hidden}
 .hhead{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;min-height:44px;cursor:pointer;user-select:none}
-.hhead>.ic{color:var(--gold);width:16px;height:16px}
+.hhead>.ic{color:var(--gold);width:18px;height:18px}
 .hhead .eyebrow{flex:1;min-width:0}
 .hhead .eyebrow b{color:var(--ink);margin-left:6px}
-.mini{border:1px solid var(--line);background:var(--card2);border-radius:4px;padding:6px 10px;min-height:32px;font-size:12px;cursor:pointer;transition:background .15s,color .15s,opacity .15s,border-color .15s;white-space:nowrap}
+.mini{border:1px solid var(--line);background:var(--card2);border-radius:5px;padding:6px 10px;min-height:32px;font-size:12px;cursor:pointer;transition:background .15s,color .15s,opacity .15s,border-color .15s;white-space:nowrap}
 .mini.voted{background:var(--delft);border-color:var(--delft);color:#fff;pointer-events:none}
 .chev{display:grid;place-items:center;width:26px;color:var(--mute);transition:transform .2s}
 .chev .ic{width:16px;height:16px}
@@ -523,11 +530,11 @@ body.kb .photorow{display:none}
 .hints.shut .hint:not(:last-child){display:none}
 #hintList{max-height:30vh;max-height:30dvh;overflow-y:auto;border-top:1px solid var(--line)}
 #hintList:empty{display:none}
-.hint{display:flex;gap:12px;align-items:baseline;padding:7px 12px;border-bottom:1px solid var(--line);animation:slide .3s ease}
+.hint{display:flex;gap:12px;align-items:baseline;padding:8px 12px;border-bottom:1px solid var(--line);animation:slide .3s ease}
 .hint:last-child{border-bottom:0}
 .hint.new{background:var(--flash);animation:slide .3s ease,flash 2.2s ease forwards}
 @keyframes flash{to{background:transparent}}
-.hint .k{color:var(--mute);font-size:13px;flex:none;min-width:88px}
+.hint .k{color:var(--mute);font-size:12.5px;flex:none;min-width:88px}
 .hint .v{font-size:16px;line-height:1.25;min-width:0}
 .hint .v img{height:34px;border-radius:3px;box-shadow:0 0 0 1px var(--line);vertical-align:middle}
 .next{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--card2) 60%,transparent)}
@@ -537,18 +544,19 @@ body.kb .photorow{display:none}
 .answer{position:relative;display:flex;gap:8px}
 .answer input{box-shadow:var(--shadow-up);border-color:var(--acc);flex:1}
 .answer .btn{flex:none}
-.ac{position:absolute;left:0;right:0;bottom:calc(100% + 6px);max-height:42vh;max-height:42dvh;overflow-y:auto;background:var(--card);border:1px solid var(--acc);border-radius:6px;display:none;box-shadow:var(--shadow-up)}
+.ac{position:absolute;left:0;right:0;bottom:calc(100% + 6px);max-height:42vh;max-height:42dvh;overflow-y:auto;background:var(--card);border:1px solid var(--acc);border-radius:var(--r);display:none;box-shadow:var(--shadow-up)}
 .ac.on{display:block}
 .ac div{padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.ac div+div{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .ac div img{width:24px;height:18px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
 .ac div.sel,.ac div:hover{background:var(--card2)}
 .ac mark{background:none;font-weight:700;color:var(--acc)}
-.locked{background:var(--acc);color:#fff;border-radius:6px;padding:13px 14px;font-size:18px;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow-up);animation:pop .2s ease}
+.locked{background:var(--acc);color:#fff;border-radius:var(--r);padding:13px 14px;font-size:18px;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow-up);animation:pop .2s ease}
 .locked b{font-weight:400;min-width:0;overflow-wrap:anywhere}
 .locked img{height:18px;border-radius:2px}
 .locked span{margin-left:auto;font-size:13px;opacity:.75;flex:none;font-family:var(--font);text-transform:none;letter-spacing:0}
 .who{display:flex;gap:6px;flex-wrap:wrap}
-.who>span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:3px;background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;gap:6px;box-shadow:var(--shadow-up);transition:all .2s}
+.who>span{font-size:12px;font-weight:600;padding:4px 10px 4px 7px;border-radius:99px;background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;gap:6px;box-shadow:var(--shadow-up);transition:all .2s}
 .who>span.done{border-color:var(--ok);background:var(--done)}
 .who>span.off{opacity:.45}
 /* Anti spieken: wie wegklikt krijgt een rode rand en een badge, de schade zweeft omhoog vanaf de naam. */
@@ -565,10 +573,10 @@ body.kb #hintList{max-height:18vh;max-height:18dvh}
 /* Straatjacht */
 .huntbox{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-up);padding:10px 12px;display:flex;flex-direction:column;gap:9px;animation:slide .25s ease}
 .htarget{display:flex;align-items:center;gap:10px;min-width:0}
-.hicon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:6px;color:#fff;background:var(--delft)}
+.hicon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:var(--r);color:#fff;background:var(--delft)}
 .hicon .ic{width:22px;height:22px}
 .htxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.htxt small{font-size:12px;font-weight:700;color:var(--mute)}
+.htxt small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #huntName{font-size:clamp(19px,5.6vw,24px);line-height:1.05;overflow-wrap:anywhere}
 .scans{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,8px);gap:4px;flex:none}
 .scans i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background .2s}
@@ -593,7 +601,7 @@ body.kb #hintList{max-height:18vh;max-height:18dvh}
 .scanDot{width:16px;height:16px;border-radius:50%;background:var(--c,#fff);border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55);animation:pop .2s ease}
 .huntPin{filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:drop .25s cubic-bezier(.3,1.5,.6,1)}
 @keyframes drop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
-.leaflet-tooltip.scanTip{background:var(--glass);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:2px 7px;font-family:var(--font);font-size:12px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.45);max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.leaflet-tooltip.scanTip{background:var(--glass);color:var(--ink);border:1px solid var(--line);border-radius:var(--rs);padding:3px 8px;font-family:var(--font);font-size:12px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.45);max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .leaflet-tooltip.scanTip::before{display:none}
 /* Darts: wereldkaart om je pijltje op te gooien, over de plek heen */
 #dmap{position:absolute;inset:0;z-index:450;isolation:isolate;background:var(--paper)}
@@ -653,7 +661,7 @@ body.chat-on #dmap .leaflet-top.leaflet-left{top:calc(max(10px,env(safe-area-ins
 .shapetag{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:500;flex-direction:row;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
 .shapetag svg{width:18px;height:18px;flex:none;color:var(--acc);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.chat-on .shapetag{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}
-.silmini{display:grid;place-items:center;width:52px;height:52px;margin-left:10px;border-radius:5px;background:var(--card2)}
+.silmini{display:grid;place-items:center;width:52px;height:52px;margin-left:10px;border-radius:var(--rs);background:var(--card2)}
 .silmini svg{width:42px;height:42px}
 .silmini .sil{fill:var(--ink);stroke:none}
 html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoffset:0}
@@ -686,7 +694,7 @@ html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoff
 #traceDone{flex:none;min-height:40px;padding:8px 14px}
 .tracegal{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:10px}
 .tracegal figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
-.tracegal .tpane{position:relative;aspect-ratio:1;border-radius:5px;background:#d3e2e6;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.tracegal .tpane{position:relative;aspect-ratio:1;border-radius:var(--rs);background:#d3e2e6;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .tracegal .tpane svg{width:100%;height:100%;display:block}
 .tracegal .tdefs{position:absolute;width:0;height:0}
 .tracegal .tl{fill:#fbfaf6;stroke:#fbfaf6;stroke-width:1.5;vector-effect:non-scaling-stroke}
@@ -705,7 +713,7 @@ html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoff
 .dtarget{display:flex;align-items:center;gap:12px;min-width:0}
 #drawName,#betName{font-size:clamp(20px,6vw,26px);line-height:1.05;overflow-wrap:anywhere;font-family:var(--display);font-weight:400;text-transform:uppercase}
 /* Makkelijk: de echte vlag als voorbeeld, tik om te vergroten. */
-.dref{flex:none;width:72px;height:48px;padding:0;border-radius:4px;border:1px solid var(--line);background:var(--card2);cursor:zoom-in;display:grid;place-items:center;overflow:hidden;transition:width .2s,height .2s}
+.dref{flex:none;width:72px;height:48px;padding:0;border-radius:5px;border:1px solid var(--line);background:var(--card2);cursor:zoom-in;display:grid;place-items:center;overflow:hidden;transition:width .2s,height .2s}
 .dref img{width:100%;height:100%;object-fit:contain;display:block}
 .dref.big{width:210px;height:140px;cursor:zoom-out}
 .betrow{display:flex;gap:8px}
@@ -733,7 +741,7 @@ html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoff
 .who span .ic{width:13px;height:13px;stroke-width:2.2}
 .drawcmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
 .drawcmp figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
-.drawcmp .dpane{aspect-ratio:3/2;border-radius:5px;background:var(--card2);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.drawcmp .dpane{aspect-ratio:3/2;border-radius:var(--rs);background:var(--card2);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .drawcmp .dpane svg,.drawcmp .dpane img{width:100%;height:100%;display:block}
 .drawcmp .dpane img{object-fit:contain}
 .drawcmp figcaption{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -751,10 +759,10 @@ html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoff
 #roundChip .rci{width:16px;height:16px;fill:var(--mc);vertical-align:-2px;margin-right:5px}
 #roundChip .x2{margin-left:5px;vertical-align:2px}
 #tourCard{position:absolute;left:50%;top:30%;z-index:650;display:none;align-items:center;gap:12px;width:max-content;max-width:min(370px,calc(100vw - 32px));padding:10px 16px 10px 10px;
-  background:var(--glass);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-up);pointer-events:none;transform:translateX(-50%)}
+  background:var(--glass);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up);pointer-events:none;transform:translateX(-50%)}
 #tourCard.go{display:flex;animation:tcIn 3.2s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes tcIn{0%{opacity:0;transform:translateX(-50%) translateY(14px) scale(.86)}10%{opacity:1;transform:translateX(-50%) scale(1)}86%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
-#tourCard .tci{width:48px;height:48px;flex:none;border-radius:5px;display:grid;place-items:center;background:var(--mc);color:#fff}
+#tourCard .tci{width:48px;height:48px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:var(--mc);color:#fff}
 #tourCard .tci svg{width:32px;height:32px;fill:currentColor}
 #tourCard .tct{display:flex;flex-direction:column;gap:3px;min-width:0}
 #tourCard small{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
@@ -780,21 +788,24 @@ html[data-fx=off] #shapeSvg .sil{fill-opacity:1;stroke:var(--ink);stroke-dashoff
 /* result */
 #rmap{height:36vh;min-height:220px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);flex:none;isolation:isolate;box-shadow:var(--shadow)}
 .answerbig{display:flex;align-items:center;gap:14px;min-width:0}
-.answerbig img{height:44px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.answerbig img{height:44px;border-radius:4px;box-shadow:0 0 0 1px var(--line),var(--shadow)}
 .answerbig>div{min-width:0}
 #resFlag{display:flex;align-items:center;flex:none}
 .nm-big{font-size:clamp(21px,7.2vw,32px);line-height:1.05;overflow-wrap:break-word}
+#resTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#resTimer{font-variant-numeric:tabular-nums}
 #resSub{margin-top:3px}
 #resCredit{font-size:11.5px;margin:-4px 0 0}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--mute);text-align:left;padding:6px 4px;font-size:12px}
+th{color:var(--mute);text-align:left;padding:4px 4px 8px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase}
 th.n{text-align:right}
-td{padding:10px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+td{padding:10px 4px;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);overflow-wrap:anywhere;vertical-align:middle}
 td.n{text-align:right;font-size:15px;white-space:nowrap}
 td img{height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}
 .good{color:var(--ok)}.half{color:var(--gold)}.miss{color:var(--bad)}
 td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 /* final */
+#final h1{text-align:center;margin-top:4px}
 /* Podium: per speler een stapel schijven in zijn kleur, de avatar staat erop. De schijven vallen een voor een. */
 .podium{display:flex;align-items:flex-end;gap:10px;min-height:150px}
 .pod{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
@@ -806,14 +817,14 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .pod .pn{font-size:15px;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
 .pod .ps{font-size:14px;color:var(--mute)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px;display:flex;flex-direction:column;gap:3px;min-width:0;box-shadow:var(--shadow)}
-.stat small{color:var(--mute);font-size:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px;display:flex;flex-direction:column;gap:3px;min-width:0;box-shadow:var(--shadow)}
+.stat small{color:var(--mute);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
 .stat b{font-weight:400;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat i{font-style:normal;font-size:13px;color:var(--mute)}
 /* overlay */
-.ov{position:fixed;inset:0;z-index:2000;background:rgba(12,12,10,.62);display:none;align-items:center;justify-content:center;padding:24px}
+.ov{position:fixed;inset:0;z-index:2000;background:rgba(12,12,10,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:24px}
 .ov.on{display:flex;animation:fade .15s}
-.ov .card{max-width:420px;width:100%;text-align:center;align-items:center;box-shadow:var(--shadow-up)}
+.ov .card{max-width:420px;width:100%;text-align:center;align-items:center;border-radius:12px;box-shadow:var(--shadow-up)}
 #ovText{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:20px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .modal .card{text-align:left;align-items:stretch;max-height:85vh;max-height:85dvh;overflow-y:auto}
@@ -821,7 +832,7 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 #stMore{display:flex;flex-direction:column;gap:6px}
 #stMore td{padding:7px 4px}
 .bk{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-#bkIn{width:100%;min-height:62px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:10px 12px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:inherit;word-break:break-all;outline:none}
+#bkIn{width:100%;min-height:62px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:var(--rs);padding:10px 12px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:inherit;word-break:break-all;outline:none}
 #bkIn:focus{border-color:var(--acc)}
 .modal ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
 /* Uitleg: drie tabbladen. Kop, tabs en sluitknop blijven staan, alleen de inhoud schuift. */
@@ -829,7 +840,7 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 #rulesBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 #rulesBody::-webkit-scrollbar{display:none}
 /* Punten als som: max x raak x hints x tijd. */
-.rf{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:11px 8px 10px;margin-bottom:2px;background:var(--card2);border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink2)}
+.rf{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:11px 8px 10px;margin-bottom:2px;background:var(--card2);border-radius:var(--rs);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink2)}
 .rf b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;letter-spacing:.015em;color:var(--acc-hi)}
 .rf i{font-style:normal;color:var(--mute)}
 /* Rijen: links het onderwerp, rechts de regel (zelfde opbouw als een hint). */
@@ -853,7 +864,7 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .rh{margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--mute)}
 .rh:first-child{margin-top:2px}
 .rp{margin:0 0 4px}
-.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%) translateY(calc(-100% - 40px));z-index:3000;background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 16px;transition:transform .3s;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:var(--shadow-up)}
+.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%) translateY(calc(-100% - 40px));z-index:3000;background:var(--ink);color:var(--paper);border-radius:var(--r);padding:11px 18px;font-weight:700;font-size:15px;transition:transform .3s;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:var(--shadow-up)}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .leaflet-container{font-family:var(--font);background:#131618}
 .areaRing{position:relative;width:100%;height:100%;border:2px solid #ffb48f;border-radius:50%;box-sizing:border-box;pointer-events:none;background:rgba(232,85,42,.08);box-shadow:0 0 0 1.5px rgba(14,14,12,.65),inset 0 0 0 1.5px rgba(14,14,12,.65)}
@@ -864,7 +875,7 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 [data-fx=off] .areaRing.tight i::after{animation:none}
 @media (prefers-reduced-motion:reduce){.areaRing.tight i::after{animation:none}}
 .areaRing i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#e8552a;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1.5px rgba(14,14,12,.7),0 1px 4px rgba(0,0,0,.5)}
-.leaflet-control-attribution{font-size:9px!important;background:var(--glass)!important;color:var(--mute)!important;border-radius:4px 0 0 0}
+.leaflet-control-attribution{font-size:9px!important;background:var(--glass)!important;color:var(--mute)!important;border-radius:var(--rs) 0 0 0;opacity:.85}
 .leaflet-control-attribution a{color:var(--mute)!important}
 /* In het spel staat de bronvermelding boven: onderin ligt het paneel eroverheen. */
 #map .leaflet-top.leaflet-left{top:calc(max(10px,env(safe-area-inset-top)) + 62px)}
@@ -878,18 +889,19 @@ body[data-screen=game] #chatBtn,body[data-screen=game] #emoBtn{--glass:color-mix
 body[data-screen=game] #emoBtn{left:calc(max(10px,env(safe-area-inset-left)) + 50px)}
 #chatBadge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:99px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:none;place-items:center;padding:0 5px}
 #chatBadge.on{display:grid}
-#chat{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--kb,0px));z-index:1600;width:min(340px,calc(100vw - 24px));height:min(420px,60vh);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-up);display:none;flex-direction:column;overflow:hidden}
+#chat{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--kb,0px));z-index:1600;width:min(340px,calc(100vw - 24px));height:min(420px,60vh);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up);display:none;flex-direction:column;overflow:hidden}
 #chat.on{display:flex;animation:slide .2s ease}
 body[data-screen=game] #chat{top:calc(max(10px,env(safe-area-inset-top)) + 62px);bottom:auto;left:max(10px,env(safe-area-inset-left))}
-.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line)}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line);background:var(--card2)}
+.chead h2{font-size:18px}
 #chatLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:82%;align-self:flex-start;display:flex;flex-direction:column;gap:2px}
 .msg small{font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;color:var(--mute)}
-.msg p{margin:0;background:var(--card2);padding:7px 11px;border-radius:8px 8px 8px 2px;line-height:1.35;word-break:break-word;white-space:pre-wrap}
+.msg p{margin:0;background:var(--card2);padding:7px 12px;border-radius:12px 12px 12px 4px;line-height:1.35;word-break:break-word;white-space:pre-wrap}
 .msg.me{align-self:flex-end;align-items:flex-end}
-.msg.me p{background:var(--acc);color:#fff;border-radius:8px 8px 2px 8px}
+.msg.me p{background:var(--acc);color:#fff;border-radius:12px 12px 4px 12px}
 .cempty{margin:auto;color:var(--mute);font-size:14px}
-#chatForm{display:flex;gap:8px;padding:8px 10px 10px}
+#chatForm{display:flex;gap:8px;padding:8px 10px 10px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 #chatForm .btn{padding:0 14px;flex:none}
 /* Emotes: ronde kaartstickers in vlakke tinten. Kleuren komen uit het thema, dus ze werken licht en donker. */
 .emo{display:block;flex:none}
@@ -902,10 +914,10 @@ body[data-screen=game] #chat{top:calc(max(10px,env(safe-area-inset-top)) + 62px)
 .em-fb{transform-box:fill-box;transform-origin:center}
 .em-fb.bot{transform-origin:50% 100%}
 #emoBtn .ic{width:22px;height:22px}
-#emoTray{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px);z-index:1650;display:none;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-up)}
+#emoTray{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px);z-index:1650;display:none;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up)}
 #emoTray.on{display:flex;animation:slide .18s ease}
 body[data-screen=game] #emoTray{top:calc(max(10px,env(safe-area-inset-top)) + 62px + 50px);bottom:auto;left:max(10px,env(safe-area-inset-left))}
-.emob{width:52px;height:52px;padding:3px;border:0;border-radius:6px;background:none;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .15s,opacity .15s}
+.emob{width:52px;height:52px;padding:3px;border:0;border-radius:var(--r);background:none;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .15s,opacity .15s}
 .emob .emo{width:100%;height:100%}
 .emob:hover{background:var(--card2)}
 .emob:active{transform:scale(.86)}
@@ -915,7 +927,7 @@ body[data-screen=game] #emoTray{top:calc(max(10px,env(safe-area-inset-top)) + 62
 .msg p.emoMsg{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;font-weight:700}
 .msg p.emoMsg .emo{width:34px;height:34px}
 #emoLayer{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);z-index:1700;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 116px);pointer-events:none}
-.emo-pop{display:flex;align-items:center;gap:10px;max-width:100%;padding:6px 16px 6px 8px;background:var(--glass);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-up);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.emo-pop{display:flex;align-items:center;gap:10px;max-width:100%;padding:6px 16px 6px 8px;background:var(--glass);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
 .emo-pop.out{animation:emOut .25s ease forwards}
 .emo-pop .emo{width:clamp(48px,14vw,58px);height:clamp(48px,14vw,58px)}
 .emo-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -1174,7 +1186,7 @@ td .fxi{margin-left:5px}
 /* Uitslag: wie wie dwarszat. Delusion komt hier pas uit. */
 .sablist{padding:10px 12px;gap:9px}
 .sabrow{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px}
-.sabrow.me{margin:-4px -6px;padding:4px 6px;border-radius:5px;background:var(--flash)}
+.sabrow.me{margin:-4px -6px;padding:4px 6px;border-radius:var(--rs);background:var(--flash)}
 .sab-ic{flex:none;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--ka);background:var(--k1);box-shadow:0 2px 0 var(--k0,#000)}
 .sab-ic svg{width:19px;height:19px}
 .sab-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -1271,7 +1283,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 #sw[data-kind=zwem] .sw-cart{transform-box:fill-box;transform-origin:50% 100%;animation:swFloat .8s -.3s ease-in-out infinite alternate}
 @keyframes swFloat{from{transform:translateY(3px) rotate(-1.2deg)}to{transform:translateY(-4px) rotate(1.4deg)}}
 /* Laden: hetzelfde dier loopt op de plaats in de kaart, de grond schuift onder hem door. */
-.ldr{position:relative;width:100%;max-width:300px;aspect-ratio:520/176;border-radius:6px;overflow:hidden;background:var(--sky)}
+.ldr{position:relative;width:100%;max-width:300px;aspect-ratio:520/176;border-radius:var(--r);overflow:hidden;background:var(--sky)}
 .ldr::before{content:'';position:absolute;right:12%;top:14%;width:22%;aspect-ratio:1;border-radius:50%;background:var(--sun)}
 .ldr-gnd{position:absolute;left:0;top:82%;bottom:0;width:calc(100% + 60px);background:var(--gnd);box-shadow:inset 0 2px 0 var(--edge)}
 .ldr-gnd::after{content:'';position:absolute;left:0;right:0;top:52%;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--dash) 0 22px,transparent 22px 60px);animation:ldrRun .46s linear infinite}
@@ -6986,7 +6998,7 @@ function drawResultMap(R){
       L.circleMarker(row.pin, { radius:7, color:'#fff', weight:2, fillColor:color, fillOpacity:1 }).bindTooltip(esc(p ? p.name : '?') + ': ' + row.dist + ' m', { permanent:rows.length < 4, direction:'top', offset:[0,-8], className:'scanTip' }).addTo(rmap);
     }
     for (const line of lines){ L.polyline(line, { color:'#0e0e0c', weight:8, opacity:.55 }).addTo(rmap); L.polyline(line, { color:'#ffb48f', weight:4 }).addTo(rmap); }
-    L.circleMarker([R.lat, R.lng], { radius:8, color:'#fff', weight:3, fillColor:'#e8552a', fillOpacity:1 }).addTo(rmap);
+    spotMark([R.lat, R.lng]);
     return;
   }
   if (R.darts || R.drop){
@@ -7022,9 +7034,9 @@ function drawResultMap(R){
       if (!g || row.guess === R.code) continue;
       pts.push([g.lat, g.lng]);
       L.polyline([[R.lat, R.lng], [g.lat, g.lng]], { color: p ? p.color : '#888', weight:2, dashArray:'4 6' }).addTo(rmap);
-      L.circleMarker([g.lat, g.lng], { radius:6, color:'#fff', weight:2, fillColor: p ? p.color : '#888', fillOpacity:1 }).bindTooltip(esc(p ? p.name : '?') + ': ' + esc(g.name)).addTo(rmap);
+      L.circleMarker([g.lat, g.lng], { radius:7, color:'#fff', weight:2.5, fillColor: p ? p.color : '#888', fillOpacity:1 }).bindTooltip(esc(p ? p.name : '?') + ': ' + esc(g.name)).addTo(rmap);
     }
-    L.circleMarker([R.lat, R.lng], { radius:8, color:'#fff', weight:3, fillColor:'#e8552a', fillOpacity:1 }).addTo(rmap);
+    spotMark([R.lat, R.lng]);
     rmap.fitBounds(pts, { padding:[30,30], maxZoom:13, animate:false });
     return;
   }
@@ -7033,8 +7045,14 @@ function drawResultMap(R){
   const poly = g.polys.find(p => inPoly(R.lng, R.lat, p)) || g.polys.reduce((a,b)=>a.area>b.area?a:b);
   const [a,b,c,d] = poly.bbox;
   rmap.fitBounds([[b,a],[d,c]], { padding:[20,20], maxZoom:7, animate:false });
-  L.geoJSON(g.feature, { style: { color:'#fff', weight:2.5, fillColor:'#e8552a', fillOpacity:.3 } }).addTo(rmap);
-  if (!R.shape && !R.draw && !R.trace) L.circleMarker([R.lat, R.lng], { radius:8, color:'#fff', weight:3, fillColor:'#e8552a', fillOpacity:1 }).addTo(rmap);
+  L.geoJSON(g.feature, { style: { color:'#0e0e0c', weight:5, opacity:.4, fill:false }, interactive:false }).addTo(rmap);
+  L.geoJSON(g.feature, { style: { color:'#fff', weight:2.5, fillColor:'#e8552a', fillOpacity:.28 } }).addTo(rmap);
+  if (!R.shape && !R.draw && !R.trace) spotMark([R.lat, R.lng]);
+}
+// De juiste plek op de uitslagkaart: oranje stip met een witte rand en een zachte donkere kring eronder, zodat hij op elke satellietfoto opvalt.
+function spotMark(ll){
+  L.circleMarker(ll, { radius:12, stroke:false, fillColor:'#000', fillOpacity:.28, interactive:false }).addTo(rmap);
+  return L.circleMarker(ll, { radius:8, color:'#fff', weight:3, fillColor:'#e8552a', fillOpacity:1 }).addTo(rmap);
 }
 // Een stapel van n schijven in de kleur van de speler (96 breed, 12 per schijf). De plek staat op de bovenste schijf, plat geschilderd.
 const POD_N = 7, POD_OFF = [0, 2, -1.5, 1.5, -2, 1, -1];
