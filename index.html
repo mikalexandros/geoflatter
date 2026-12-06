@@ -211,6 +211,9 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .seg .ord-block i:nth-child(odd){border-radius:2px 0 0 2px}
 .seg .ord-block i:nth-child(even){border-radius:0 2px 2px 0;margin-right:4px}
 .seg .ord-block i:last-child{margin-right:0}
+/* Volgorde: bij klikken speelt een kort animatietje boven de knop. De echte blokjes zijn dan even onzichtbaar, losse kopieen bewegen in een laag erboven. */
+.ordFx{position:fixed;z-index:60;pointer-events:none;will-change:transform}
+body.ordFx-mix .ord-mix,body.ordFx-cycle .ord-cycle,body.ordFx-block .ord-block{visibility:hidden}
 /* Moeilijkheid: groen, geel, rood. Oplopend is een helling die door alle drie loopt. */
 .seg.diff button{position:relative;isolation:isolate;overflow:hidden;min-height:28px;padding:3px 4px 7px;--dc:var(--d-normal);color:color-mix(in srgb,var(--dc) 45%,var(--mute))}
 .seg.diff button[data-val=easy]{--dc:var(--d-easy)}.seg.diff button[data-val=hard]{--dc:var(--d-hard)}
@@ -818,8 +821,33 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .modal .card{text-align:left;align-items:stretch;max-height:85vh;max-height:85dvh;overflow-y:auto}
 .modal li{color:var(--ink2);line-height:1.45}
+#ovStats .card{max-width:380px;gap:12px}
+#stTiles{display:flex;flex-direction:column;gap:10px}
 #stMore{display:flex;flex-direction:column;gap:6px}
-#stMore td{padding:7px 4px}
+#stMore label{margin-top:4px}
+#stMore td{padding:6px 4px;font-size:13px}
+#stMore td.n{font-size:13px}
+#stMore td svg{width:15px;height:15px;fill:currentColor;vertical-align:-3px;margin-right:6px;color:var(--mute)}
+#stMore .d{color:var(--mute);white-space:nowrap}
+.sthero{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card2);border-radius:var(--r)}
+.sthero div{padding:11px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.sthero div+div{border-left:1px solid var(--line)}
+.sthero b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sthero small{color:var(--mute);font-size:11px;font-weight:700;text-align:center;line-height:1.15}
+.sbar{display:grid;grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:auto 7px;column-gap:10px;row-gap:4px;align-items:center;font-size:13px}
+.sbar span{color:var(--mute);font-weight:700}
+.sbar span em{font-style:normal;font-weight:400}
+.sbar b{grid-row:span 2;font-family:var(--display);font-weight:400;font-size:18px;text-align:right}
+.sbar i{height:7px;border-radius:4px;background:var(--card2);overflow:hidden;display:block}
+.sbar i::after{content:'';display:block;height:100%;width:var(--p);background:var(--c,var(--ok));border-radius:4px;transition:width .5s}
+.stlist{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.stlist div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;min-width:0}
+.stlist span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stlist b{font-family:var(--display);font-weight:400;font-size:15px;white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:3px;height:40px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.spark i{flex:1;max-width:28px;height:var(--h);min-height:3px;background:var(--acc);border-radius:2px 2px 0 0;opacity:.55}
+.spark i:last-child{opacity:1}
+.stbtns .btn{flex:1}
 .bk{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 #bkIn{width:100%;min-height:62px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:10px 12px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:inherit;word-break:break-all;outline:none}
 #bkIn:focus{border-color:var(--acc)}
@@ -1850,17 +1878,15 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 </div></div>
 <div class="ov modal" id="ovStats"><div class="card">
   <h2 data-i="myStats"></h2>
-  <p class="sub" id="stNote"></p>
-  <div class="stats" id="stTiles"></div>
+  <div id="stTiles"></div>
   <div id="stMore"></div>
   <div class="bk">
     <label for="bkIn" data-i="backup"></label>
-    <p class="sub" data-i="backupHelp"></p>
+    <p class="sub"><span id="stNote"></span> <span data-i="backupHelp"></span></p>
     <div class="row"><button class="btn sec" id="bkCopy" data-i="bkCopy"></button><button class="btn sec" id="bkLoad" data-i="bkLoad"></button></div>
     <textarea id="bkIn" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="GF1..."></textarea>
   </div>
-  <button class="btn sec" id="stReset" data-i="stReset"></button>
-  <button class="btn pri" id="statsClose" data-i="close"></button>
+  <div class="row stbtns"><button class="btn sec" id="stReset" data-i="stReset"></button><button class="btn pri" id="statsClose" data-i="close"></button></div>
 </div></div>
 <div class="ov modal" id="ovSet"><div class="card">
   <div class="shead"><h2 data-i="appSettings"></h2><button class="iconbtn" id="uiReset" data-ti="ui_reset"><svg class="ic"><use href="#i-redo"/></svg></button></div>
@@ -2038,10 +2064,11 @@ const CONFIG = {
   // Punten: vol binnen de roos, daarna e^(-afstand/afval). afval = falloffKm x continent (darts.scale) x diff x (1 + obscure x onbekendheid) x landgrootte.
   // Landgrootte: wortel(grootte van het land of eiland / spanKm), tussen span[0] en span[1]: 300 km ernaast is in Rusland knap en in Nederland ver mis.
   // bull: de roos als deel van de afval. marks: de ringen op de uitslagkaart liggen waar je nog dit deel van de punten krijgt. good en half: vanaf dit deel telt het als goed of half.
+  // mix: per moeilijkheid de kans dat de stad van de ronde gekozen wordt alsof het makkelijk is (hoofdsteden en wereldsteden). Afval, roos en hints blijven die van het eigen niveau.
   // closest: bonus voor wie als enige het dichtst bij zit (met minstens twee spelden, niet in een duel: daar is de rondewinst er al).
   drop: { falloffKm: 700, bull: .05, diff: { easy: 1.35, normal: 1, hard: .75 }, obscure: .8, spanKm: 700, span: [.6, 1.6], marks: [.75, .5, .25, .1], good: .7, half: .2, closest: 150,
     fame: { rank: .45, pop: .35, cap: .2, sub: .3, popMin: 2e4, popMax: 2e7 },
-    pick: { easy: { at: 1, w: .13 }, normal: { at: .62, w: .13 }, hard: { at: .36, w: .13 } }, known: .12, spread: .5 },
+    pick: { easy: { at: 1, w: .13 }, normal: { at: .62, w: .13 }, hard: { at: .36, w: .13 } }, known: .12, spread: .5, mix: { normal: .25, hard: .15 } },
   // Silhouet: welke delen van het land meedoen en hoe de vorm draait. reach: eilanden binnen reach x de grootte van het hoofddeel
   // (in graden, tussen reachMin en reachMax) doen mee, als ze minstens keep x de oppervlakte van het hoofddeel hebben.
   // rot: graden. Normaal draait tussen de twee waarden, links of rechts. Moeilijk draait willekeurig en spiegelt de helft van de keren.
@@ -2070,10 +2097,12 @@ const CONFIG = {
   duel: { win: 200, rise: 2, step: .25 },
   // Wedden (experimenteel, vanaf drie spelers): ms: zo lang heeft de wedder om te kiezen, daarna kiest het spel. x: "wel geraden" en gelijk = x keer de punten van de rader.
   // "Niet geraden" en gelijk = de punten van de tekenaar. min: een goede inzet levert altijd minstens zoveel op. max: punten van de tekenaar bij een tekening die helemaal klopt.
-  // Gelijkenis: tekening en echte vlag op een raster van grid breed, elke pixel naar de kwastkleuren. near: een kwastkleur telt als goed tot zoveel keer de afstand van de dichtstbijzijnde
-  // (donkerrood mag rood zijn). tol: zoveel pixels mag een rand verschoven zijn. Daarna gaat eraf wat een vel in één kleur al zou halen, zodat een leeg vel 0 is.
+  // Gelijkenis (zie betSim): tekening en echte vlag op een raster van grid vakjes breed, elk vakje sub x sub pixels, elke pixel naar de kwastkleuren.
+  // near: een kwastkleur telt als goed tot zoveel keer de afstand van de dichtstbijzijnde (donkerrood mag rood zijn). cut: een kleur onder dit deel van het vel telt niet (randjes).
+  // wmin: per kleur de overlap; een kleur weegt even zwaar als de rest vanaf dit deel van het vel, kleiner weegt minder. scales: [straal in vakjes, gewicht], fijn voor vormen, grof voor de indeling.
+  // Eraf gaat wat een leeg vel al haalt, en minstens one keer wat het beste vel in één kleur haalt.
   // full en pow: punten = max x (gelijkenis / full) tot de macht pow, hoogstens max (een wapen in het midden hoef je niet te tekenen). good, half: zo'n gelijkenis telt als goed of half.
-  bet: { ms: 15000, x: 1.5, min: 100, max: 1000, grid: 75, tol: 2, near: 1.35, full: .85, pow: 1.2, good: .6, half: .3 },
+  bet: { ms: 15000, x: 1.5, min: 100, max: 1000, grid: 75, sub: 4, near: 1.35, cut: .01, wmin: .2, scales: [[1, .4], [4, .3], [10, .3]], one: .5, full: .8, pow: 1.3, good: .6, half: .3 },
   // Uit het hoofd: iedereen tekent dezelfde vlag op een eigen vel, de punten komen uit dezelfde gelijkenis als bij Wedden (CONFIG.bet).
   // De tekening gaat in haar geheel naar de host en naar het uitslagscherm, dus grover (step) en kleiner (maxPts punten, maxOps stukjes) dan bij Tekenen.
   memo: { step: 8, maxPts: 3000, maxOps: 400 },
@@ -2148,10 +2177,10 @@ const I18N = {
   nextIn:'Volgende in {s}s', resTitle:'Ronde {n}', player:'Speler', guessCol:'Gok', timeCol:'Tijd', total:'Totaal',
   noAnswer:'geen', finalTitle:'Eindstand', correct:'Goed', rematch:'Opnieuw',
   bestRound:'Beste ronde', fastest:'Snelste goed', mostCorrect:'Meeste goed',
-  myStats:'Statistieken', stNote:'Bewaard in deze browser, zonder account. Wis je je browsergegevens, dan is het weg. Bewaar dus een back-up code.', stNoStore:'Deze browser blokkeert opslag. Je statistieken verdwijnen als je de pagina sluit.',
-  stGames:'Potjes', stMulti:'{n} met anderen', stWins:'Gewonnen', stOf:'van {n}', stPoints:'Punten', stAvg:'Gemiddeld per ronde', stPerRound:'gemiddeld per ronde', stBestGame:'Beste potje', stRounds:'Rondes', stModes:'Per modus', stRecent:'Laatste potjes', stBest:'Beste per ronde',
-  stEmpty:'Nog geen potjes. Speel er een uit tot het eindscherm.', backup:'Back-up', backupHelp:'Kopieer de code en plak hem op een ander apparaat of na het wissen van je browser. Naam, kleur, avatar, instellingen en statistieken gaan mee.',
-  bkCopy:'Kopieer code', bkLoad:'Herstel', bkCopied:'Code gekopieerd', bkPaste:'Plak eerst een code', bkBad:'Ongeldige code', bkConfirm:'Dit vervangt je profiel en statistieken op dit apparaat. Doorgaan?', stReset:'Statistieken wissen', stResetQ:'Alle statistieken wissen? Dit kan niet terug.', newRecord:'Nieuw record!',
+  myStats:'Statistieken', stNote:'Alleen in deze browser bewaard. Wis je je browsergegevens, dan is het weg.', stNoStore:'Deze browser blokkeert opslag. Je statistieken verdwijnen als je de pagina sluit.',
+  stGames:'Potjes', stMulti:'{n} met anderen', stWins:'Gewonnen', stOf:'van {n}', stPoints:'Punten', stAvg:'Gemiddeld per ronde', stPerRound:'gemiddeld per ronde', stBestGame:'Beste potje', stRounds:'Rondes', stModes:'Per modus', stRecent:'Laatste potjes', stBest:'Beste per ronde', stAvgShort:'Gem. per ronde', stBestAvg:'Beste gem.', stWinRate:'Gewonnen met anderen', stTrend:'Punten per ronde, laatste potjes',
+  stEmpty:'Nog geen potjes. Speel er een uit tot het eindscherm.', backup:'Back-up', backupHelp:'Plak de code op een ander apparaat of na het wissen. Profiel, instellingen en statistieken gaan mee.',
+  bkCopy:'Kopieer code', bkLoad:'Herstel', bkCopied:'Code gekopieerd', bkPaste:'Plak eerst een code', bkBad:'Ongeldige code', bkConfirm:'Dit vervangt je profiel en statistieken op dit apparaat. Doorgaan?', stReset:'Alles wissen', stResetQ:'Alle statistieken wissen? Dit kan niet terug.', newRecord:'Nieuw record!',
   searching:'Kamer {c} zoeken', searchingSub:'Duurt meestal 1 tot 5 seconden.', reconnecting:'Verbinding weg, opnieuw verbinden', reconnected:'Weer verbonden.', lostConn:'Verbinding met de kamer verloren.', rejoin:'Terug naar kamer {c}', reopened:'Kamer {c} opnieuw geopend.', srvFail:'De multiplayer server is niet bereikbaar. Controleer je internet en probeer het opnieuw.',
   notFound:'Kamer niet gevonden. Controleer de code.', connFail:'Kamer gevonden, maar de host reageert niet. Probeer het opnieuw, of wissel van netwerk (wifi of 4G).', full:'Kamer is vol, max 6.', started:'Spel is al bezig.',
   kicked:'Van de schijf geduwd: de host heeft je uit de kamer gezet.', hostLeft:'Host weg, nieuwe host kiezen', youHost:'Jij bent nu host.',
@@ -2269,7 +2298,7 @@ const I18N = {
     dutch:[`Raad de Nederlandse plaats. De dichtstbijzijnde plaats is goed. Ernaast telt naar afstand: tot ${pc(CONFIG.score.nearShare)}, halveert per ${halfKm(CONFIG.score.nlNearKm)} km.`],
     hunt:[`Vind een straat of gebouw op een kaart zonder namen. Elke tik is een scan: je ziet wat er ligt en hoe warm je zit. Niet gevonden? Dan telt je laatste pin. Ongebruikte scans zijn ${pc(CONFIG.hunt.scanShare)} van je punten.`, { h:'minder scans, alleen warmer of kouder' }],
     darts:[`Gooi een pijltje zo dicht mogelijk bij de plek. Op de wereldkaart halveren je punten per ${halfKm(CONFIG.darts.falloffKm)} km, op een continent sneller. <b>x2</b> is dubbel of niks: roos of binnenring telt dubbel, anders 0.`, { e:'namen op de kaart' }],
-    drop:[`Je krijgt een stad en zet je speld op een lege kaart. In de roos krijg je alles, daarna loopt het af. De roos is ruimer bij een onbekende stad en in een groot land. Wie als enige het dichtst zit krijgt +${CONFIG.drop.closest}.`, { e:'hoofdsteden en wereldsteden, het land staat erbij', h:'onbekende plaatsen, geen landsgrenzen' }],
+    drop:[`Je krijgt een stad en zet je speld op een lege kaart. In de roos krijg je alles, daarna loopt het af. De roos is ruimer bij een onbekende stad en in een groot land. Op normaal en moeilijk komt af en toe een makkelijke stad langs, met de punten van je eigen niveau. Wie als enige het dichtst zit krijgt +${CONFIG.drop.closest}.`, { e:'hoofdsteden en wereldsteden, het land staat erbij', h:'onbekende plaatsen, geen landsgrenzen' }],
     shape:['Raad het land aan alleen zijn omtrek.', { e:'noord boven, met schaal', n:`${CONFIG.shape.rot[0]} tot ${CONFIG.shape.rot[1]} graden gedraaid`, h:'willekeurig gedraaid, soms gespiegeld' }],
     draw:[`Eén speler tekent een vlag uit het hoofd, de rest raadt het land. De tekenaar krijgt ${pc(CONFIG.draw.share)} van het gemiddelde van de raders. Geen letters of cijfers. Iedereen tekent om de beurt.`, { e:'de tekenaar ziet de vlag', h:'alleen kwast en roller' }],
     memo:[`Iedereen tekent dezelfde vlag uit het hoofd, op een eigen vel. Goede kleur op de goede plek levert punten op, tot ${CONFIG.bet.max}. Een leeg of effen vel is 0. Geen hints, geen tijdbonus.`, { e:'bekende vlaggen', h:'onbekende vlaggen, geen emmer' }],
@@ -2301,9 +2330,9 @@ const I18N = {
   nextIn:'Next in {s}s', resTitle:'Round {n}', player:'Player', guessCol:'Guess', timeCol:'Time', total:'Total',
   noAnswer:'none', finalTitle:'Standings', correct:'Correct', rematch:'Play again',
   bestRound:'Best round', fastest:'Fastest correct', mostCorrect:'Most correct',
-  myStats:'Stats', stNote:'Saved in this browser, no account. Clearing your browser data deletes it, so keep a backup code.', stNoStore:'This browser blocks storage. Your stats disappear when you close the page.',
-  stGames:'Games', stMulti:'{n} with others', stWins:'Won', stOf:'of {n}', stPoints:'Points', stAvg:'Average per round', stPerRound:'average per round', stBestGame:'Best game', stRounds:'Rounds', stModes:'Per mode', stRecent:'Recent games', stBest:'Best per round',
-  stEmpty:'No games yet. Play one through to the final screen.', backup:'Backup', backupHelp:'Copy the code and paste it on another device or after clearing your browser. Name, color, avatar, settings and stats are included.',
+  myStats:'Stats', stNote:'Only saved in this browser. Clearing your browser data deletes it.', stNoStore:'This browser blocks storage. Your stats disappear when you close the page.',
+  stGames:'Games', stMulti:'{n} with others', stWins:'Won', stOf:'of {n}', stPoints:'Points', stAvg:'Average per round', stPerRound:'average per round', stBestGame:'Best game', stRounds:'Rounds', stModes:'Per mode', stRecent:'Recent games', stBest:'Best per round', stAvgShort:'Avg per round', stBestAvg:'Best average', stWinRate:'Won with others', stTrend:'Points per round, recent games',
+  stEmpty:'No games yet. Play one through to the final screen.', backup:'Backup', backupHelp:'Paste the code on another device or after clearing. Profile, settings and stats come along.',
   bkCopy:'Copy code', bkLoad:'Restore', bkCopied:'Code copied', bkPaste:'Paste a code first', bkBad:'Invalid code', bkConfirm:'This replaces your profile and stats on this device. Continue?', stReset:'Clear stats', stResetQ:'Clear all stats? This cannot be undone.', newRecord:'New record!',
   searching:'Looking for room {c}', searchingSub:'Usually takes 1 to 5 seconds.', reconnecting:'Connection lost, reconnecting', reconnected:'Connected again.', lostConn:'Lost the connection to the room.', rejoin:'Back to room {c}', reopened:'Room {c} reopened.', srvFail:'Cannot reach the multiplayer server. Check your internet and try again.',
   notFound:'Room not found. Check the code.', connFail:'Room found, but the host does not respond. Try again, or switch network (wifi or 4G).', full:'Room is full, max 6.', started:'Game already running.',
@@ -2422,7 +2451,7 @@ const I18N = {
     dutch:[`Guess the Dutch town. The nearest town is right. A miss counts by distance: up to ${pc(CONFIG.score.nearShare)}, halving every ${halfKm(CONFIG.score.nlNearKm)} km.`],
     hunt:[`Find a street or building on a map without names. Every tap is a scan: you see what is there and how warm you are. Not found? Your last pin counts. Unused scans are ${pc(CONFIG.hunt.scanShare)} of your points.`, { h:'fewer scans, only warmer or colder' }],
     darts:[`Throw a dart as close to the spot as you can. On the world map your points halve every ${halfKm(CONFIG.darts.falloffKm)} km, faster on a continent. <b>x2</b> is double or nothing: bullseye or inner ring counts double, anything else is 0.`, { e:'names on the map' }],
-    drop:[`You get a city and drop your pin on an empty map. Inside the bullseye you get everything, after that it drops off. The bullseye is wider for an obscure city and in a big country. Whoever is closest on their own gets +${CONFIG.drop.closest}.`, { e:'capitals and world cities, the country is shown', h:'lesser-known places, no country borders' }],
+    drop:[`You get a city and drop your pin on an empty map. Inside the bullseye you get everything, after that it drops off. The bullseye is wider for an obscure city and in a big country. On normal and hard an easy city now and then turns up, scored at your own level. Whoever is closest on their own gets +${CONFIG.drop.closest}.`, { e:'capitals and world cities, the country is shown', h:'lesser-known places, no country borders' }],
     shape:['Guess the country from its outline alone.', { e:'north up, with a scale', n:`rotated ${CONFIG.shape.rot[0]} to ${CONFIG.shape.rot[1]} degrees`, h:'random rotation, sometimes mirrored' }],
     draw:[`One player draws a flag from memory, the rest guess the country. The drawer gets ${pc(CONFIG.draw.share)} of the guessers' average. No letters or numbers. Everyone takes turns.`, { e:'the drawer sees the flag', h:'brush and roller only' }],
     memo:[`Everyone draws the same flag from memory, on their own sheet. The right color in the right place earns points, up to ${CONFIG.bet.max}. An empty or single-color sheet is 0. No hints, no time bonus.`, { e:'well-known flags', h:'obscure flags, no bucket' }],
@@ -3543,8 +3572,8 @@ function dropSpec(x, s){
 }
 function dropLocation(s, used){
   const pool = dropPool(s, used); if (!pool.length) return null;
-  const w = new Map(), mass = {};
-  for (const x of pool){ const v = dropWeight(x.fame, s.difficulty); w.set(x, v); mass[x.c] = (mass[x.c] || 0) + v; }
+  const w = new Map(), mass = {}, as = Math.random() < (CONFIG.drop.mix[s.difficulty] || 0) ? 'easy' : s.difficulty;   // af en toe een makkelijke stad
+  for (const x of pool){ const v = dropWeight(x.fame, as); w.set(x, v); mass[x.c] = (mass[x.c] || 0) + v; }
   for (const x of pool) w.set(x, w.get(x) * Math.pow(mass[x.c], -CONFIG.drop.spread));
   const x = pickWeighted(pool, x => w.get(x));
   return { code: x.c, lat: x.lat, lng: x.lng, drop: dropSpec(x, s) };
@@ -3962,32 +3991,103 @@ function betLab(r, g, b){
   return [(116*y - 16) / 2, 500*(x - y), 200*(y - z)];
 }
 const BET_PAL = DRAW_HEX.map(h => betLab(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))));
-const betDist = (r, g, b, q) => { const p = betLab(r, g, b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
-// Welke kwastkleuren bij deze pixel passen, als bits. near 1: alleen de dichtstbijzijnde.
+// Welke kwastkleuren bij deze kleur passen, als bits. near 1: alleen de dichtstbijzijnde. Per kleur onthouden: een vlag of tekening heeft er maar een paar.
+const BET_BITS = new Map();
 function betBits(d, i, near){
-  const ds = BET_PAL.map(q => betDist(d[i], d[i+1], d[i+2], q)), lim = Math.min(...ds) * near + (near > 1 ? 10 : 0);
-  return ds.reduce((a, x, k) => x <= lim ? a | 1 << k : a, 0);
+  const key = (d[i] << 16 | d[i+1] << 8 | d[i+2]) * 2 + (near > 1 ? 1 : 0);
+  let b = BET_BITS.get(key);
+  if (b == null){
+    const p = betLab(d[i], d[i+1], d[i+2]), ds = BET_PAL.map(q => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])), lim = Math.min(...ds) * near + (near > 1 ? 10 : 0);
+    b = ds.reduce((a, x, k) => x <= lim ? a | 1 << k : a, 0);
+    if (BET_BITS.size < 1e5) BET_BITS.set(key, b);
+  }
+  return b;
 }
+// Het raster: grid vakjes breed, elk vakje sub x sub pixels. Per vakje telt het deel van elke kleur, zodat de zachte randen van het tekenen
+// en van de vlag geen eigen kleur worden.
 const betGrid = () => [CONFIG.bet.grid, Math.round(CONFIG.bet.grid * CONFIG.draw.h / CONFIG.draw.w)];
 function betCanvas(){
-  const [w, h] = betGrid(), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const [w, h] = betGrid(), q = CONFIG.bet.sub, cv = document.createElement('canvas'); cv.width = w*q; cv.height = h*q;
   const cx = cv.getContext('2d', { willReadFrequently:true });
-  cx.fillStyle = DRAW_HEX[1]; cx.fillRect(0, 0, w, h);
+  cx.fillStyle = DRAW_HEX[1]; cx.fillRect(0, 0, w*q, h*q);
   return cx;
 }
-// De echte vlag, uitgerekt naar het vel. Per pixel: de kleuren die daar of binnen tol pixels goed zijn. Laden duurt even, dus de host begint bij de start van de ronde.
+// De echte vlag, per pixel: de dichtstbijzijnde kwastkleur (lab) en de kwastkleuren die er ook voor door kunnen gaan (ok, als bits: donkerrood mag rood zijn).
+function betMask(d){
+  const n = d.length / 4, lab = new Uint8Array(n), ok = new Uint8Array(n);
+  for (let i = 0; i < n; i++){ lab[i] = 31 - Math.clz32(betBits(d, i*4, 1)); ok[i] = betBits(d, i*4, CONFIG.bet.near); }
+  return { lab, ok };
+}
+// Van pixels naar vakjes: per kleur het deel van elk vakje, daarna uitgesmeerd over rad vakjes (een vierkant venster, aan de rand korter).
+// Kleuren onder CONFIG.bet.cut van het vel tellen niet: dat zijn randjes, geen deel van de vlag.
+function betMaps(lab, rad){
+  const [w, h] = betGrid(), q = CONFIG.bet.sub, W = w*q, K = BET_PAL.length, cell = new Float32Array(K*w*h);
+  for (let i = 0; i < lab.length; i++){ const x = i % W / q | 0, y = i / W / q | 0; cell[lab[i]*w*h + y*w + x] += 1 / (q*q); }
+  const out = [];
+  for (let k = 0; k < K; k++){
+    const a = cell.subarray(k*w*h, (k+1)*w*h);
+    let sum = 0; for (let i = 0; i < w*h; i++) sum += a[i];
+    if (sum < CONFIG.bet.cut * w*h){ out.push(null); continue; }
+    if (!rad){ out.push(a); continue; }
+    const tmp = new Float32Array(w*h), b = new Float32Array(w*h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      let s = 0, n = 0;
+      for (let u = Math.max(0, x-rad); u <= Math.min(w-1, x+rad); u++){ s += a[y*w + u]; n++; }
+      tmp[y*w + x] = s / n;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      let s = 0, n = 0;
+      for (let v = Math.max(0, y-rad); v <= Math.min(h-1, y+rad); v++){ s += tmp[v*w + x]; n++; }
+      b[y*w + x] = s / n;
+    }
+    out.push(b);
+  }
+  return out;
+}
+// Gelijkenis op één schaal. Per kleur de overlap (Dice: 2 x gedeeld / (echt + getekend)). Elke kleur weegt even zwaar, alleen kleuren onder wmin van het vel minder:
+// zo telt een veld in de goede kleur, maar niet als de hele vlag. Een kleur die je tekent maar die niet in de vlag zit, telt mee als 0.
+function betScale(R, D){
+  let num = 0, den = 0;
+  for (let k = 0; k < R.length; k++){
+    const r = R[k], d = D[k]; if (!r && !d) continue;
+    const n = (r || d).length;
+    let sr = 0, sd = 0, sm = 0;
+    for (let i = 0; i < n; i++){ const a = r ? r[i] : 0, b = d ? d[i] : 0; sr += a; sd += b; sm += Math.min(a, b); }
+    const wt = Math.min(1, Math.max(sr, sd) / n / CONFIG.bet.wmin) ** .5;
+    num += wt * 2 * sm / (sr + sd); den += wt;
+  }
+  return den ? num / den : 0;
+}
+// Over alle schalen (CONFIG.bet.scales: [straal in vakjes, gewicht]). Grof telt de indeling (welke kleur waar), fijn de vormen.
+function betLayers(ref, lab){
+  let s = 0, wt = 0;
+  for (const [rad, g] of CONFIG.bet.scales){
+    const key = 'r' + rad, R = ref[key] || (ref[key] = betMaps(ref.lab, rad));
+    const v = betScale(R, betMaps(lab, rad)); s += g * v; wt += g;
+  }
+  return s / wt;
+}
+// 0 tot 1. De tekening op hetzelfde raster, elke pixel naar de dichtstbijzijnde kwastkleur; past die ook bij de echte vlag (ok), dan telt hij als de echte kleur.
+// Daarna gaat eraf wat een leeg vel al zou halen (een vlag met veel wit), zodat een leeg vel 0 is, en minstens het deel one van wat het beste vel
+// in één kleur haalt: het veld in de goede kleur levert wat op, maar het wapen erin ook. Niet te berekenen: null.
+function betSim(ref, ops){
+  if (!ref) return null;
+  try {
+    const [w, h] = betGrid(), q = CONFIG.bet.sub, cx = betCanvas(), N = w*h*q*q, lab = new Uint8Array(N);
+    cx.scale(w*q / CONFIG.draw.w, h*q / CONFIG.draw.h); drawOnCtx(cx, drawStrokes(ops).st);
+    const d = cx.getImageData(0, 0, w*q, h*q).data;
+    for (let i = 0; i < N; i++){ const k = 31 - Math.clz32(betBits(d, i*4, 1)); lab[i] = ref.ok[i] >> k & 1 ? ref.lab[i] : k; }
+    if (ref.base == null){
+      const one = k => betLayers(ref, ref.lab.map((v, i) => ref.ok[i] >> k & 1 ? v : k));
+      ref.base = Math.max(one(1), CONFIG.bet.one * Math.max(...BET_PAL.map((_, k) => one(k))));
+    }
+    const s = betLayers(ref, lab);
+    return Math.max(0, Math.min(1, (s - ref.base) / Math.max(.05, 1 - ref.base)));
+  } catch(e){ return null; }
+}
+// De echte vlag, uitgerekt naar het vel (zie betMask). Laden duurt even, dus de host begint bij de start van de ronde.
 // Lukt het laden of het uitlezen niet, dan blijft mask leeg en krijgt de tekenaar punten zoals bij Tekenen (zie betScores).
 let BF = null;
-function betMask(d, w, h){
-  const T = CONFIG.bet.tol, own = new Uint8Array(w*h), m = new Uint8Array(w*h);
-  for (let i = 0; i < w*h; i++) own[i] = betBits(d, i*4, CONFIG.bet.near);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
-    let b = 0;
-    for (let v = Math.max(0, y-T); v <= Math.min(h-1, y+T); v++) for (let u = Math.max(0, x-T); u <= Math.min(w-1, x+T); u++) b |= own[v*w + u];
-    m[y*w + x] = b;
-  }
-  return m;
-}
 function betFlag(code){
   if (BF && BF.code === code) return;
   const f = BF = { code, mask:null }, img = new Image();
@@ -3995,7 +4095,7 @@ function betFlag(code){
   // Twee bronnen: flagcdn (dezelfde vlag als op het scherm), en als die het uitlezen niet toelaat de vlaggen van flag-icons via jsDelivr.
   const c = code.toLowerCase(), srcs = [`https://flagcdn.com/w320/${c}.png`, `https://cdn.jsdelivr.net/npm/flag-icons@7/flags/4x3/${c}.svg`];
   const next = () => { if (srcs.length) img.src = srcs.shift(); };
-  img.onload = () => { try { const [w, h] = betGrid(), cx = betCanvas(); cx.drawImage(img, 0, 0, w, h); f.mask = betMask(cx.getImageData(0, 0, w, h).data, w, h); } catch(e){ next(); } };
+  img.onload = () => { try { const cx = betCanvas(), { width:w, height:h } = cx.canvas; cx.drawImage(img, 0, 0, w, h); f.mask = betMask(cx.getImageData(0, 0, w, h).data); } catch(e){ next(); } };
   img.onerror = next;
   next();
 }
@@ -4013,19 +4113,6 @@ function memoScores(r, ansOf){
   }
   if (!mask) toast(t('memoFail'));
   return out;
-}
-// 0 tot 1: het deel van het vel waar de tekening een passende kleur heeft, min wat een vel in één kleur al zou halen. Niet te berekenen: null.
-function betSim(mask, ops){
-  if (!mask) return null;
-  try {
-    const [w, h] = betGrid(), cx = betCanvas(), N = w*h, fill = new Array(BET_PAL.length).fill(0);
-    cx.scale(w / CONFIG.draw.w, h / CONFIG.draw.h); drawOnCtx(cx, drawStrokes(ops).st);
-    const d = cx.getImageData(0, 0, w, h).data;
-    let hit = 0;
-    for (let i = 0; i < N; i++){ if (mask[i] & betBits(d, i*4, 1)) hit++; for (let k = 0; k < fill.length; k++) if (mask[i] >> k & 1) fill[k]++; }
-    const base = Math.max(...fill) / N;
-    return Math.max(0, Math.min(1, (hit / N - base) / Math.max(.03, 1 - base)));
-  } catch(e){ return null; }
 }
 
 
@@ -7282,28 +7369,31 @@ $('#ovRules').addEventListener('click', e => { if (e.target.id==='ovRules') $('#
 
 // Statistieken en back-up
 function renderStats(){
-  const s = stats, nf = v => v.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB'), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '';
+  const s = stats, nf = v => v.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB');
   const any = s.games > 0, dash = v => any ? nf(v) : '-';
   $('#stNote').textContent = t(store.ok ? 'stNote' : 'stNoStore');
-  $('#stTiles').innerHTML = [
-    [t('stGames'), nf(s.games), s.multi ? t('stMulti', { n:s.multi }) : ''],
-    [t('stWins'), nf(s.wins), pct(s.wins, s.multi)],
-    [t('correct'), nf(s.correct), s.rounds ? pct(s.correct, s.rounds) + ' ' + t('stOf', { n:s.rounds }) : ''],
-    [t('stPoints'), nf(s.points), ''],
-    [t('stAvg'), any && s.rounds ? nf(gameAvg(s.points, s.rounds)) : '-', ''],
-    [t('stRounds'), nf(s.rounds), ''],
-    [t('stBestGame'), dash(s.bestAvg), any ? t('stPerRound') : ''],
-    [t('bestRound'), dash(s.bestRound), ''],
-    [t('fastest'), s.fastest ? (s.fastest / 1000).toFixed(1) + 's' : '-', ''],
-  ].map(([k, v, i]) => `<div class="stat"><small>${esc(k)}</small><b>${esc(v)}</b><i>${esc(i)}</i></div>`).join('');
+  const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const bar = (k, n, d, c) => `<div class="sbar" style="--p:${pc(n, d)}%${c ? ';--c:' + c : ''}"><span>${esc(k)} <em>${nf(n)}/${nf(d)}</em></span><b>${d ? pc(n, d) + '%' : '-'}</b><i></i></div>`;
+  const row = (k, v) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  $('#stTiles').innerHTML =
+    `<div class="sthero"><div><b>${nf(s.games)}</b><small>${esc(t('stGames'))}</small></div><div><b>${nf(s.points)}</b><small>${esc(t('stPoints'))}</small></div><div><b>${any && s.rounds ? nf(gameAvg(s.points, s.rounds)) : '-'}</b><small>${esc(t('stAvgShort'))}</small></div></div>` +
+    bar(t('correct'), s.correct, s.rounds) +
+    (s.multi ? bar(t('stWinRate'), s.wins, s.multi, 'var(--gold)') : '') +
+    `<div class="stlist">` +
+    row(t('stBestGame'), dash(s.bestGame)) + row(t('stBestAvg'), dash(s.bestAvg)) +
+    row(t('bestRound'), dash(s.bestRound)) + row(t('fastest'), s.fastest ? (s.fastest / 1000).toFixed(1) + 's' : '-') +
+    `</div>`;
   if (!any){ $('#stMore').innerHTML = `<p class="sub">${esc(t('stEmpty'))}</p>`; return; }
-  const modes = SETTING_OPTS.mode.filter(m => s.modes[m]);
+  const modes = SETTING_OPTS.mode.filter(m => s.modes[m]).sort((a, b) => s.modes[b].games - s.modes[a].games);
+  const ic = m => `<svg aria-hidden="true"><use href="#m-${m}"/></svg>`;
   const date = ms => new Date(ms).toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', { day:'numeric', month:'short' });
+  const recent = s.hist.slice(0, 12).reverse().map(h => gameAvg(h.score, h.rounds)), top = Math.max(1, ...recent);
   $('#stMore').innerHTML =
+    (recent.length > 1 ? `<label>${esc(t('stTrend'))}</label><div class="spark">${recent.map(v => `<i style="--h:${Math.round(v / top * 100)}%" title="${nf(v)}"></i>`).join('')}</div>` : '') +
     `<label>${esc(t('stModes'))}</label><table><thead><tr><th>${esc(t('mode'))}</th><th class="n">${esc(t('stGames'))}</th><th class="n">${esc(t('stBest'))}</th></tr></thead><tbody>` +
-    modes.map(m => `<tr><td>${esc(t(m))}</td><td class="n">${nf(s.modes[m].games)}</td><td class="n">${nf(s.modes[m].bestAvg || 0)}</td></tr>`).join('') + '</tbody></table>' +
+    modes.map(m => `<tr><td>${ic(m)}${esc(t(m))}</td><td class="n">${nf(s.modes[m].games)}</td><td class="n">${nf(s.modes[m].bestAvg || 0)}</td></tr>`).join('') + '</tbody></table>' +
     `<label>${esc(t('stRecent'))}</label><table><tbody>` +
-    s.hist.slice(0, 10).map(h => `<tr><td>${esc(date(h.at))}</td><td>${esc(t(h.mode))}</td><td class="n">${h.players > 1 ? '#' + h.rank + '/' + h.players : esc(t('solo'))}</td><td class="n">${h.correct}/${h.rounds}</td><td class="n">${nf(h.score)}</td></tr>`).join('') + '</tbody></table>';
+    s.hist.slice(0, 8).map(h => `<tr><td>${ic(h.mode)}<span class="d">${esc(date(h.at))}</span></td><td class="n">${h.players > 1 ? '#' + h.rank + '/' + h.players : esc(t('solo'))}</td><td class="n">${h.correct}/${h.rounds}</td><td class="n">${nf(h.score)}</td></tr>`).join('') + '</tbody></table>';
 }
 $('#statsBtn').addEventListener('click', () => { renderStats(); $('#bkIn').value = ''; $('#ovStats').classList.add('on'); });
 $('#statsClose').addEventListener('click', () => $('#ovStats').classList.remove('on'));
@@ -7408,9 +7498,58 @@ $('#lobbyPlayers').addEventListener('click', e => {
   const target = S.players.find(p => p.id === b.dataset.op);
   if (target) act({ t:'op', p:{ id: target.id, op: !target.op } });
 });
+// Volgorde-knoppen: een animatietje van wat de keuze doet, net boven de knop uit. Door elkaar schudt de blokjes en legt ze terug,
+// Om de beurt schuift de rij drie keer op (het laatste blokje springt over de rest naar voren), Per blok springen de paren een voor een op.
+// De kopieen staan in een vaste laag, zodat het opnieuw tekenen van de lobby ze niet wegveegt. Bij minder beweging: niets.
+let ordFxEnd = null;
+function ordFx(btn){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = btn.querySelector('.ord'); if (!box) return;
+  const kind = box.classList.contains('ord-mix') ? 'mix' : box.classList.contains('ord-cycle') ? 'cycle' : 'block';
+  if (ordFxEnd) ordFxEnd();
+  const src = [...box.children], rs = src.map(i => i.getBoundingClientRect()), xs = rs.map(r => r.left), n = src.length;
+  const home = rs.map(r => r.top + r.height / 2);   // middenlijn per blokje; bij Door elkaar staan ze niet op een lijn
+  const mid = rs.reduce((a, r) => a + r.top + r.height / 2, 0) / n;
+  const els = src.map((i, k) => { const cs = getComputedStyle(i), d = document.createElement('i'), r = rs[k];
+    d.className = 'ordFx'; Object.assign(d.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', background: cs.backgroundColor, borderRadius: cs.borderRadius });
+    document.body.appendChild(d); return d; });
+  document.body.classList.add('ordFx-' + kind);
+  const at = (k, x, y, extra) => ({ transform: `translate(${(x - xs[k]).toFixed(1)}px,${(y - home[k]).toFixed(1)}px)${extra || ''}` });
+  let dur, frames;
+  if (kind === 'mix'){
+    // Twee keer schudden naar willekeurige plekken, met een boogje omhoog, dan terug naar de eigen plek.
+    const perm = () => { let p; do p = [...Array(n).keys()].sort(() => Math.random() - .5); while (p.every((v, i) => v === i)); return p; };
+    const p1 = perm(), p2 = perm(); dur = 900;
+    frames = k => [at(k, xs[k], home[k]), at(k, xs[p1[k]], mid - 9 - (k % 3) * 2, ' rotate(-12deg)'), at(k, xs[p2[k]], mid - 5 - ((k + 1) % 3) * 2, ' rotate(10deg)'), at(k, xs[k], mid - 7), at(k, xs[k], home[k])]
+      .map((f, i) => ({ ...f, offset: [0, .3, .58, .82, 1][i], easing: 'cubic-bezier(.3,.7,.3,1)' }));
+  } else if (kind === 'cycle'){
+    // Drie stappen opschuiven: elk blokje een plek naar rechts, het laatste maakt een boog over de rij naar voren. Na drie stappen staat het kleurpatroon weer gelijk.
+    dur = 960; const steps = 3;
+    frames = k => { const f = [at(k, xs[k], home[k])];
+      for (let s = 1; s <= steps; s++){
+        const from = (k + s - 1) % n, to = (k + s) % n, o0 = (s - 1) / steps, o1 = s / steps;
+        if (to === 0){ f.push({ ...at(k, (xs[from] + xs[0]) / 2, mid - 13, ' scale(1.15)'), offset: (o0 + o1) / 2 }); }
+        f.push({ ...at(k, xs[to], home[k]), offset: o1 });
+      }
+      // Na drie stappen staat elk blokje op een plek met dezelfde kleur (patroon 0,1,2,0,1,2), dus de echte rij sluit naadloos aan.
+      return f.map(x => ({ ...x, easing: 'cubic-bezier(.4,0,.2,1)' })); };
+  } else {
+    // Per blok: de paren springen een voor een als een blok omhoog en landen weer.
+    dur = 880;
+    frames = k => { const g = Math.floor(k / 2), t0 = g * .2, up = t0 + .17, dn = t0 + .38;
+      return [{ ...at(k, xs[k], home[k]), offset: 0 }, { ...at(k, xs[k], home[k]), offset: t0 }, { ...at(k, xs[k], home[k] - 12, ' scaleY(1.18)'), offset: up, easing: 'cubic-bezier(.5,0,.75,0)' },
+        { ...at(k, xs[k], home[k] + 1, ' scaleY(.82)'), offset: dn }, { ...at(k, xs[k], home[k]), offset: Math.min(1, dn + .12) }, ...(dn + .12 < 1 ? [{ ...at(k, xs[k], home[k]), offset: 1 }] : [])]
+        .map((x, i) => i === 2 ? x : { ...x, easing: x.easing || 'cubic-bezier(.2,.8,.2,1)' }); };
+  }
+  const anims = els.map((d, k) => d.animate(frames(k), { duration: dur }));
+  let done = false;
+  ordFxEnd = () => { if (done) return; done = true; anims.forEach(a => a.cancel()); els.forEach(d => d.remove()); document.body.classList.remove('ordFx-' + kind); ordFxEnd = null; };
+  Promise.all(anims.map(a => a.finished)).then(ordFxEnd, () => {});
+}
 document.querySelectorAll('.seg[data-set]').forEach(seg => seg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !canEdit()) return;
   const v = isNaN(b.dataset.val) ? b.dataset.val : +b.dataset.val;
+  if (seg.dataset.set === 'tourOrder') ordFx(b);
   act({ t:'settings', p:{ [seg.dataset.set]: v } });
 }));
 document.querySelectorAll('.sw[data-sw]').forEach(sw => sw.addEventListener('click', () => { if (canEdit()) act({ t:'settings', p:{ [sw.dataset.sw]: !S.settings[sw.dataset.sw] } }); }));
