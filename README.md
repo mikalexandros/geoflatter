@@ -11,6 +11,8 @@ Online multiplayer aardrijkskundespel voor 2 tot 6 spelers, ook op de telefoon. 
 | `data/countries.json` | Hintdata per land (continent, talen, valuta, buurlanden, staatsvorm, export, religie, enz.) |
 | `data/cities.json` | 7201 steden voor Capital Drop (Natural Earth 10m populated places, publiek domein): naam (en, nl), plek, land, inwoners, kaartrang, hoofdstad of niet |
 | `tools/build-cities.py` | Maakt `data/cities.json` opnieuw uit het bestand van Natural Earth |
+| `tools/build-art.py` | Tekent het logo, de aarde op het startscherm, de werelddelen, twee modusiconen en de app-iconen opnieuw uit `data/countries.geojson` |
+| `icons/` | App-iconen (SVG en PNG), gemaakt door `tools/build-art.py` |
 
 ## Online zetten via GitHub Pages
 
@@ -74,6 +76,15 @@ In een kamer staat naast de chatknop een knop met een lachende pin. Eén tik ope
 * Anderen zien de sticker met jouw naam, avatar en kleur, ongeveer 3,5 seconden, met een eigen animatie en geluid (volgt de geluidsinstelling). Zelf zie je hem in de chat.
 * Je kunt er één per 1,5 seconde sturen. Een ontvanger negeert meer dan één per 0,7 seconde per speler en toont maximaal 3 stickers tegelijk.
 * Een emote toevoegen: één regel in `EMOTES` (SVG), één in `EMO_SFX` en de teksten `em_<id>` in `I18N`. De animaties staan in de CSS onder `.em-*`.
+
+## Tekeningen
+
+Alles is dezelfde platte aarde: een schijf met een dikke laag land, de zee loopt over de rand. Op het startscherm ligt de noordpool in het midden en staat Antarctica als ijsmuur eromheen.
+
+* Logo, aarde, werelddelen, Silhouet- en Grens-icoon en app-iconen komen uit `tools/build-art.py` (`pip install shapely cairosvg`). Pas ze daar aan en draai het script. Het vervangt alleen die symbolen in `index.html`.
+* De overige iconen staan met de hand getekend in `index.html` (`<symbol id="m-...">`, `g-`, `i-`, `s-`): 24 bij 24, volle vlakken plus een tweede toon op 45%.
+* Er is één speld: `PIN_D` in `index.html` en `pin()` in het script hebben dezelfde vorm.
+* Kleuren volgen de accentkleur en het thema (`--acc`, `--acc-edge`, `--land`).
 
 ## Aanpassen
 
