@@ -15,6 +15,7 @@
 <title>Geoflatter</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lr_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <link rel="preload" href="art/avatars.webp" as="image">
+<link rel="preload" href="art/avatars-m.webp" as="image">
 <link rel="preload" href="data/countries.json" as="fetch" crossorigin>
 <link rel="preload" href="data/countries.geojson" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -100,9 +101,7 @@ h2{font-size:20px;margin:0}
 .ed-boat{transform-box:fill-box;transform-origin:50% 100%;animation:edBob 2.6s ease-in-out infinite alternate}
 @keyframes edBob{from{transform:rotate(-5deg)}to{transform:rotate(7deg) translateY(1px)}}
 @media (prefers-reduced-motion:reduce){.ed-run,.ed-boat,.ed-drop,.flame .fo,.flame .fm,.flame .fi,.flame i{animation:none!important}}
-/* Donker thema: de lamp laat een zachte plas licht op de titel vallen. */
 .brand{position:relative;isolation:isolate}
-[data-theme=dark] .brand::before{content:'';position:absolute;z-index:-1;inset:-46% 0 -58%;background:radial-gradient(closest-side,rgba(255,226,160,.1),transparent);pointer-events:none}
 /* Thema als zonlamp: zon en maan draaien boven de schijf, wie vooraan hangt is aan (zie lampDraw). */
 .lamp{display:block;width:100%;height:58px;padding:0;border:0;border-radius:var(--rs);background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;overflow:hidden}
 .lamp svg{display:block;width:100%;height:100%}
@@ -158,16 +157,29 @@ span.pill{cursor:default;box-shadow:var(--shadow)}
 button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 0 0 var(--side)}
 .pill .ic{width:15px;height:15px}
 .iconbtn{width:38px;height:38px;display:inline-grid;place-items:center;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--rs);cursor:pointer;transition:transform .08s,box-shadow .08s,border-color .15s;box-shadow:0 var(--dz) 0 var(--side)}
-.avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:27px;color:#fff;transition:background .2s,transform .2s;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 3px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
+.avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:27px;color:var(--pp);transition:background .2s,transform .2s;box-shadow:0 0 0 2px var(--ik)}
 .avatar.bump{transform:scale(1.12)}
-/* 3D-figuren: een blad met plaatjes uit tools/art3d. Het figuur staat op de schijf en steekt er bovenaan net uit. */
-.av3{position:absolute;inset:-8% -3% 2%;background:url(art/avatars.webp) 0 0/600% 400% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.38));pointer-events:none}
-.avatar::before,.avatars button::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.42),rgba(255,255,255,0) 52%),radial-gradient(circle at 50% 108%,rgba(0,0,0,.36),rgba(0,0,0,0) 58%);pointer-events:none}
-/* De letter is een blokletter met diepte in de kleur van de speler. */
-.avL{position:relative;font-weight:400;line-height:1;--ls:color-mix(in srgb,var(--avc,var(--pc,#777)) 45%,#000);text-shadow:.02em .03em 0 var(--ls),.04em .06em 0 var(--ls),.06em .09em 0 var(--ls),.08em .12em 0 var(--ls),.14em .2em .12em rgba(0,0,0,.35)}
+/* Prenten: alle figuren en voorwerpen zijn 3D-modellen, gedrukt in inkt (--ik) en papier (--pp) door tools/art3d. Wat open bleef krijgt de kleur --fill.
+   Onderop de kleur binnen de omtrek (-m.webp), daarop de inkt. --fx en --fy kiezen het plaatje op het blad, een animatie loopt er met steps() langs. */
+:root{--ik:#17191b;--pp:#f6eedc}
+@property --fx{syntax:'<percentage>';inherits:true;initial-value:0%}
+@property --fy{syntax:'<percentage>';inherits:true;initial-value:0%}
+.av3,.guy{--pr:url(art/avatars.webp);--pm:url(art/avatars-m.webp);--ps:600% 400%;--fill:var(--avc,var(--pc,#888))}
+.guy{--pr:url(art/pin.webp);--pm:url(art/pin-m.webp);--ps:1600% 500%;--fill:var(--c,var(--me,var(--acc)))}
+.c3{--pr:url(art/cards.webp);--pm:url(art/cards-m.webp);--ps:500% 100%;--fx:calc(var(--i)*25%);--fill:#f0b429}
+.cmp{--pr:url(art/compass.webp);--pm:url(art/compass-m.webp);--ps:400% 400%;--fill:#f0b429}
+.coin{--pr:url(art/coin.webp);--pm:url(art/coin-m.webp);--ps:800% 100%;--fill:#f0b429}
+:is(.av3,.guy,.c3,.cmp,.coin)::before,:is(.av3,.guy,.c3,.cmp,.coin)::after{content:'';position:absolute;inset:0}
+:is(.av3,.guy,.c3,.cmp,.coin)::before{background:var(--fill);-webkit-mask:var(--pm) var(--fx) var(--fy)/var(--ps) no-repeat;mask:var(--pm) var(--fx) var(--fy)/var(--ps) no-repeat}
+:is(.av3,.guy,.c3,.cmp,.coin)::after{background:var(--pr) var(--fx) var(--fy)/var(--ps) no-repeat}
+/* Het figuur staat op de schijf en steekt er bovenaan net uit. */
+.av3{position:absolute;inset:-8% -3% 2%;pointer-events:none}
+/* De schijf achter een figuur is een lichtere tint, anders valt het figuur weg tegen zijn eigen kleur. */
+:is(.avatar,.avatars button):has(>.av3)::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--pp);opacity:.42}
+.avL{position:relative;font-weight:400;line-height:1;text-shadow:.07em .07em 0 var(--ik)}
 .avatar.mid{width:34px;height:34px;font-size:18px}
-.avatar.sm{width:26px;height:26px;font-size:13px;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
-.avatar.xs{width:22px;height:22px;font-size:11px;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
+.avatar.sm{width:26px;height:26px;font-size:13px;box-shadow:0 0 0 1.5px var(--ik)}
+.avatar.xs{width:22px;height:22px;font-size:11px;box-shadow:0 0 0 1.5px var(--ik)}
 .avatar,.avatars button{position:relative}
 /* Foto-avatar: de foto zelf, licht getint naar de gekozen kleur. */
 .avPh{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate}
@@ -178,7 +190,7 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 /* Blijft de laatste avatar alleen op zijn rij over, dan midden onder het raster. */
 .avatars button:last-child:nth-child(6n+1){grid-column:3/span 2}
 #avPanel{max-height:none;overflow:visible}
-.avatars button{width:100%;max-width:56px;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--pc);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:20px;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.avatars button{width:100%;max-width:56px;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid var(--ik);background:var(--pc);cursor:pointer;display:grid;place-items:center;color:var(--pp);font-size:20px;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .avatars button[aria-checked=true]{box-shadow:0 0 0 2.5px var(--ink)}
 .avatars button:active{transform:scale(.92)}
 .avatars button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -203,7 +215,7 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .ddp[hidden]{display:none}
 .pick{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:14px}
 .pick input{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:5px;background:none;cursor:pointer}
-.avatar.light,.avatars.light button{color:#15151f}
+.avatar.light,.avatars.light button{color:var(--ik)}:is(.avatar,.avatars).light .avL{text-shadow:none}
 #codeIn{letter-spacing:.2em;text-align:center}
 #joinBtn{flex:none;min-width:104px}
 /* lobby */
@@ -826,20 +838,19 @@ td img{height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}
 td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 /* final */
 #final h1{text-align:center;margin-top:4px}
-/* Podium: per speler een stapel schijven in zijn kleur, de avatar staat erop. De schijven vallen een voor een. */
 /* Podium: elke speler staat als 3D-figuur op zijn eigen stapel schijven, op een sokkel van goud, zilver of brons.
    Volgorde: derde, tweede, eerste (--d0). De schijven vallen een voor een, dan het figuur, bij de winnaar daarna de kroon en het papier. */
-.podium{position:relative;display:flex;align-items:flex-end;gap:4px;padding:44px 8px 12px;border-radius:14px;overflow:hidden;isolation:isolate;background:radial-gradient(75% 62% at 50% 34%,color-mix(in srgb,var(--w,var(--acc)) 34%,transparent),transparent),var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
-.podium>.pd-map{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;fill:none;stroke:color-mix(in srgb,var(--ink) 9%,transparent);stroke-width:.5}
+/* Een affiche: lucht in de kleur van de winnaar, de grond is het papier waar de namen op staan. Kleuren los van het thema. */
+.podium{--gr:104px;position:relative;display:flex;align-items:flex-end;gap:4px;padding:48px 8px 14px;border-radius:10px;overflow:hidden;isolation:isolate;color:var(--ik);background:linear-gradient(to top,var(--pp) var(--gr),var(--ik) var(--gr) calc(var(--gr) + 2px),color-mix(in srgb,var(--w,var(--acc)) 50%,var(--pp)) 0);box-shadow:inset 0 0 0 2px var(--ik)}
 .pod{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;min-width:0}
 .pod.p1{flex-grow:1.16}
 .pd-fig{position:relative;z-index:1;width:min(84%,96px);aspect-ratio:1;margin-bottom:-10%;transform-origin:50% 100%;animation:pdFig .62s calc(var(--d0) + var(--n)*70ms + .16s) cubic-bezier(.3,.9,.4,1) backwards}
 .p1 .pd-fig{width:min(88%,118px)}
-.pd-fig .av3{inset:0;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.pd-fig .av3{inset:0}
 /* Letter en foto: een munt die rechtop op de stapel staat */
-.pd-fig .avatar{position:absolute;left:14%;bottom:3%;width:72%;height:72%;font-size:38px;box-shadow:0 0 0 3px color-mix(in srgb,var(--avc) 62%,#fff),3px 2px 0 3px color-mix(in srgb,var(--avc) 50%,#000),5px 3px 0 3px color-mix(in srgb,var(--avc) 40%,#000),5px 9px 10px rgba(0,0,0,.4)}
+.pd-fig .avatar{position:absolute;left:14%;bottom:3%;width:72%;height:72%;font-size:38px;box-shadow:0 0 0 2px var(--ik),4px 2px 0 2px var(--ik)}
 .p1 .pd-fig .avatar{font-size:48px}
-.pd-crown{--i:4;z-index:2;left:26%;top:-23%;width:48%;rotate:7deg;filter:drop-shadow(0 3px 2px rgba(0,0,0,.32));animation:pdCrown .6s calc(var(--d0) + var(--n)*70ms + .62s) cubic-bezier(.3,1.5,.5,1) backwards}
+.pd-crown{--i:4;z-index:2;left:26%;top:-23%;width:48%;rotate:7deg;animation:pdCrown .6s calc(var(--d0) + var(--n)*70ms + .62s) cubic-bezier(.3,1.5,.5,1) backwards}
 .pd-fig:has(.avatar) .pd-crown{top:-14%}
 .pod .stk{display:block;width:100%;max-width:138px;height:auto;overflow:visible}
 .pod .stk text{font-family:var(--display);font-size:23px}
@@ -849,21 +860,21 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 @keyframes pdCrown{from{transform:translateY(-70px) rotate(-50deg);opacity:0}}
 .pod .pn{margin-top:7px;font-size:15px;line-height:21px;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
 .p1 .pn{font-size:18px}
-.pod .ps{font-size:21px;line-height:30px;color:var(--ink);font-variant-numeric:tabular-nums}
-.p1 .ps{font-size:27px;color:var(--gold)}
+.pod .ps{font-size:21px;line-height:30px;font-variant-numeric:tabular-nums}
+.p1 .ps{font-size:27px}
 .pd-cnf{position:absolute;left:50%;top:22%;z-index:3;pointer-events:none}
-.pd-cnf i{position:absolute;width:7px;height:11px;border-radius:1.5px;background:var(--c);opacity:0;animation:pdCnf 1.9s calc(var(--d0) + var(--n)*70ms + .7s) cubic-bezier(.15,.7,.4,1) both}
+.pd-cnf i{position:absolute;width:8px;height:11px;background:var(--c);border:1.5px solid var(--ik);opacity:0;animation:pdCnf 1.9s calc(var(--d0) + var(--n)*70ms + .7s) cubic-bezier(.15,.7,.4,1) both}
 @keyframes pdCnf{0%{transform:none;opacity:0}6%{opacity:1}45%{transform:translate(calc(var(--x)*1px),calc(var(--y)*1px)) rotate3d(1,.4,.2,calc(var(--a)*1deg));opacity:1}100%{transform:translate(calc(var(--x)*1.25px),calc(var(--y)*1px + 170px)) rotate3d(1,.4,.2,calc(var(--a)*2.6deg));opacity:0}}
 /* Eindstand: medaille voor de eerste drie, en een balk naar verhouding van de punten */
 .mdl{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-family:var(--display);font-size:14px;line-height:1;color:var(--mute)}
-.mdl[data-r="1"]{--m1:#ffe07a;--m2:#e39a10;--m0:#5e3a00}.mdl[data-r="2"]{--m1:#f4f7fa;--m2:#9eaab6;--m0:#38424c}.mdl[data-r="3"]{--m1:#f6b88a;--m2:#b8662f;--m0:#4c230a}
-.mdl:is([data-r="1"],[data-r="2"],[data-r="3"]){color:var(--m0);background:linear-gradient(140deg,var(--m1),var(--m2));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),0 2px 0 color-mix(in srgb,var(--m2) 60%,#000)}
+.mdl[data-r="1"]{--m1:#f0b429}.mdl[data-r="2"]{--m1:#cfd6da}.mdl[data-r="3"]{--m1:#d58a55}
+.mdl:is([data-r="1"],[data-r="2"],[data-r="3"]){color:var(--ik);background:var(--m1);box-shadow:inset 0 0 0 1.5px var(--ik)}
 #finBody td{padding:9px 4px}#finBody td:first-child{width:34px}
 #finBody .row{display:flex;align-items:center;gap:10px}
 #finBody td:nth-child(2){width:99%;max-width:0}
 .fnm{flex:1;min-width:0;font-weight:700}.fnm>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar{display:block;height:6px;margin-top:5px;border-radius:3px;background:var(--card2);overflow:hidden}
-.fbar i{display:block;width:var(--v);height:100%;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.32),rgba(0,0,0,.16)),var(--c);transform-origin:0 50%;animation:fbar .9s .5s cubic-bezier(.2,.8,.2,1) backwards}
+.fbar i{display:block;width:var(--v);height:100%;border-radius:inherit;background:var(--c);transform-origin:0 50%;animation:fbar .9s .5s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes fbar{from{transform:scaleX(0)}}
 #finBody td.n:last-child{font-family:var(--display);font-size:18px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -972,70 +983,57 @@ body[data-screen=game] #emoTray{top:calc(max(10px,env(safe-area-inset-top)) + 12
 .emo-pop{display:flex;align-items:center;gap:10px;max-width:100%;margin-top:18px;padding:4px 18px 4px 8px;background:var(--glass);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
 .emo-pop.out{animation:emOut .25s ease forwards}
 .emo-pop .emo{position:relative;width:clamp(84px,25vw,104px);height:clamp(84px,25vw,104px);margin:-26px -4px -4px -8px}
-.emo-pop .emo::before{content:'';position:absolute;left:24%;right:24%;bottom:1%;height:11%;border-radius:50%;background:rgba(0,0,0,.34);filter:blur(3px)}
-.emo-pop .guy{position:relative}
 .emo-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .emo-who{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute);min-width:0}
 .emo-who b{font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.emo-lbl{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;font-size:clamp(17px,5.2vw,23px);line-height:1.05;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emo-lbl{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;font-size:clamp(17px,5.2vw,23px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-screen=game] #emoLayer{left:max(10px,env(safe-area-inset-left));transform:none;align-items:flex-start;top:calc(max(10px,env(safe-area-inset-top)) + 192px);max-width:calc(100vw - 84px)}
 @keyframes emIn{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
 @keyframes emOut{to{opacity:0;transform:translateY(-8px) scale(.92)}}
-/* Pinnetje: een kaartpin als 3D-poppetje, zijn gezicht zit in het witte rondje. Elke bui is een rij van 16 beelden op het blad (--pin, volgt de accentkleur).
-   Beeld 1 is een pose, bij .play (popup) of hover (balk) loopt de rij. Gemaakt door tools/art3d. */
-:root{--pin:url(art/pin-orange.webp)}[data-acc=blue]{--pin:url(art/pin-blue.webp)}[data-acc=green]{--pin:url(art/pin-green.webp)}[data-acc=purple]{--pin:url(art/pin-purple.webp)}
-.guy{display:block;width:100%;height:100%;background:var(--pin) 0 calc(var(--r)*25%)/1600% 500% no-repeat}
+/* Pinnetje: een kaartpin met zijn gezicht in het witte rondje, in de kleur van wie hem stuurt. Elke bui is een rij van 16 beelden op art/pin.webp.
+   Beeld 1 is een pose, bij .play (popup) of hover (balk) loopt de rij. */
+.guy{position:relative;display:block;width:100%;height:100%;--fy:calc(var(--r)*25%)}
 :is(.emo.play,.emob:hover,.emob:focus-visible) .guy{animation:guy var(--t) steps(16) infinite}
-@keyframes guy{to{background-position-x:106.6667%}}
+@keyframes guy{to{--fx:106.6667%}}
 @keyframes emTwinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
-/* Sabotage: elke soort is een stuk gekleurd karton (--k1) met hoogtelijnen (--k2), een dikke zijkant (--k0), tekst in --kt en een accent (--ka), los van het thema.
-   Op het karton staat een 3D-voorwerp dat over de rand steekt. --mx en --my (-1 tot 1) kantelen de kaart: vanzelf bij .play, of mee met je vinger of muis (zie sabTilt).
-   Alles volgt die twee getallen: de kaart draait, de lagen schuiven op hun diepte (--z), de glans loopt mee. */
+/* Sabotage: elke kaart is een etiket zoals op een luciferdoosje: papier met een gekleurd vlak (--k1, arcering in --k0), een inktlijn en de naam eronder.
+   Het voorwerp is een gedrukt 3D-model dat over de lijn steekt. --mx en --my (-1 tot 1) kantelen de kaart: vanzelf bij .play, of mee met je vinger of muis (zie sabTilt).
+   Alles volgt die twee getallen: de kaart draait en de lagen schuiven op hun diepte (--z). */
 @property --mx{syntax:'<number>';inherits:true;initial-value:0}
 @property --my{syntax:'<number>';inherits:true;initial-value:0}
-[data-k=bo]{--k1:#1d1f2b;--k2:#343849;--k0:#08090d;--kt:#fff3d6;--ka:#ffc23d}
-[data-k=de]{--k1:#ff86ad;--k2:#ef6594;--k0:#a83560;--kt:#3d0a24;--ka:#3d0a24}
-[data-k=pl]{--k1:#0f8a80;--k2:#27a79b;--k0:#06463f;--kt:#fff6dc;--ka:#ffd257}
-.sc{position:relative;display:block;flex:none;width:104px;aspect-ratio:5/7;padding:0;border:0;border-radius:11px;background:none;color:var(--kt);font:inherit;text-align:left;container-type:inline-size;touch-action:manipulation;
+[data-k=bo]{--k1:#5b7bc4;--k0:#38538f}
+[data-k=de]{--k1:#ef7f9f;--k0:#bf4d70}
+[data-k=pl]{--k1:#35a08a;--k0:#1d6f5e}
+.sc{position:relative;display:block;flex:none;width:104px;aspect-ratio:5/7;padding:0;border:0;border-radius:7px;background:var(--edge);color:var(--ik);font:inherit;text-align:left;container-type:inline-size;touch-action:manipulation;
   transform:perspective(420px) rotateX(calc(var(--my)*-13deg)) rotateY(calc(var(--mx)*17deg));transition:--mx .25s ease-out,--my .25s ease-out;
-  box-shadow:calc(var(--mx)*-1.5px) 1.5px 0 var(--k0),calc(var(--mx)*-3px) 4px 0 var(--k0),calc(var(--mx)*-9px) calc(12px - var(--my)*5px) 16px -5px rgba(0,0,0,.45)}
+  --edge:var(--pp);--sd:color-mix(in srgb,var(--edge) 62%,var(--ik));box-shadow:inset 0 0 0 1.5px var(--ik),calc(var(--mx)*-1.5px) 1.5px 0 var(--sd),calc(var(--mx)*-3px) 3.5px 0 var(--sd),calc(var(--mx)*-4px) 5px 0 var(--ik)}
 .sc.play{animation:scSway 6s ease-in-out infinite}
 .sc.play.tilt{animation:none}
 @keyframes scSway{0%,100%{--mx:-.75;--my:.35}30%{--mx:.2;--my:-.5}55%{--mx:.8;--my:.1}80%{--mx:-.1;--my:.6}}
-.sc[data-v=c]{--edge:#e6ebf2}
-.sc[data-v=a]{--edge:#ffcf4d}
-.sc-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--k1)}
-.sc-bg svg{position:absolute;inset:-6%;width:112%;height:112%;fill:none;stroke:var(--k2);stroke-width:1.15;translate:calc(var(--mx)*-3px) calc(var(--my)*-3px)}
-/* Rand: gewoon is een dun lichtlijntje, zilver is kies, goud is iedereen */
-.sc-bg::before{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.12)}
-.sc[data-v=c] .sc-bg::before,.sc[data-v=a] .sc-bg::before{box-shadow:inset 0 0 0 max(1.5px,2.6cqw) var(--edge),inset 0 0 0 max(2px,3.6cqw) rgba(0,0,0,.18)}
-/* Licht dat over het karton schuift. Bij goud is het folie. */
-.sc-bg::after{content:'';position:absolute;inset:-30% -60%;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%);translate:calc(var(--mx)*46%) 0}
-.sc[data-v=a] .sc-bg::after{background:linear-gradient(112deg,transparent 22%,rgba(255,214,102,.5) 34%,rgba(255,140,170,.34) 42%,rgba(255,255,255,.62) 50%,rgba(120,225,255,.34) 58%,rgba(255,214,102,.5) 66%,transparent 78%);mix-blend-mode:soft-light}
-.sc-nm{position:absolute;left:0;right:0;bottom:6.5cqw;z-index:2;text-align:center;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:16.4cqw;line-height:1;translate:calc(var(--mx)*1.5px) calc(var(--my)*1.5px)}
-.sc-v{position:absolute;top:6cqw;left:6cqw;z-index:3;width:22cqw;height:22cqw;border-radius:50%;display:grid;place-items:center;background:var(--edge,var(--kt));color:var(--k1);box-shadow:0 1.5px 0 rgba(0,0,0,.4);translate:calc(var(--mx)*2px) calc(var(--my)*2px)}
-.sc[data-k=de] .sc-v,.sc[data-k=pl][data-v] .sc-v{color:var(--k0)}.sc[data-k=de]:not([data-v=c]):not([data-v=a]) .sc-v{color:var(--k1)}
+/* Papier: gewoon is wit, blauwgrijs is kies, geel is iedereen */
+.sc[data-v=c]{--edge:#bcd0db}
+.sc[data-v=a]{--edge:#f0b429}
+.sc-bg{position:absolute;inset:6cqw 6cqw 26cqw;border-radius:3cqw;overflow:hidden;background:var(--k1);box-shadow:0 0 0 max(1px,1.5cqw) var(--ik)}
+.sc-bg::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,var(--k0) 0 1.6cqw,transparent 0 4.6cqw);clip-path:polygon(100% 34%,100% 100%,18% 100%)}
+.sc-nm{position:absolute;left:0;right:0;bottom:6.5cqw;z-index:2;text-align:center;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;font-size:15.4cqw;line-height:1}
+.sc-v{position:absolute;top:2cqw;left:2cqw;z-index:3;width:23cqw;height:23cqw;border-radius:50%;display:grid;place-items:center;background:var(--edge);color:var(--ik);box-shadow:0 0 0 max(1px,1.5cqw) var(--ik);translate:calc(var(--mx)*2px) calc(var(--my)*2px)}
 .sc-v svg{width:62%;height:62%;fill:currentColor;stroke:none}
 /* Het voorwerp. Elke laag is een plaatje uit art/ (tools/art3d), maten in procenten van de kaartbreedte. */
 .sc .art{position:absolute;inset:0;pointer-events:none}
-.c3{position:absolute;display:block;aspect-ratio:1;background:url(art/cards.webp) calc(var(--i)*20%) 0/600% 100% no-repeat;translate:calc(var(--mx)*var(--z,0)*1px) calc(var(--my)*var(--z,0)*1px)}
-.c3.moon,.c3.chest,.cmp{filter:drop-shadow(0 .04em .03em rgba(0,0,0,.35)) drop-shadow(0 5cqw 4cqw rgba(0,0,0,.36))}
-.coin{position:absolute;display:block;aspect-ratio:1;background:url(art/coin.webp) 0 0/800% 100% no-repeat}
-.cmp{position:absolute;display:block;aspect-ratio:1;background:url(art/compass.webp) 0 0/400% 400% no-repeat;translate:calc(var(--mx)*var(--z,0)*1px) calc(var(--my)*var(--z,0)*1px)}
+.c3,.cmp,.coin{position:absolute;display:block;aspect-ratio:1}
+.c3,.cmp{translate:calc(var(--mx)*var(--z,0)*1px) calc(var(--my)*var(--z,0)*1px)}
 /* Blackout: de maan schuift voor de zon, alleen de stralen steken er nog omheen */
-.sa-glow{position:absolute;left:-10%;top:-6%;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,176,46,.62),rgba(255,120,40,.2) 55%,transparent)}
-.sa-sun{--i:0;--z:3;left:-1%;top:1%;width:102%}
-.sa-moon{--i:1;--z:9;left:13%;top:15.5%;width:68%}
-/* Delusion: het kompas slaat op hol, je ziet het dubbel */
-.sa-cmp{--z:7;left:-1%;top:-5%;width:102%}
-.sa-cmp.g{opacity:.34;filter:none}.sa-cmp.g1{--z:-9;left:-11%;top:1%}.sa-cmp.g2{--z:16;left:9%;top:-8%;opacity:.26}
+.sa-sun{--i:0;--z:3;left:4%;top:0;width:92%}
+.sa-moon{--i:1;--z:9;--fill:#a9bbe0;left:19%;top:11%;width:62%}
+/* Delusion: het kompas slaat op hol en is scheef gedrukt: twee losse kleuren liggen ernaast */
+.sa-cmp{--z:7;left:5%;top:-2%;width:90%}
+.sa-cmp.g::after{display:none}.sa-cmp.g1{--z:-8;--fill:#3aa6b9;left:-1%;top:1%}.sa-cmp.g2{--z:15;--fill:#b8305a;left:10%;top:-5%}
 /* Plunder: de kist gaat open en de munten vliegen eruit */
-.sa-chest{--i:2;--z:6;left:-2%;bottom:22cqw;width:104%}
-.sa-coin{width:23%;left:calc(50% + var(--x)*1cqw);top:calc(28% + var(--y)*1cqw)}
+.sa-chest{--i:2;--z:6;left:2%;bottom:24cqw;width:96%}
+.sa-coin{width:23%;left:calc(50% + var(--x)*1cqw);top:calc(26% + var(--y)*1cqw)}
 .sa-coin.c1{--x:-44;--y:-16;--d:0s}.sa-coin.c2{--x:4;--y:-34;--d:-.5s}.sa-coin.c3{--x:28;--y:-18;--d:-1s;width:18%}.sa-coin.c4{--x:-20;--y:-42;--d:-1.5s;width:16%}
 :is(.sc.play,.sc:hover) .sa-moon{animation:saMoon 5s cubic-bezier(.5,0,.2,1) infinite}
 :is(.sc.play,.sc:hover) .sa-sun{animation:saSun 5s ease-in-out infinite}
-:is(.sc.play,.sc:hover) .sa-glow{animation:saGlow 5s ease-in-out infinite}
 .spin3{animation:cmpX .4s steps(4) infinite,cmpY 1.6s steps(4) infinite}
 :is(.sc.play,.sc:hover) .sa-cmp{animation:cmpX .4s steps(4) infinite,cmpY 1.6s steps(4) infinite}
 :is(.sc.play,.sc:hover) .sa-cmp.g1{animation-delay:-.1s,-.5s}:is(.sc.play,.sc:hover) .sa-cmp.g2{animation-delay:-.2s,-.9s}
@@ -1043,17 +1041,17 @@ body[data-screen=game] #emoLayer{left:max(10px,env(safe-area-inset-left));transf
 :is(.sc.play,.sc:hover) .sa-coin{animation:coin .7s calc(var(--d)*.27) steps(8) infinite,saCoin 2s var(--d) cubic-bezier(.2,.6,.4,1) infinite}
 @keyframes saMoon{0%,8%{transform:translate(-62%,34%) rotate(-24deg)}42%,74%{transform:none}96%,100%{transform:translate(70%,-40%) rotate(26deg)}}
 @keyframes saSun{0%,100%{transform:rotate(-8deg)}58%{transform:rotate(22deg) scale(1.05)}}
-@keyframes saGlow{0%,12%,96%,100%{opacity:1}46%,70%{opacity:.42}}
-@keyframes cmpX{to{background-position-x:133.3333%}}
-@keyframes cmpY{to{background-position-y:133.3333%}}
+@keyframes cmpX{to{--fx:133.3333%}}
+@keyframes cmpY{to{--fy:133.3333%}}
 @keyframes saChest{0%,100%{transform:none}8%{transform:scale(1.04,.95)}18%{transform:scale(.97,1.04) translateY(-1%)}30%{transform:none}}
-@keyframes coin{to{background-position-x:114.2857%}}
+@keyframes coin{to{--fx:114.2857%}}
 @keyframes saCoin{0%{transform:translate(calc(var(--x)*-1cqw),calc(26cqw - var(--y)*1cqw)) scale(.5);opacity:0}14%{opacity:1}55%{transform:none;opacity:1}82%{opacity:1}100%{transform:translate(calc(var(--x)*.2cqw),20cqw) scale(.9);opacity:0}}
 /* Je hand: kleine kaarten naast de chatknoppen. Tik er een aan voor uitleg en om hem te spelen. */
-.sc.tiny{width:36px;border-radius:6px;cursor:pointer;box-shadow:0 2.5px 0 var(--k0),0 7px 10px -4px rgba(0,0,0,.5)}
+.sc.tiny{width:36px;border-radius:4px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--ik),0 2.5px 0 var(--sd),0 3.5px 0 var(--ik)}
+.sc.tiny .sc-bg,.sp-card .sc-bg{inset:7cqw}
 .sc.tiny .sc-nm,.sp-card .sc-nm{display:none}
 .sc.tiny .art,.sp-card .art{top:12%}
-.sc.tiny .sa-chest,.sp-card .sa-chest{bottom:12cqw}
+.sc.tiny .sa-chest,.sp-card .sa-chest{bottom:10cqw}
 .sc.tiny .sc-v,.sp-card .sc-v{top:auto;left:auto;bottom:4cqw;right:4cqw;width:36cqw;height:36cqw}
 #sabHand{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 112px);bottom:max(12px,env(safe-area-inset-bottom));z-index:1500;display:none;gap:5px;align-items:flex-end}
 #sabHand.show{display:flex}
@@ -1092,11 +1090,11 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 12
 .st-go{min-height:44px;font-size:17px}
 /* Melding als er een kaart gespeeld wordt, in dezelfde laag als de emotes: een plak in de kleur van de kaart.
    De kaart komt met de rug naar voren binnen en draait om (eerst klapt de rug dicht, dan klapt de voorkant open). */
-.sab-pop{display:flex;align-items:center;gap:14px;max-width:100%;margin-top:10px;padding:8px 18px 9px 9px;border-radius:11px;color:var(--kt);background:var(--k1);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 var(--k0),0 14px 22px -10px rgba(0,0,0,.6);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.sab-pop{display:flex;align-items:center;gap:14px;max-width:100%;margin-top:10px;padding:8px 18px 9px 11px;border-radius:7px;color:var(--ik);background:linear-gradient(90deg,var(--k1) 44px,var(--ik) 44px 46px,var(--pp) 46px);box-shadow:inset 0 0 0 2px var(--ik),0 3px 0 #b9b09c,0 5px 0 var(--ik);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
 .sab-pop.out{animation:emOut .25s ease forwards}
 .sp-card{position:relative;flex:none;width:62px;aspect-ratio:5/7;margin:-16px 0 -4px;rotate:-5deg}
-.sp-card .sc{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:7px;animation:spFace .34s .34s cubic-bezier(.2,1.6,.4,1) backwards,scSway 5s .7s ease-in-out infinite}
-.sc-back{position:absolute;inset:0;border-radius:7px;background:var(--acc);box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 3px 0 var(--acc-edge);display:grid;place-items:center;transform:perspective(420px) rotateY(90deg);animation:spBack .34s ease-in both}
+.sp-card .sc{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:5px;animation:spFace .34s .34s cubic-bezier(.2,1.6,.4,1) backwards,scSway 5s .7s ease-in-out infinite}
+.sc-back{position:absolute;inset:0;border-radius:5px;background:var(--acc);box-shadow:inset 0 0 0 1.5px var(--ik),inset 0 0 0 5px var(--pp),0 3px 0 var(--ik);display:grid;place-items:center;transform:perspective(420px) rotateY(90deg);animation:spBack .34s ease-in both}
 .sc-back svg{width:76%}
 @keyframes spBack{from{transform:perspective(420px) translateY(-30px) rotateY(-50deg) rotate(-16deg)}to{transform:perspective(420px) rotateY(90deg)}}
 @keyframes spFace{from{transform:perspective(420px) rotateY(-90deg)}}
@@ -1105,11 +1103,11 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 12
 #sabFx{position:fixed;inset:0;z-index:1690;pointer-events:none;overflow:hidden}
 .sfx{position:absolute;inset:0}
 .sfx-bo::before{content:'';position:absolute;inset:0;background:#07060a;opacity:0;animation:sfxDim 1.5s ease both}
-.sfx-bo i{--i:1;left:0;top:9%;width:64vmin;filter:drop-shadow(0 0 5vmin rgba(255,176,46,.75));transform:translateX(-80vmin);animation:sfxSweep 1.5s cubic-bezier(.45,0,.55,1) both}
+.sfx-bo i{--i:1;left:0;top:9%;width:64vmin;--fill:#a9bbe0;transform:translateX(-80vmin);animation:sfxSweep 1.5s cubic-bezier(.45,0,.55,1) both}
 @keyframes sfxDim{45%{opacity:.3}}
 @keyframes sfxSweep{to{transform:translateX(calc(100vw + 16vmin))}}
 .sfx-ship{position:absolute;left:0;top:20%;width:clamp(130px,38vmin,240px);transform:translateX(-240px);animation:sfxSail 2.4s cubic-bezier(.35,0,.65,1) both}
-.sfx-ship .c3{--i:3;position:relative;width:100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4));transform-origin:50% 100%;animation:edBob .7s ease-in-out infinite alternate}
+.sfx-ship .c3{--i:3;position:relative;width:100%;--fill:#d9482b;transform-origin:50% 100%;animation:edBob .7s ease-in-out infinite alternate}
 .sfx-ship b{position:absolute;right:80%;bottom:9%;width:130px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#fff 0 11px,transparent 11px 19px);opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
 .sfx-ship u{bottom:10%;left:-16%;width:20%;animation:coin .6s steps(8) infinite,sfxCoin .5s ease-in-out infinite alternate}
 .sfx-ship u:nth-of-type(2){left:-40%;animation-delay:-.2s,-.17s}
@@ -1119,24 +1117,23 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 12
 .sfx-de .cmp{left:50%;top:40%;width:64vmin;margin:-32vmin 0 0 -32vmin;opacity:0;animation:cmpX .28s steps(4) infinite,cmpY 1.12s steps(4) infinite,sfxSpin 1.4s ease-out both}
 @keyframes sfxSpin{from{transform:rotate(-40deg) scale(.2);opacity:0}25%{opacity:1}70%{opacity:.9}to{transform:rotate(50deg) scale(1.6);opacity:0}}
 .sp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
-.sp-t b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(17px,5vw,22px);line-height:1.05;color:var(--ka);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-t b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(17px,5vw,22px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-t span{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;font-weight:700;min-width:0}
 .sp-t span .ic{width:13px;height:13px;stroke-width:2.4}
 .sp-t small{font-size:11.5px;opacity:.82}
-/* Blackout: de kaart is weg. De maan schuift voor de zon, de rand blijft gloeien boven een donkere schijf met sterren. De hints blijven staan. */
-#blackout{position:absolute;inset:0;z-index:440;display:grid;place-items:center;padding:0 20px 36vh;background:radial-gradient(120% 90% at 50% 32%,#1d1b27 0,#0a090e 64%);color:#efeadf;text-align:center}
+/* Blackout: de kaart is weg. De maan schuift voor de zon, alleen de rand steekt er nog uit, boven een donkere schijf met sterren. De hints blijven staan. */
+#blackout{position:absolute;inset:0;z-index:440;display:grid;place-items:center;padding:0 20px 36vh;background:#15161c;color:var(--pp);text-align:center}
 #blackout.hit{animation:boHit .9s steps(1) both}
 @keyframes boHit{0%{opacity:0}12%{opacity:1}20%{opacity:.15}34%{opacity:1}42%{opacity:.3}56%,100%{opacity:1}}
 .bo-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
 .bo-stars{position:absolute;inset:0;width:100%;height:100%;fill:#efeadf;opacity:.7}
 .bo-stars path{transform-box:fill-box;transform-origin:center;animation:emTwinkle 2.6s ease-in-out infinite}
 .bo-stars path:nth-child(2n){animation-delay:-.9s}.bo-stars path:nth-child(3n){animation-delay:-1.7s}
-.bo-ring i{--i:1;inset:-5%}
+.bo-ring i{--i:1;--fill:#8fa3d0;inset:-5%}
 #blackout.hit .bo-ring i{animation:boMoon .8s cubic-bezier(.3,0,.2,1) both}
 @keyframes boMoon{from{transform:translateX(-104%)}}
 .bo-disc{display:block;width:150px;margin:-2px 0 10px}
-.bo-ring{position:relative;overflow:hidden;width:88px;height:88px;border-radius:50%;margin-bottom:14px;background:#f6c453;box-shadow:0 0 0 2px #f6c453,0 0 26px 5px rgba(246,196,83,.5),0 0 70px 18px rgba(232,85,42,.22);animation:boGlow 3.2s ease-in-out infinite alternate}
-@keyframes boGlow{to{box-shadow:0 0 0 2px #ffd97a,0 0 34px 9px rgba(246,196,83,.66),0 0 92px 26px rgba(232,85,42,.3)}}
+.bo-ring{position:relative;overflow:hidden;width:88px;height:88px;border-radius:50%;margin-bottom:14px;background:#f0b429;box-shadow:0 0 0 5px #f0b429}
 .bo-in b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.14em;padding-left:.14em;font-size:clamp(26px,8vw,38px);line-height:1}
 .bo-in small{font-size:13px;font-weight:700;color:#f6c453}
 .bo-in small:empty{display:none}
@@ -1146,11 +1143,11 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 12
 #fxTag{left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 116px);white-space:nowrap;background:#121117;border-color:#34313f;color:#f6c453}
 #fxTag svg{color:#f6c453}
 /* Plunder: een deel van wat je deze ronde haalt gaat naar de kaper. Je score krijgt de kleur van de kaart. */
-.chip.plu{background:#0f8a80;border-color:#06463f;color:#fff}
-.chip.plu small{color:#ffd257}
+.chip.plu{background:#35a08a;border-color:var(--ik);color:var(--ik)}
+.chip.plu small{color:var(--ik)}
 .chip.zap{animation:scZap .6s ease}
 @keyframes scZap{20%{transform:translateX(-4px) rotate(-3deg)}40%{transform:translateX(4px) rotate(3deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.fbadge.plu{color:#0f8a80;gap:2px}
+.fbadge.plu{color:#2b8a76;gap:2px}
 .fbadge.plu svg{width:13px;height:13px}
 .fbadge.plu small{color:inherit;margin-left:0}
 .fbadge.plu.lost{color:#d0452b}
@@ -1181,7 +1178,7 @@ td .fxi{margin-left:5px}
 .sablist{padding:10px 12px;gap:9px}
 .sabrow{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px}
 .sabrow.me{margin:-4px -6px;padding:4px 6px;border-radius:var(--rs);background:var(--flash)}
-.sab-ic{flex:none;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--ka);background:var(--k1);box-shadow:0 2px 0 var(--k0,#000)}
+.sab-ic{flex:none;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--ik);background:var(--k1);box-shadow:inset 0 0 0 1.5px var(--ik)}
 .sab-ic svg{width:19px;height:19px}
 .sab-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .sab-w{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700}
@@ -1287,10 +1284,8 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   
-  <!-- Belichting voor de schijven van het podium (podStack): zijkant rond van links naar rechts, bovenkant met een zachte glans -->
-  <defs><linearGradient id="pd-side"><stop offset="0" stop-opacity=".5"/><stop offset=".12" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity=".46"/><stop offset=".42" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-opacity=".06"/><stop offset="1" stop-opacity=".56"/></linearGradient>
-  <linearGradient id="pd-top" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-opacity=".16"/></linearGradient></defs>
-  <symbol id="topo" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><path d="M70.3 43.4Q70.5 44 70.6 44.6Q70.6 45.3 70.5 45.9Q70.4 46.5 70.2 47.1Q69.9 47.7 69.5 48.1Q69.1 48.6 68.6 48.9Q68.1 49.3 67.7 49.5Q67.2 49.8 66.7 50Q66.3 50.2 65.9 50.5Q65.4 50.7 65 50.9Q64.6 51.1 64.2 51.3Q63.8 51.5 63.4 51.7Q62.9 51.8 62.5 51.8Q62 51.9 61.5 51.8Q61.1 51.7 60.7 51.5Q60.2 51.3 59.9 51.1Q59.5 50.8 59.1 50.5Q58.8 50.2 58.5 49.9Q58.2 49.6 57.9 49.3Q57.6 49 57.2 48.7Q56.9 48.4 56.6 48Q56.3 47.7 56 47.3Q55.7 46.9 55.5 46.5Q55.3 46 55.1 45.5Q54.9 45 54.8 44.5Q54.7 44 54.6 43.4Q54.5 42.9 54.5 42.3Q54.4 41.7 54.4 41.1Q54.4 40.5 54.5 39.8Q54.6 39.2 54.8 38.6Q55 38 55.3 37.4Q55.7 36.9 56.1 36.5Q56.6 36.2 57.2 36Q57.8 35.8 58.4 35.8Q59 35.9 59.6 36.1Q60.1 36.2 60.6 36.5Q61.2 36.8 61.6 37.1Q62 37.3 62.4 37.6Q62.7 37.8 63.1 37.9Q63.4 38.1 63.8 38.2Q64.1 38.3 64.5 38.4Q64.8 38.5 65.2 38.6Q65.6 38.7 66 38.9Q66.4 39.1 66.8 39.3Q67.2 39.5 67.6 39.8Q68 40.1 68.4 40.5Q68.7 40.9 69.1 41.3Q69.5 41.8 69.8 42.3Q70.1 42.8 70.3 43.4ZM78.7 42.8Q79.2 44 79.3 45.3Q79.5 46.6 79.2 47.8Q79 49.1 78.4 50.2Q77.9 51.4 77.1 52.3Q76.2 53.2 75.3 53.9Q74.3 54.6 73.3 55.1Q72.4 55.6 71.4 56Q70.5 56.4 69.7 56.9Q68.8 57.3 68 57.7Q67.2 58.1 66.4 58.5Q65.6 58.9 64.7 59.2Q63.8 59.4 62.9 59.5Q62 59.6 61.1 59.4Q60.2 59.3 59.4 58.9Q58.5 58.5 57.8 58Q57 57.5 56.3 56.9Q55.6 56.3 55 55.8Q54.3 55.2 53.7 54.6Q53 54 52.4 53.4Q51.7 52.8 51.1 52.1Q50.5 51.5 49.9 50.7Q49.3 49.9 48.9 49Q48.4 48.1 48.1 47.1Q47.8 46.1 47.6 45Q47.3 44 47.2 42.9Q47 41.8 46.9 40.6Q46.8 39.4 46.8 38.2Q46.8 37 47 35.7Q47.2 34.4 47.6 33.2Q48 31.9 48.7 30.9Q49.4 29.8 50.3 29.1Q51.3 28.4 52.4 28Q53.6 27.7 54.8 27.8Q56 27.8 57.2 28.2Q58.3 28.6 59.3 29.1Q60.3 29.7 61.2 30.2Q62 30.7 62.7 31.2Q63.5 31.6 64.1 31.9Q64.8 32.2 65.5 32.4Q66.2 32.7 66.9 32.8Q67.7 33 68.4 33.3Q69.2 33.5 70 33.9Q70.8 34.2 71.5 34.7Q72.3 35.1 73.1 35.7Q73.9 36.3 74.7 37Q75.5 37.7 76.3 38.6Q77 39.5 77.7 40.5Q78.3 41.6 78.7 42.8ZM87.4 42.2Q88 44 88.2 45.9Q88.4 47.9 88.1 49.8Q87.7 51.7 86.8 53.4Q86 55.1 84.7 56.5Q83.4 57.8 81.9 58.9Q80.5 59.9 79 60.6Q77.5 61.4 76.1 62Q74.7 62.6 73.5 63.2Q72.2 63.8 71 64.4Q69.8 65 68.5 65.5Q67.3 66.1 66 66.5Q64.7 66.9 63.3 67Q62 67.1 60.7 66.8Q59.3 66.6 58.1 66.1Q56.9 65.5 55.7 64.8Q54.6 64.1 53.5 63.3Q52.5 62.5 51.5 61.7Q50.4 60.9 49.4 60Q48.4 59.2 47.4 58.3Q46.4 57.4 45.4 56.4Q44.5 55.3 43.6 54.1Q42.8 52.9 42.1 51.5Q41.5 50.2 41 48.7Q40.5 47.2 40.2 45.6Q39.9 44 39.7 42.3Q39.5 40.7 39.3 38.9Q39.2 37.2 39.2 35.3Q39.2 33.4 39.5 31.5Q39.7 29.6 40.3 27.8Q41 25.9 42 24.4Q43.1 22.8 44.5 21.7Q46 20.6 47.7 20.1Q49.4 19.6 51.3 19.8Q53.1 19.9 54.8 20.4Q56.5 21 58 21.8Q59.5 22.6 60.7 23.4Q62 24.2 63.1 24.9Q64.2 25.5 65.2 25.9Q66.2 26.4 67.2 26.7Q68.3 27 69.4 27.3Q70.4 27.6 71.6 28Q72.7 28.3 73.9 28.9Q75.1 29.4 76.3 30Q77.5 30.7 78.7 31.6Q79.9 32.4 81.1 33.5Q82.3 34.6 83.5 35.9Q84.7 37.2 85.7 38.8Q86.7 40.4 87.4 42.2ZM96.2 41.6Q97.1 44 97.3 46.6Q97.6 49.2 97.1 51.8Q96.6 54.4 95.4 56.6Q94.1 58.9 92.4 60.7Q90.6 62.5 88.6 63.8Q86.6 65.2 84.6 66.1Q82.6 67.1 80.8 67.9Q78.9 68.7 77.2 69.4Q75.5 70.2 73.9 71Q72.3 71.7 70.6 72.4Q69 73.1 67.3 73.6Q65.5 74.1 63.8 74.2Q62 74.3 60.3 74Q58.5 73.7 56.9 73Q55.2 72.4 53.7 71.5Q52.2 70.6 50.7 69.6Q49.3 68.6 47.9 67.6Q46.5 66.6 45.1 65.5Q43.7 64.5 42.3 63.3Q40.9 62.1 39.6 60.7Q38.3 59.3 37.2 57.7Q36.1 56 35.2 54.2Q34.4 52.3 33.8 50.3Q33.2 48.2 32.8 46.1Q32.4 44 32.2 41.8Q31.9 39.6 31.7 37.2Q31.6 34.9 31.6 32.4Q31.6 29.9 32 27.3Q32.3 24.8 33.1 22.4Q34 19.9 35.4 17.9Q36.8 15.8 38.8 14.4Q40.7 12.9 43 12.3Q45.4 11.7 47.8 11.9Q50.2 12 52.4 12.8Q54.7 13.5 56.7 14.6Q58.7 15.6 60.3 16.7Q62 17.7 63.4 18.5Q64.9 19.4 66.2 20Q67.6 20.6 69 21Q70.3 21.4 71.8 21.8Q73.2 22.2 74.7 22.7Q76.2 23.2 77.8 23.9Q79.3 24.6 80.9 25.5Q82.5 26.3 84.2 27.5Q85.9 28.6 87.5 30Q89.2 31.4 90.8 33.1Q92.5 34.9 93.8 37Q95.2 39.1 96.2 41.6ZM105.1 40.9Q106.3 44 106.6 47.3Q106.9 50.6 106.2 53.8Q105.6 57.1 104 59.9Q102.4 62.7 100.1 65Q97.9 67.2 95.4 68.8Q92.8 70.5 90.3 71.7Q87.7 72.8 85.4 73.8Q83.1 74.7 80.9 75.6Q78.8 76.5 76.7 77.5Q74.7 78.4 72.7 79.2Q70.6 80 68.5 80.6Q66.4 81.1 64.2 81.3Q62 81.4 59.8 81Q57.7 80.6 55.7 79.9Q53.6 79.1 51.7 78Q49.8 77 48 75.9Q46.1 74.8 44.3 73.6Q42.5 72.4 40.7 71.1Q38.9 69.9 37.1 68.4Q35.3 66.9 33.7 65.2Q32 63.4 30.6 61.3Q29.2 59.2 28.2 56.8Q27.2 54.5 26.5 51.9Q25.8 49.3 25.3 46.7Q24.9 44 24.6 41.2Q24.3 38.4 24.1 35.5Q23.9 32.6 23.9 29.5Q24 26.4 24.4 23.2Q24.9 20 26 17Q27 13.9 28.8 11.4Q30.6 8.8 33.1 7.1Q35.5 5.4 38.4 4.6Q41.3 3.9 44.3 4.1Q47.3 4.3 50.1 5.3Q53 6.2 55.4 7.5Q57.9 8.7 59.9 10Q62 11.3 63.8 12.3Q65.6 13.3 67.3 14Q69 14.7 70.7 15.3Q72.4 15.8 74.2 16.3Q76 16.9 77.9 17.5Q79.7 18.1 81.7 19Q83.6 19.8 85.6 20.9Q87.6 22 89.7 23.3Q91.8 24.7 94 26.4Q96.2 28.2 98.2 30.3Q100.3 32.5 102.1 35.2Q103.9 37.8 105.1 40.9ZM114.2 40.3Q115.6 44 116 48Q116.4 52 115.5 55.9Q114.6 59.8 112.7 63.2Q110.7 66.6 107.9 69.3Q105.2 71.9 102.1 73.9Q99 75.8 95.9 77.2Q92.8 78.5 90 79.6Q87.2 80.7 84.6 81.8Q82 82.8 79.6 83.9Q77.1 84.9 74.7 85.8Q72.2 86.7 69.7 87.4Q67.2 88 64.6 88.1Q62 88.2 59.5 87.8Q56.9 87.3 54.5 86.5Q52 85.6 49.7 84.5Q47.4 83.4 45.2 82.1Q43 80.9 40.7 79.6Q38.5 78.3 36.2 76.8Q34 75.4 31.8 73.6Q29.5 71.9 27.5 69.7Q25.5 67.6 23.9 65Q22.2 62.5 21 59.6Q19.8 56.7 19 53.6Q18.3 50.5 17.8 47.2Q17.3 44 16.9 40.7Q16.6 37.3 16.4 33.8Q16.2 30.3 16.3 26.5Q16.3 22.8 16.9 19Q17.5 15.2 18.8 11.6Q20.1 8 22.3 5Q24.5 2 27.5 -.1Q30.4 -2.1 33.9 -2.9Q37.4 -3.8 40.9 -3.5Q44.5 -3.3 47.9 -2.2Q51.2 -1.1 54.1 .4Q57.1 1.9 59.5 3.4Q62 4.8 64.2 6Q66.3 7.2 68.4 8.1Q70.4 8.9 72.4 9.6Q74.5 10.2 76.6 10.9Q78.7 11.5 81 12.3Q83.2 13.1 85.5 14.1Q87.8 15.1 90.3 16.4Q92.7 17.6 95.3 19.2Q97.8 20.8 100.5 22.9Q103.2 24.9 105.8 27.5Q108.3 30.1 110.5 33.3Q112.7 36.5 114.2 40.3ZM123.4 39.6Q125.1 44 125.5 48.7Q125.9 53.4 124.9 58Q123.8 62.5 121.4 66.5Q119.1 70.5 115.8 73.6Q112.5 76.6 108.8 78.9Q105.1 81.1 101.5 82.6Q97.9 84.2 94.6 85.4Q91.2 86.7 88.2 87.8Q85.2 89 82.3 90.1Q79.5 91.3 76.6 92.3Q73.8 93.3 70.9 93.9Q67.9 94.6 65 94.7Q62 94.8 59.1 94.3Q56.1 93.8 53.3 92.9Q50.5 92 47.8 90.8Q45.1 89.6 42.5 88.4Q39.8 87.1 37.1 85.7Q34.4 84.3 31.7 82.6Q28.9 81 26.3 79Q23.6 77 21.3 74.4Q18.9 71.9 17 68.8Q15 65.8 13.7 62.3Q12.3 58.9 11.5 55.2Q10.6 51.6 10.1 47.8Q9.6 44 9.2 40.1Q8.9 36.2 8.7 32.1Q8.5 27.9 8.6 23.6Q8.7 19.3 9.4 14.9Q10.1 10.4 11.7 6.3Q13.3 2.1 15.8 -1.3Q18.4 -4.8 21.9 -7.1Q25.4 -9.4 29.4 -10.4Q33.5 -11.3 37.6 -11Q41.8 -10.7 45.6 -9.4Q49.5 -8.2 52.9 -6.5Q56.3 -4.8 59.1 -3.2Q62 -1.6 64.5 -.2Q67 1.1 69.4 2.1Q71.8 3.1 74.2 3.8Q76.6 4.6 79 5.4Q81.5 6.2 84.1 7.1Q86.6 8 89.3 9.2Q92 10.4 94.9 11.8Q97.8 13.3 100.8 15.1Q103.9 16.9 107.1 19.3Q110.3 21.6 113.4 24.6Q116.5 27.7 119.1 31.4Q121.7 35.2 123.4 39.6ZM132.8 38.9Q134.8 44 135.2 49.4Q135.6 54.9 134.3 60.1Q133.1 65.3 130.3 69.8Q127.5 74.4 123.6 77.9Q119.8 81.4 115.5 83.9Q111.3 86.4 107.1 88.1Q102.9 89.8 99.1 91.2Q95.3 92.6 91.8 93.8Q88.3 95.1 85.1 96.3Q81.8 97.5 78.6 98.6Q75.3 99.7 72 100.3Q68.7 101 65.3 101.1Q62 101.2 58.7 100.7Q55.4 100.1 52.2 99.2Q49 98.2 45.9 97.1Q42.8 95.9 39.7 94.6Q36.6 93.2 33.4 91.8Q30.3 90.3 27 88.6Q23.8 86.8 20.7 84.5Q17.6 82.2 14.8 79.2Q12 76.3 9.9 72.7Q7.7 69.2 6.2 65.2Q4.7 61.2 3.8 57Q2.9 52.7 2.3 48.4Q1.8 44 1.4 39.5Q1.1 35 .9 30.3Q.7 25.6 .9 20.7Q1.1 15.7 1.9 10.7Q2.8 5.7 4.6 1Q6.5 -3.7 9.5 -7.6Q12.5 -11.5 16.5 -14.1Q20.5 -16.6 25.1 -17.7Q29.7 -18.7 34.4 -18.3Q39.1 -18 43.5 -16.6Q47.8 -15.2 51.7 -13.3Q55.5 -11.5 58.7 -9.7Q62 -7.9 64.9 -6.5Q67.8 -5 70.5 -3.9Q73.2 -2.8 75.9 -1.9Q78.6 -1 81.4 -.1Q84.3 .8 87.2 1.9Q90.1 3 93.2 4.3Q96.3 5.6 99.6 7.3Q102.9 8.9 106.4 10.9Q110 13 113.7 15.6Q117.4 18.3 121.1 21.7Q124.7 25.2 127.8 29.5Q130.9 33.8 132.8 38.9ZM142.3 38.2Q144.6 44 145 50.1Q145.4 56.3 143.9 62.2Q142.4 68.1 139.1 73.2Q135.9 78.3 131.5 82.2Q127.1 86.1 122.3 88.9Q117.4 91.6 112.7 93.5Q107.9 95.4 103.6 96.9Q99.3 98.4 95.3 99.7Q91.4 101.1 87.7 102.4Q84.1 103.6 80.4 104.7Q76.8 105.8 73.1 106.5Q69.4 107.2 65.7 107.2Q62 107.3 58.3 106.8Q54.7 106.2 51.1 105.3Q47.6 104.4 44.1 103.2Q40.5 102 37 100.7Q33.4 99.5 29.7 98Q26 96.5 22.3 94.6Q18.5 92.7 14.9 90.1Q11.3 87.6 8.2 84.2Q5 80.8 2.6 76.8Q.2 72.7 -1.5 68.1Q-3.1 63.5 -4.1 58.7Q-5 53.9 -5.6 48.9Q-6.1 44 -6.4 38.9Q-6.7 33.9 -6.9 28.6Q-7 23.3 -6.8 17.7Q-6.5 12.2 -5.5 6.6Q-4.5 1 -2.4 -4.2Q-.2 -9.5 3.2 -13.8Q6.6 -18 11.1 -20.9Q15.6 -23.7 20.8 -24.8Q25.9 -25.9 31.2 -25.5Q36.4 -25.1 41.3 -23.6Q46.2 -22.1 50.4 -20.1Q54.7 -18.1 58.3 -16.2Q62 -14.3 65.2 -12.7Q68.5 -11.2 71.5 -9.9Q74.6 -8.7 77.7 -7.7Q80.7 -6.7 83.9 -5.6Q87 -4.5 90.3 -3.3Q93.6 -2.1 97 -.6Q100.5 .9 104.2 2.7Q108 4.5 112 6.8Q116.1 9 120.4 12Q124.7 14.9 128.9 18.8Q133.1 22.7 136.6 27.6Q140.1 32.5 142.3 38.2ZM152 37.5Q154.4 44 154.9 50.9Q155.3 57.8 153.5 64.3Q151.7 70.9 148 76.6Q144.3 82.2 139.4 86.5Q134.4 90.8 129 93.9Q123.5 96.9 118.2 98.9Q112.9 101 108.1 102.6Q103.2 104.2 98.8 105.6Q94.5 107 90.4 108.3Q86.3 109.6 82.2 110.7Q78.2 111.8 74.2 112.5Q70.1 113.1 66.1 113.2Q62 113.2 58 112.7Q54 112.1 50.1 111.2Q46.1 110.3 42.2 109.2Q38.3 108.1 34.2 106.9Q30.2 105.7 26 104.3Q21.7 102.8 17.4 100.8Q13.1 98.7 9 95.9Q4.9 93.1 1.4 89.3Q-2.2 85.5 -4.8 80.9Q-7.5 76.3 -9.3 71.1Q-11 65.9 -12 60.5Q-13 55.1 -13.5 49.5Q-14.1 44 -14.3 38.3Q-14.6 32.7 -14.7 26.8Q-14.8 20.9 -14.5 14.8Q-14.1 8.7 -12.9 2.5Q-11.7 -3.7 -9.3 -9.4Q-6.8 -15.1 -3 -19.8Q.9 -24.5 5.9 -27.5Q10.9 -30.6 16.6 -31.8Q22.3 -33 28.1 -32.5Q33.9 -32 39.2 -30.4Q44.6 -28.8 49.3 -26.7Q53.9 -24.7 58 -22.7Q62 -20.6 65.6 -19Q69.2 -17.3 72.6 -16Q76 -14.7 79.4 -13.5Q82.8 -12.4 86.3 -11.1Q89.8 -9.9 93.4 -8.5Q97 -7.1 100.9 -5.5Q104.7 -3.8 108.9 -1.9Q113.1 .1 117.7 2.5Q122.3 5 127.2 8.2Q132.1 11.5 136.8 15.8Q141.6 20.1 145.5 25.6Q149.5 31.1 152 37.5ZM161.7 36.8Q164.4 44 164.8 51.6Q165.2 59.2 163.2 66.5Q161.1 73.7 157 79.9Q152.8 86.1 147.3 90.8Q141.7 95.5 135.7 98.8Q129.6 102.1 123.7 104.3Q117.9 106.6 112.5 108.2Q107.1 109.9 102.3 111.3Q97.5 112.8 92.9 114.1Q88.4 115.5 84 116.6Q79.6 117.6 75.2 118.3Q70.8 118.9 66.4 118.9Q62 118.9 57.7 118.4Q53.3 117.9 49 117Q44.7 116.2 40.4 115.2Q36 114.2 31.5 113.1Q26.9 112 22.1 110.6Q17.3 109.2 12.5 107.1Q7.6 104.9 3 101.8Q-1.7 98.7 -5.6 94.5Q-9.5 90.3 -12.5 85.1Q-15.4 79.9 -17.3 74.1Q-19.1 68.3 -20.1 62.3Q-21.1 56.3 -21.6 50.1Q-22.1 44 -22.4 37.8Q-22.6 31.5 -22.6 25.1Q-22.7 18.6 -22.2 11.9Q-21.7 5.2 -20.3 -1.6Q-18.9 -8.3 -16.1 -14.5Q-13.3 -20.7 -9 -25.7Q-4.8 -30.8 .8 -34Q6.3 -37.3 12.6 -38.5Q18.8 -39.8 25.1 -39.3Q31.4 -38.8 37.2 -37.1Q43 -35.5 48.1 -33.3Q53.2 -31.2 57.6 -29.1Q62 -27 66 -25.3Q69.9 -23.5 73.7 -22.1Q77.5 -20.7 81.2 -19.4Q85 -18.1 88.8 -16.7Q92.6 -15.4 96.6 -13.8Q100.5 -12.2 104.8 -10.4Q109 -8.6 113.6 -6.5Q118.3 -4.4 123.4 -1.7Q128.6 .9 134.1 4.5Q139.5 8 144.9 12.8Q150.2 17.5 154.6 23.6Q159 29.7 161.7 36.8ZM171.6 36.1Q174.5 44 174.9 52.3Q175.2 60.7 172.9 68.6Q170.5 76.6 165.9 83.3Q161.2 90 155.1 95.1Q149 100.2 142.3 103.8Q135.7 107.3 129.2 109.7Q122.8 112.1 116.9 113.8Q111 115.5 105.7 117Q100.4 118.5 95.5 119.8Q90.5 121.2 85.8 122.2Q81 123.3 76.2 123.8Q71.4 124.4 66.7 124.4Q62 124.4 57.3 123.9Q52.7 123.4 48 122.7Q43.4 121.9 38.6 121.1Q33.8 120.3 28.7 119.4Q23.6 118.4 18.2 117.1Q12.9 115.7 7.4 113.5Q1.9 111.3 -3.2 107.9Q-8.4 104.5 -12.7 99.8Q-17.1 95.1 -20.3 89.4Q-23.4 83.6 -25.4 77.2Q-27.4 70.8 -28.4 64.1Q-29.4 57.5 -29.8 50.7Q-30.3 44 -30.4 37.2Q-30.6 30.3 -30.6 23.3Q-30.5 16.2 -29.9 8.9Q-29.3 1.7 -27.6 -5.6Q-26 -12.9 -22.8 -19.5Q-19.7 -26.2 -15 -31.5Q-10.2 -36.9 -4.2 -40.3Q1.9 -43.8 8.6 -45.1Q15.4 -46.4 22.2 -45.9Q28.9 -45.4 35.2 -43.7Q41.4 -42 46.9 -39.8Q52.4 -37.6 57.2 -35.5Q62 -33.4 66.3 -31.6Q70.7 -29.8 74.8 -28.3Q78.9 -26.8 83 -25.4Q87.1 -23.9 91.3 -22.4Q95.4 -20.8 99.7 -19.1Q104 -17.4 108.7 -15.4Q113.3 -13.5 118.4 -11.2Q123.5 -8.9 129.2 -6Q134.9 -3.2 141 .7Q147.1 4.5 153 9.7Q158.9 14.9 163.8 21.6Q168.6 28.3 171.6 36.1ZM181.5 35.4Q184.7 44 185 53.1Q185.3 62.2 182.6 70.8Q179.9 79.4 174.8 86.7Q169.7 93.9 162.9 99.4Q156.2 104.9 149 108.7Q141.7 112.5 134.7 115Q127.6 117.5 121.2 119.3Q114.9 121.1 109.1 122.6Q103.3 124.1 98 125.5Q92.6 126.8 87.4 127.7Q82.3 128.7 77.2 129.2Q72.1 129.7 67 129.7Q62 129.6 57 129.2Q52 128.8 47 128.2Q42 127.6 36.8 127Q31.5 126.4 25.9 125.6Q20.3 124.9 14.3 123.6Q8.3 122.4 2.2 120.1Q-3.9 117.8 -9.6 114.1Q-15.3 110.4 -20.1 105.3Q-24.8 100.1 -28.2 93.8Q-31.7 87.5 -33.7 80.4Q-35.8 73.3 -36.8 66Q-37.8 58.7 -38.1 51.4Q-38.5 44 -38.6 36.6Q-38.7 29.2 -38.5 21.5Q-38.3 13.9 -37.6 6Q-36.8 -1.8 -34.9 -9.6Q-32.9 -17.4 -29.4 -24.5Q-25.9 -31.6 -20.7 -37.2Q-15.5 -42.8 -9 -46.4Q-2.4 -50 4.8 -51.4Q12.1 -52.8 19.3 -52.3Q26.6 -51.8 33.2 -50.1Q39.9 -48.4 45.8 -46.2Q51.7 -44 56.8 -41.9Q62 -39.8 66.7 -38Q71.4 -36.2 75.9 -34.6Q80.4 -33 84.9 -31.4Q89.3 -29.8 93.8 -28.1Q98.3 -26.4 102.9 -24.5Q107.6 -22.6 112.6 -20.4Q117.7 -18.3 123.3 -15.9Q128.9 -13.5 135.1 -10.4Q141.4 -7.3 148.1 -3.2Q154.8 1 161.3 6.6Q167.7 12.3 173 19.6Q178.4 26.8 181.5 35.4ZM191.5 34.7Q194.9 44 195.1 53.8Q195.3 63.7 192.3 72.9Q189.3 82.2 183.7 90Q178 97.8 170.7 103.7Q163.4 109.6 155.5 113.6Q147.7 117.6 140.1 120.3Q132.5 122.9 125.6 124.8Q118.6 126.7 112.4 128.2Q106.2 129.7 100.4 130.9Q94.6 132.2 89.1 133.1Q83.5 134 78.1 134.4Q72.7 134.8 67.3 134.7Q62 134.7 56.7 134.3Q51.4 134 46 133.5Q40.7 133.1 35 132.8Q29.3 132.4 23.1 131.9Q16.9 131.4 10.3 130.3Q3.6 129.2 -3.1 126.8Q-9.9 124.5 -16.1 120.5Q-22.4 116.5 -27.6 110.9Q-32.7 105.3 -36.4 98.3Q-40.1 91.3 -42.2 83.6Q-44.3 75.9 -45.3 67.9Q-46.3 60 -46.6 52Q-46.9 44 -46.8 36Q-46.8 28 -46.5 19.7Q-46.2 11.5 -45.2 3.1Q-44.2 -5.3 -42 -13.6Q-39.8 -21.8 -35.9 -29.3Q-32 -36.8 -26.4 -42.7Q-20.7 -48.6 -13.6 -52.4Q-6.6 -56.1 1.2 -57.6Q8.9 -59 16.6 -58.5Q24.3 -58 31.3 -56.3Q38.4 -54.6 44.7 -52.5Q50.9 -50.3 56.5 -48.3Q62 -46.2 67.1 -44.4Q72.2 -42.6 77 -40.9Q81.9 -39.2 86.7 -37.5Q91.5 -35.8 96.4 -33.9Q101.2 -32 106.2 -29.9Q111.2 -27.8 116.6 -25.6Q122.1 -23.3 128.2 -20.7Q134.3 -18.1 141.1 -14.8Q148 -11.6 155.3 -7.1Q162.6 -2.7 169.6 3.5Q176.7 9.6 182.4 17.5Q188.2 25.4 191.5 34.7ZM201.6 34Q205.1 44 205.2 54.6Q205.4 65.1 202 75.1Q198.7 85 192.5 93.4Q186.4 101.7 178.5 107.9Q170.6 114.2 162.1 118.5Q153.6 122.7 145.4 125.5Q137.3 128.3 129.8 130.2Q122.4 132.2 115.7 133.7Q109 135.1 102.8 136.3Q96.6 137.5 90.7 138.3Q84.7 139.1 79 139.4Q73.3 139.7 67.6 139.6Q62 139.5 56.4 139.3Q50.8 139 45.1 138.8Q39.4 138.6 33.2 138.6Q27 138.5 20.3 138.3Q13.5 138.1 6.2 137.1Q-1.1 136.1 -8.5 133.7Q-16 131.3 -22.8 127Q-29.7 122.8 -35.2 116.6Q-40.8 110.5 -44.7 102.9Q-48.6 95.3 -50.8 86.9Q-53.1 78.5 -54 69.9Q-54.9 61.2 -55.1 52.6Q-55.3 44 -55.2 35.4Q-55 26.7 -54.6 18Q-54.1 9.2 -52.9 .2Q-51.7 -8.7 -49.1 -17.5Q-46.6 -26.2 -42.3 -34.1Q-38 -41.9 -31.8 -48Q-25.7 -54.2 -18.1 -58.1Q-10.6 -62 -2.4 -63.5Q5.8 -65 13.9 -64.5Q22 -64.1 29.5 -62.4Q36.9 -60.8 43.5 -58.7Q50.2 -56.7 56.1 -54.6Q62 -52.6 67.5 -50.8Q72.9 -49.1 78.2 -47.3Q83.4 -45.6 88.6 -43.8Q93.8 -41.9 99 -39.8Q104.1 -37.7 109.5 -35.5Q114.9 -33.2 120.7 -30.7Q126.6 -28.3 133.2 -25.6Q139.8 -22.8 147.2 -19.4Q154.6 -15.9 162.6 -11.1Q170.5 -6.3 178.1 .3Q185.8 6.9 191.9 15.4Q198.1 23.9 201.6 34ZM211.7 33.2Q215.4 44 215.4 55.3Q215.4 66.6 211.7 77.2Q208 87.8 201.3 96.7Q194.6 105.5 186.1 112.2Q177.6 118.8 168.6 123.3Q159.5 127.8 150.8 130.7Q142 133.6 134.1 135.6Q126.1 137.6 118.9 139Q111.7 140.5 105.1 141.6Q98.5 142.7 92.2 143.3Q85.9 144 79.9 144.2Q73.8 144.4 67.9 144.3Q62 144.2 56.1 144.1Q50.3 143.9 44.2 144Q38.1 144.1 31.4 144.4Q24.8 144.7 17.4 144.7Q10 144.8 2 144Q-6 143.2 -14.1 140.8Q-22.2 138.3 -29.6 133.7Q-37.1 129.2 -43.1 122.5Q-49.1 115.8 -53.2 107.6Q-57.4 99.4 -59.6 90.3Q-61.9 81.2 -62.8 71.9Q-63.7 62.5 -63.8 53.3Q-63.9 44 -63.6 34.8Q-63.3 25.5 -62.6 16.2Q-62 6.8 -60.5 -2.7Q-59 -12.1 -56.1 -21.3Q-53.2 -30.5 -48.5 -38.7Q-43.7 -46.8 -37.1 -53.2Q-30.5 -59.6 -22.4 -63.6Q-14.4 -67.5 -5.8 -69.1Q2.9 -70.7 11.4 -70.3Q19.9 -69.9 27.7 -68.4Q35.5 -66.8 42.5 -64.9Q49.4 -62.9 55.7 -61Q62 -59.1 67.9 -57.4Q73.7 -55.6 79.3 -53.9Q85 -52.1 90.5 -50.1Q96.1 -48.1 101.6 -45.8Q107.1 -43.6 112.9 -41.1Q118.6 -38.6 124.9 -36Q131.1 -33.4 138.2 -30.5Q145.3 -27.6 153.4 -24Q161.4 -20.3 170 -15.2Q178.5 -10.1 186.7 -3Q194.9 4.1 201.5 13.3Q208 22.5 211.7 33.2Z"/></symbol>
+  <!-- Arcering voor de schaduwkant van de schijven op het podium (podStack) -->
+  <defs><pattern id="ht" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3.4" stroke="#17191b" stroke-width="2.6"/></pattern></defs>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
@@ -1867,10 +1862,14 @@ const COLORS = ['#c2432b','#1f5868','#b9801a','#5b6ee1','#8a4fa8','#2d7a4d','#d4
   '#e53935','#fb8c00','#fdd835','#c0ca33','#43a047','#00897b','#00acc1','#1e88e5','#3949ab','#8e24aa','#ec407a','#6d4c41','#78909c','#212121','#f5f5f5','#ffe082'];
 // Elke geldige #rrggbb mag (kleurkiezer). Lichte kleuren krijgen een donker icoon, zodat het altijd leesbaar blijft.
 const okColor = (c, fb) => /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : fb;
-const isLight = c => { const n = parseInt(c.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); };
-  return .2126*f(n>>16) + .7152*f((n>>8)&255) + .0722*f(n&255) > .34; };
+const lumOf = c => { const n = parseInt(c.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); };
+  return .2126*f(n>>16) + .7152*f((n>>8)&255) + .0722*f(n&255); };
+const isLight = c => lumOf(c) > .34;
+// De figuren hebben inktlijnen. Op een donkere kleur zie je die niet, dus die gaat met papier erdoor omhoog tot ze leesbaar zijn.
+const inkable = c => { c = okColor(c, '#888888'); const v = i => parseInt(c.slice(i, i + 2), 16), mix = k => '#' + [246, 238, 220].map((p, i) => Math.round(v(1 + i * 2) * (1 - k) + p * k).toString(16).padStart(2, '0')).join('');
+  let k = 0, r = c; while (lumOf(r) < .13 && k < .9) r = mix(k += .04); return r; };
 const lightCls = c => isLight(okColor(c, '#888888')) ? ' light' : '';
-// Avatars: 'letter' is de eerste letter van de naam, xavi en joe zijn foto's, de rest zijn 3D-figuren uit art/avatars.webp.
+// Avatars: 'letter' is de eerste letter van de naam, xavi en joe zijn foto's, de rest zijn gedrukte 3D-figuren uit art/avatars.webp.
 // AV3: de volgorde op dat blad (6 naast elkaar), gelijk aan de volgorde in tools/art3d/models.js.
 const AV3 = ['angler','shroom','wisp','face','snail','apple','ufo','duck','cactus','owl','ghost','robot','skull','toast','octo','onion','gnome','clog','jelly','clops','cloud'];
 const AVATARS = ['letter','angler','shroom','wisp','face','snail','apple','ufo','duck','cactus','owl','ghost','robot','skull','toast','octo','onion','gnome','clog','jelly','clops','cloud','xavi','joe'];
@@ -5747,9 +5746,9 @@ function avaInner(p){
   if (a === 'joe') return `<span class="avPh" style="--c:${p.color}"><img src="${JOE_SRC}" alt=""></span>`;
   if (a === 'xavi') return `<span class="avPh" style="--c:${p.color}"><img src="${XAVI_SRC}" alt=""></span>`;
   if (a === 'letter') return `<b class="avL">${esc(plain(String(p.name||'').trim()[0] || '?').toUpperCase())}</b>`;
-  const i = AV3.indexOf(a); return `<i class="av3" style="background-position:${i % 6 * 20}% ${Math.floor(i / 6) * 100 / 3}%"></i>`;
+  const i = AV3.indexOf(a); return `<i class="av3" style="--fx:${i % 6 * 20}%;--fy:${Math.floor(i / 6) * 100 / 3}%"></i>`;
 }
-function avaHtml(p, size){ return `<span class="avatar ${size||'sm'}${lightCls(p.color)}" style="background:${p.color};--avc:${p.color}">${avaInner(p)}</span>`; }
+function avaHtml(p, size){ const c = inkable(p.color); return `<span class="avatar ${size||'sm'}${lightCls(c)}" style="background:${c};--avc:${c}">${avaInner(p)}</span>`; }
 
 function renderLobby(){
   show('lobby'); renderedRound = null; renderedResult = null; myAnswer = null;
@@ -6814,24 +6813,18 @@ function spotMark(ll){
 // Een stapel van n schijven in de kleur van de speler, op een sokkel met de plek erop (108 breed, 13 per schijf).
 // De blokken op de zijkant liggen per schijf een slag gedraaid (POD_ROT), zo lees je losse schijven. Op de bovenste ligt de wereldkaart.
 const POD_N = 7, POD_OFF = [0, 1.6, -1.2, 1.2, -1.8, .8, -.8], POD_ROT = [8, 27, 1, 19, 33, 12, 24];
-const POD_METAL = [, ['#ffd968', '#6b4300'], ['#dfe5eb', '#3d4852'], ['#e79a63', '#4c230a']];
+const POD_METAL = [, '#f0b429', '#cfd6da', '#d58a55'], PP = '#f6eedc', IK = 'stroke="#17191b" stroke-width="1.8" stroke-linejoin="round"';
 function podStack(color, n, rank){
   const H = 54 + 13 * n, py = H - 41, pt = (cx, cy, rx, ry, a) => { a *= Math.PI / 180; return `${(cx + rx * Math.sin(a)).toFixed(1)} ${(cy + ry * Math.cos(a)).toFixed(1)}`; };
-  const side = (cx, cy, rx, ry, h) => `M${cx - rx} ${cy}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}V${cy + h}A${rx} ${ry} 0 0 1 ${cx - rx} ${cy + h}Z`;
-  const [metal, dark] = POD_METAL[rank], p = side(54, py, 51, 13.5, 26);
-  let s = `<ellipse cx="55" cy="${H - 12}" rx="54" ry="13" fill="#000" fill-opacity=".28"/><path d="${p}" fill="${metal}"/><path d="${p}" fill="url(#pd-side)"/><path d="M3 ${py + 5}A51 13.5 0 0 0 105 ${py + 5}M3 ${py + 22}A51 13.5 0 0 0 105 ${py + 22}" fill="none" stroke="${dark}" stroke-opacity=".28" stroke-width="1.2"/>`
-    + `<ellipse cx="54" cy="${py}" rx="51" ry="13.5" fill="${metal}"/><ellipse cx="54" cy="${py}" rx="51" ry="13.5" fill="url(#pd-top)"/><ellipse cx="55" cy="${py + 1.5}" rx="46" ry="12" fill="#000" fill-opacity=".26"/>`
-    + `<text x="54" y="${py + 34.5}" text-anchor="middle" fill="#fff" fill-opacity=".55">${rank}</text><text x="54" y="${py + 33.5}" text-anchor="middle" fill="${dark}">${rank}</text>`;
+  // Stuk zijkant tussen hoek a en b (-90 is links, 90 is rechts)
+  const side = (cx, cy, rx, ry, h, a = -90, b = 90) => `M${pt(cx, cy, rx, ry, a)}A${rx} ${ry} 0 0 0 ${pt(cx, cy, rx, ry, b)}L${pt(cx, cy + h, rx, ry, b)}A${rx} ${ry} 0 0 1 ${pt(cx, cy + h, rx, ry, a)}Z`;
+  const drum = (cx, cy, rx, ry, h, c, deco, lid) => `<path d="${side(cx, cy, rx, ry, h)}" fill="${c}"/>${deco}<path d="${side(cx, cy, rx, ry, h, 32)}" fill="url(#ht)"/><path d="${side(cx, cy, rx, ry, h)}" fill="none" ${IK}/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" ${IK}/>${lid}`;
+  let s = `<ellipse cx="62" cy="${H - 12}" rx="50" ry="12" fill="url(#ht)"/>` + drum(54, py, 51, 13.5, 26, POD_METAL[rank], '', `<ellipse cx="57" cy="${py + 1.5}" rx="46" ry="11" fill="url(#ht)"/>`) + `<text x="54" y="${py + 34}" text-anchor="middle" fill="#17191b">${rank}</text>`;
   for (let i = 0; i < n; i++){
-    const cx = 54 + POD_OFF[i % 7], cy = py - 13 * (i + 1), d = side(cx, cy, 44, 11.6, 13); let v = '', top = '';
-    for (let a = POD_ROT[i % 7] - 90; a < 270; a += 36){
-      if (a - 6.5 > -90 && a + 6.5 < 90) v += `M${pt(cx, cy, 44, 11.6, a - 6.5)}A44 11.6 0 0 0 ${pt(cx, cy, 44, 11.6, a + 6.5)}L${pt(cx, cy + 13, 44, 11.6, a + 6.5)}A44 11.6 0 0 1 ${pt(cx, cy + 13, 44, 11.6, a - 6.5)}Z`;
-      if (i === n - 1) top += `M${pt(cx, cy, 44, 11.6, a - 6.5)}A44 11.6 0 0 0 ${pt(cx, cy, 44, 11.6, a + 6.5)}L${pt(cx, cy, 38, 10, a + 6.5)}A38 10 0 0 1 ${pt(cx, cy, 38, 10, a - 6.5)}Z`;
-    }
-    s += `<g class="dsc" style="--k:${i}"><path d="${d}" fill="${color}"/><path d="${v}" fill="#fff" fill-opacity=".86"/><path d="${d}" fill="url(#pd-side)"/><path d="M${cx - 44} ${cy + 13}A44 11.6 0 0 0 ${cx + 44} ${cy + 13}" fill="none" stroke="#000" stroke-opacity=".42" stroke-width="1.1"/>`
-      + `<ellipse cx="${cx}" cy="${cy}" rx="44" ry="11.6" fill="${color}"/>`
-      + (i < n - 1 ? '' : `<path d="${top}" fill="#fff" fill-opacity=".86"/><ellipse cx="${cx}" cy="${cy}" rx="37" ry="9.6" fill="#000" fill-opacity=".2"/><use href="#fe-land" transform="translate(${cx - 34} ${cy - 7.6}) scale(.34 .083)" fill="#000" fill-opacity=".3"/><use href="#fe-land" transform="translate(${cx - 34} ${cy - 8.8}) scale(.34 .083)" fill="#fff" fill-opacity=".8"/><ellipse cx="${cx + 1}" cy="${cy + 1.4}" rx="24" ry="6" fill="#000" fill-opacity=".3"/>`)
-      + `<ellipse cx="${cx}" cy="${cy}" rx="44" ry="11.6" fill="url(#pd-top)"/><ellipse cx="${cx}" cy="${cy}" rx="43.4" ry="11.1" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></g>`;
+    const cx = 54 + POD_OFF[i % 7], cy = py - 13 * (i + 1); let v = '';
+    for (let a = POD_ROT[i % 7] - 90; a < 90; a += 36) if (a > -82 && a < 82) v += side(cx, cy, 44, 11.6, 13, a - 7, a + 7);
+    s += `<g class="dsc" style="--k:${i}">` + drum(cx, cy, 44, 11.6, 13, color, `<path d="${v}" fill="${PP}"/>`,
+      i < n - 1 ? '' : `<ellipse cx="${cx}" cy="${cy}" rx="36" ry="9" fill="${PP}" stroke="#17191b" stroke-width="1.2"/><use href="#fe-land" transform="translate(${cx - 34} ${cy - 8.3}) scale(.34 .083)" fill="${color}"/><ellipse cx="${cx + 5}" cy="${cy + 1.5}" rx="24" ry="5.5" fill="url(#ht)"/>`) + '</g>';
   }
   return `<svg class="stk" viewBox="0 0 108 ${H}" aria-hidden="true">${s}</svg>`;
 }
@@ -6839,7 +6832,7 @@ function podStack(color, n, rank){
 function podHtml(p, r, n, rank, d0, colors){
   const a = avKey(p.avatar), fig = AV3.includes(a) ? avaInner(p) : avaHtml(p, 'tok');
   const win = rank === 1 && r.score > 0, cnf = !win ? '' : `<span class="pd-cnf">${Array.from({ length: 22 }, (_, i) => { const u = i / 21 * 2 - 1; return `<i style="--c:${colors[i % colors.length]};--x:${Math.round(u * 150 + (i * 37 % 23) - 11)};--y:${-Math.round(95 - u * u * 70 + (i * 53 % 41))};--a:${200 + i * 67 % 300}"></i>`; }).join('')}</span>`;
-  return `<div class="pod p${rank}" style="--n:${n};--d0:${d0}s"><span class="pd-fig">${fig}${win ? '<i class="c3 pd-crown"></i>' : ''}</span>${podStack(okColor(p.color, '#888888'), n, rank)}<span class="pn">${esc(plain(p.name))}</span><span class="ps" data-to="${r.score}">${r.score}</span>${cnf}</div>`;
+  return `<div class="pod p${rank}" style="--n:${n};--d0:${d0}s;--avc:${inkable(p.color)}"><span class="pd-fig">${fig}${win ? '<i class="c3 pd-crown"></i>' : ''}</span>${podStack(inkable(p.color), n, rank)}<span class="pn">${esc(plain(p.name))}</span><span class="ps" data-to="${r.score}">${r.score}</span>${cnf}</div>`;
 }
 // Punten lopen op terwijl de stapel groeit. Zonder animaties staan ze er meteen.
 function podCount(){
@@ -6861,12 +6854,12 @@ function renderFinal(){
   // Alleen opnieuw opbouwen als er iets veranderde: anders begint de animatie bij elk bericht van de host opnieuw.
   const pod = $('#podium'), psig = JSON.stringify(top.map(r => { const p = P(r.id); return [r.score, p.name, p.color, p.avatar]; }));
   if (renderedResult !== 'final' || pod.dataset.sig !== psig){
-    pod.dataset.sig = psig; pod.style.setProperty('--w', top[0] ? okColor(P(top[0].id).color, '#888888') : 'var(--acc)');
-    const colors = [...new Set([...top.map(r => okColor(P(r.id).color, '#888888')), '#ffc94a', '#ffffff'])];
-    pod.innerHTML = '<svg class="pd-map" aria-hidden="true"><use href="#topo"/></svg>' + order.map((r, i) => r ? podHtml(P(r.id), r, Math.max(1, Math.min(POD_N, Math.round(r.score / podMax * POD_N))), [2, 1, 3][i], [.3, top.length > 1 ? .65 : 0, 0][i], colors) : '<div class="pod"></div>').join('');
+    pod.dataset.sig = psig; pod.style.setProperty('--w', top[0] ? inkable(P(top[0].id).color) : 'var(--acc)');
+    const colors = [...new Set([...top.map(r => inkable(P(r.id).color)), '#f0b429', '#f6eedc'])];
+    pod.innerHTML = order.map((r, i) => r ? podHtml(P(r.id), r, Math.max(1, Math.min(POD_N, Math.round(r.score / podMax * POD_N))), [2, 1, 3][i], [.3, top.length > 1 ? .65 : 0, 0][i], colors) : '<div class="pod"></div>').join('');
     podCount();
   }
-  $('#finBody').innerHTML = F.ranking.map((r, i) => { const p = P(r.id); return `<tr><td><span class="mdl" data-r="${i + 1}">${i + 1}</span></td><td><span class="row">${avaHtml(p, 'mid')}<span class="fnm"><b>${esc(p.name)}</b><span class="fbar"><i style="--c:${p.color};--v:${Math.max(0, Math.min(100, Math.round(r.score / podMax * 100)))}%"></i></span></span></span></td><td class="n">${r.correct}/${S.roundN}</td><td class="n">${r.score}</td></tr>`; }).join('');
+  $('#finBody').innerHTML = F.ranking.map((r, i) => { const p = P(r.id); return `<tr><td><span class="mdl" data-r="${i + 1}">${i + 1}</span></td><td><span class="row">${avaHtml(p, 'mid')}<span class="fnm"><b>${esc(p.name)}</b><span class="fbar"><i style="--c:${inkable(p.color)};--v:${Math.max(0, Math.min(100, Math.round(r.score / podMax * 100)))}%"></i></span></span></span></td><td class="n">${r.correct}/${S.roundN}</td><td class="n">${r.score}</td></tr>`; }).join('');
   // Toernooi: punten per modus, de hoogste per modus in goud.
   const fm = $('#finModes'), modes = S.settings.mode === 'tour' ? TOUR_MODES.filter(m => F.ranking.some(r => r.bm && r.bm[m] != null)) : [];
   fm.hidden = !modes.length;
@@ -6897,7 +6890,8 @@ function renderFinal(){
 
 /* ================= UI EVENTS ================= */
 function renderAvatar(bump){
-  const a = $('#avatar'); a.style.background = me.color; a.style.setProperty('--avc', me.color); a.className = 'avatar' + lightCls(me.color); a.innerHTML = avaInner(me);
+  const a = $('#avatar'), c = inkable(me.color); a.style.background = c; a.style.setProperty('--avc', c); a.className = 'avatar' + lightCls(c); a.innerHTML = avaInner(me);
+  document.documentElement.style.setProperty('--me', c);   // Pinnetje in de balk heeft jouw kleur
   if (bump){ a.classList.add('bump'); setTimeout(()=>a.classList.remove('bump'), 160); }
 }
 // Avatarraster: een keer opbouwen (en bij taalwissel), daarna alleen gerichte updates.
@@ -6909,8 +6903,8 @@ function buildAvatars(){
   g.querySelectorAll('.avPh').forEach(e => e.removeAttribute('style'));   // tint volgt --pc van het raster
   syncAvColor(); syncAvSel();
 }
-function syncAvSw(){ const s = $('#avSw'); s.className = 'avatar sm' + lightCls(me.color); s.style.background = me.color; s.style.setProperty('--avc', me.color); s.innerHTML = avaInner(me); }
-function syncAvColor(){ const g = $('#avatars'); g.style.setProperty('--pc', me.color); g.classList.toggle('light', isLight(me.color)); syncAvSw(); }
+function syncAvSw(){ const s = $('#avSw'), c = inkable(me.color); s.className = 'avatar sm' + lightCls(c); s.style.background = c; s.style.setProperty('--avc', c); s.innerHTML = avaInner(me); }
+function syncAvColor(){ const g = $('#avatars'), c = inkable(me.color); g.style.setProperty('--pc', c); g.classList.toggle('light', isLight(c)); syncAvSw(); }
 function syncAvLetter(){ const b = $('#avatars [data-a=letter]'); if (b) b.innerHTML = avaInner({ ...me, avatar:'letter' }); if (me.avatar === 'letter') syncAvSw(); }
 function syncAvSel(){
   $('#avatars').querySelectorAll('[tabindex="0"],[aria-checked=true]').forEach(b => { b.setAttribute('aria-checked','false'); b.tabIndex = -1; });
@@ -7340,12 +7334,11 @@ function updateChat(){
 }
 // Haalt de bladen voor emotes en kaarten alvast op, anders is de eerste keer even leeg. Een blad dat er al is komt uit de cache.
 function artLoad(){
-  const pin = (getComputedStyle(document.documentElement).getPropertyValue('--pin').match(/art\/[\w-]+\.webp/) || [])[0];
-  for (const f of [pin, 'art/cards.webp', 'art/compass.webp', 'art/coin.webp']) if (f && !artLoad[f]){ artLoad[f] = new Image(); artLoad[f].src = f; }
+  for (const n of ['pin', 'cards', 'compass', 'coin']) for (const f of [`art/${n}.webp`, `art/${n}-m.webp`]) if (!artLoad[f]){ artLoad[f] = new Image(); artLoad[f].src = f; }
 }
 function renderChat(){
   const log = $('#chatLog'); if (!log) return;
-  log.innerHTML = chatLog.length ? chatLog.map(m => `<div class="msg ${m.mine?'me':''}"><small>${m.mine?'':dotHtml({color:m.color})}${m.mine?'':esc(m.name)}</small>${m.emote ? `<p class="emoMsg"><span class="emo">${EMOTES[m.emote]}</span>${esc(t('em_'+m.emote))}</p>` : `<p>${esc(m.text)}</p>`}</div>`).join('') : `<div class="cempty">${t('chatEmpty')}</div>`;
+  log.innerHTML = chatLog.length ? chatLog.map(m => `<div class="msg ${m.mine?'me':''}"><small>${m.mine?'':dotHtml({color:m.color})}${m.mine?'':esc(m.name)}</small>${m.emote ? `<p class="emoMsg"><span class="emo" style="--c:${inkable(m.color)}">${EMOTES[m.emote]}</span>${esc(t('em_'+m.emote))}</p>` : `<p>${esc(m.text)}</p>`}</div>`).join('') : `<div class="cempty">${t('chatEmpty')}</div>`;
   log.scrollTop = log.scrollHeight;
   const b = $('#chatBadge'); b.textContent = unread; b.classList.toggle('on', unread > 0);
 }
@@ -7373,14 +7366,14 @@ $('#chatForm').addEventListener('submit', e => {
 $('#chatIn').addEventListener('keydown', e => e.stopPropagation());
 
 /* ================= EMOTES =================
-   Vijf buien van Pinnetje, een kaartpin als 3D-poppetje. De beelden staan in art/pin-<accent>.webp (tools/art3d), rij voor rij.
+   Vijf buien van Pinnetje, een kaartpin als 3D-poppetje. De beelden staan in art/pin.webp (tools/art3d), rij voor rij.
    r is de rij op het blad, t de duur van een rondje. De animatie staat in de CSS (.guy) en loopt bij .play (popup) of hover (balk). */
 const guy = (r, t) => `<i class="guy" style="--r:${r};--t:${t}s"></i>`;
 const EMOTES = {
   smile: guy(0, 1.1),   // Blij: zwaait en springt
   laugh: guy(1, 1),     // Haha: hand op de buik, tranen van het lachen
   cry:   guy(2, 1.2),   // Snik: fonteinen uit de ogen, een plas onder de voeten
-  angry: guy(3, .9),    // Grr: rood hoofd, stampen en stoom
+  angry: guy(3, .9),    // Grr: stampen en stoom uit zijn oren
   dance: guy(4, 1.3),   // Smooth: zonnebril op, om en om een arm de lucht in
 };
 const EMO_SFX = { smile:[[659,0],[880,100]], laugh:[[784,0],[784,110],[880,220],[784,330]], cry:[[440,0],[392,160],[330,320]], angry:[[147,0],[139,120],[147,240]], dance:[[523,0],[659,140],[784,280],[659,420]] };
@@ -7405,7 +7398,7 @@ function sendEmote(id){
 function showEmote(who, id){
   const layer = $('#emoLayer');
   while (layer.children.length >= 3) layer.firstElementChild.remove();
-  const el = document.createElement('div'); el.className = 'emo-pop'; el.style.setProperty('--c', who.color);
+  const el = document.createElement('div'); el.className = 'emo-pop'; el.style.setProperty('--c', inkable(who.color));
   el.innerHTML = `<div class="emo play">${EMOTES[id]}</div><div class="emo-txt"><span class="emo-who">${avaHtml(who, 'xs')}<b>${esc(who.name)}</b></span><span class="emo-lbl">${esc(t('em_'+id))}</span></div>`;
   layer.appendChild(el);
   (EMO_SFX[id] || []).forEach(([f, d]) => setTimeout(() => beep(f, .09, id === 'angry' ? 'triangle' : 'sine', .07), d));
@@ -7421,13 +7414,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEmoTray
 
 /* ================= SABOTAGE (scherm) =================
    Kaarten, je hand, de uitleg met de speelknop en de meldingen. De regels zelf staan bij de host (SABOTAGE hierboven).
-   Het voorwerp op een kaart bestaat uit losse 3D-plaatjes (art/, gemaakt door tools/art3d). De klassen .sa-* geven plek, diepte en beweging: die loopt bij .play of hover. */
+   Het voorwerp op een kaart bestaat uit losse prenten (art/, gemaakt door tools/art3d). De klassen .sa-* geven plek, diepte en beweging: die loopt bij .play of hover. */
 const SAB_ART = {
-  bo: '<i class="sa-glow"></i><i class="c3 sa-sun"></i><i class="c3 moon sa-moon"></i>',
+  bo: '<i class="c3 sa-sun"></i><i class="c3 moon sa-moon"></i>',
   de: '<i class="cmp sa-cmp g g1"></i><i class="cmp sa-cmp g g2"></i><i class="cmp sa-cmp"></i>',
   pl: '<i class="coin sa-coin c1"></i><i class="coin sa-coin c4"></i><i class="c3 chest sa-chest"></i><i class="coin sa-coin c2"></i><i class="coin sa-coin c3"></i>',
 };
-const sabFace = k => `<span class="sc-bg"><svg aria-hidden="true"><use href="#topo"/></svg></span><span class="art">${SAB_ART[k] || ''}</span><span class="sc-nm">${esc(t('sab_' + k))}</span>`;
+const sabFace = k => `<span class="sc-bg"></span><span class="art">${SAB_ART[k] || ''}</span><span class="sc-nm">${esc(t('sab_' + k))}</span>`;
 // Rug van een kaart: de schijf met de pin. Te zien als een gespeelde kaart binnenkomt en omdraait.
 const SAB_BACK = `<span class="sc-back"><svg viewBox="0 0 64 66" aria-hidden="true" style="color:#fff;--land:#fff3ec;--acc-edge:rgba(0,0,0,.45)"><use href="#logo"/></svg></span>`;
 // Kaart die beweegt kantelt mee met je vinger of muis. Laat je los, dan wiegt hij vanzelf verder.

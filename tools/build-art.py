@@ -4,7 +4,7 @@
     pip install shapely cairosvg
     python3 tools/build-art.py
 
-Schrijft in index.html de symbolen logo, i-ALL/EU/AM/AS/OC/AF, m-shape en m-trace, de vorm #fe-land, de hoogtelijnen #topo
+Schrijft in index.html de symbolen logo, i-ALL/EU/AM/AS/OC/AF, m-shape en m-trace, de vorm #fe-land
 en het tekenwerk van de schijf op het startscherm (tussen <!-- art:edge --> en <!-- /art:edge -->).
 Schrijft in icons/ de app-iconen. Alles is een schijf: land als dikke laag op zee, de zee loopt over de rand.
 """
@@ -216,19 +216,6 @@ def edge():
     <g transform="translate({N(px)} {N(py)})"><g class="ed-drop"><path class="ed-pin" d="{p0}"/><path d="{p1}" fill="#000" fill-opacity=".13"/><circle class="ed-hole" cy="-22" r="4.3"/></g></g>
     '''
 
-def topo():
-    # Hoogtelijnen voor de sabotagekaarten en het podium: ringen die per stap iets van vorm veranderen, dus nooit kruisen
-    out = ''
-    for k in range(1, 17):
-        r, u = 7.2 * k, k / 16; pts = []
-        for i in range(48):
-            a = 2 * math.pi * i / 48
-            m = 1 + (.16 + .06 * u) * math.sin(2 * a + .6 + .7 * u) + .09 * math.sin(3 * a + 2.1 - .8 * u) + .035 * math.sin(5 * a + 1.2 * u)
-            pts.append((62 + r * m * math.cos(a), 44 + r * m * 1.12 * math.sin(a)))
-        mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(pts, pts[1:] + pts[:1])]
-        out += f'M{num(mid[-1][0], 1)} {num(mid[-1][1], 1)}' + ''.join(f'Q{num(p[0], 1)} {num(p[1], 1)} {num(q[0], 1)} {num(q[1], 1)}' for p, q in zip(pts, mid)) + 'Z'
-    return f'<symbol id="topo" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><path d="{out}"/></symbol>'
-
 def fe_land():
     ps = bold(world(90, 15, 158, 'ae'), .011, .0022, .93, .005)
     return f'<path id="fe-land" d="{smooth(ps, lambda x: 100 + 100 * x, lambda y: 100 + 100 * y)}"/>'
@@ -247,7 +234,6 @@ def main():
     put(r'<symbol id="m-shape".*?</symbol>', m_shape())
     put(r'<symbol id="m-trace".*?</symbol>', m_trace())
     put(r'<path id="fe-land"[^>]*/>', fe_land())
-    put(r'<symbol id="topo".*?</symbol>', topo())
     put(r'<!-- art:edge -->.*?<!-- /art:edge -->', '<!-- art:edge -->' + edge() + '<!-- /art:edge -->')
     (ROOT / 'index.html').write_text(html)
 
