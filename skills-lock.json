@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "ui-sound-design": {
+      "commit": "6cb4be41a19a5556ffd94f04e641e18b623ac483",
+      "computedHash": "1bfab6446d0d277aba585282fef697bc56d1ac08d257a427932fb17343b807fc",
+      "installMode": "copy",
+      "skillPath": "skills/ui-sound-design/SKILL.md",
+      "source": "dannyjpwilliams/ui-sound-design-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
