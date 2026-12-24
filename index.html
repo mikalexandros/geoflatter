@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Geoflatter">
 <title>Geoflatter</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lr_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<link rel="preload" href="art/avatars.webp" as="image">
 <link rel="preload" href="data/countries.json" as="fetch" crossorigin>
 <link rel="preload" href="data/countries.geojson" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -81,10 +82,10 @@ h2{font-size:20px;margin:0}
 .edge{flex:none;width:100%;max-width:520px;margin:auto auto 0;--eh:clamp(170px,calc(100vh - 690px),250px);--eh:clamp(170px,calc(100dvh - 690px),250px);height:var(--eh);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 60px),transparent);mask-image:linear-gradient(#000 calc(100% - 60px),transparent)}
 /* Laag scherm: de tekening wordt smaller in plaats van afgesneden, zodat de hele schijf in beeld blijft. */
 .edge svg{display:block;width:min(100%,calc(var(--eh)*2.1));height:auto;margin:0 auto}
-/* Het tekenwerk zelf komt uit tools/build-art.py: land als dikke laag, ijsmuur langs de rand (Antarctica), rots eronder. */
+/* Het tekenwerk zelf komt uit tools/build-art.py: land als dikke laag, een lichte rand waar de zee omkrult, rots eronder. */
 .ed-sea{fill:var(--acc)}.ed-wall,.ed-side{fill:var(--acc-edge)}.ed-land{fill:var(--land)}
 .ed-shelf{fill:none;stroke:color-mix(in srgb,var(--acc) 80%,#fff);stroke-width:7;stroke-linejoin:round}
-.ed-ice{fill:color-mix(in srgb,var(--acc) 5%,#fff)}.ed-ice2{fill:color-mix(in srgb,var(--acc) 26%,#fff)}
+.ed-rim{fill:none;stroke:color-mix(in srgb,var(--acc) 58%,#fff);stroke-width:2.4;stroke-linecap:round}.ed-deep{fill:url(#edDeep)}.ed-d0{stop-color:color-mix(in srgb,var(--acc) 74%,#fff);stop-opacity:.75}.ed-d1{stop-color:var(--acc);stop-opacity:0}
 .ed-rock{fill:color-mix(in srgb,var(--acc-edge) 48%,#0d0a0a)}.ed-rock.two{fill:color-mix(in srgb,var(--acc-edge) 72%,#0d0a0a)}
 .ed-fall{fill:url(#edFade)}
 .ed-wake{fill:none;stroke:color-mix(in srgb,var(--acc) 45%,#fff);stroke-width:1.6;stroke-linecap:round}
@@ -157,11 +158,14 @@ span.pill{cursor:default;box-shadow:var(--shadow)}
 button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 0 0 var(--side)}
 .pill .ic{width:15px;height:15px}
 .iconbtn{width:38px;height:38px;display:inline-grid;place-items:center;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--rs);cursor:pointer;transition:transform .08s,box-shadow .08s,border-color .15s;box-shadow:0 var(--dz) 0 var(--side)}
-.avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;color:#fff;transition:background .2s,transform .2s;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 3px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
+.avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:27px;color:#fff;transition:background .2s,transform .2s;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 3px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
 .avatar.bump{transform:scale(1.12)}
-.avatar .av{width:32px;height:32px;flex:none}
-.avatar.sm .av{width:19px;height:19px}
-.avatar.xs .av{width:16px;height:16px}
+/* 3D-figuren: een blad met plaatjes uit tools/art3d. Het figuur staat op de schijf en steekt er bovenaan net uit. */
+.av3{position:absolute;inset:-8% -3% 2%;background:url(art/avatars.webp) 0 0/600% 400% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.38));pointer-events:none}
+.avatar::before,.avatars button::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.42),rgba(255,255,255,0) 52%),radial-gradient(circle at 50% 108%,rgba(0,0,0,.36),rgba(0,0,0,0) 58%);pointer-events:none}
+/* De letter is een blokletter met diepte in de kleur van de speler. */
+.avL{position:relative;font-weight:400;line-height:1;--ls:color-mix(in srgb,var(--avc,var(--pc,#777)) 45%,#000);text-shadow:.02em .03em 0 var(--ls),.04em .06em 0 var(--ls),.06em .09em 0 var(--ls),.08em .12em 0 var(--ls),.14em .2em .12em rgba(0,0,0,.35)}
+.avatar.mid{width:34px;height:34px;font-size:18px}
 .avatar.sm{width:26px;height:26px;font-size:13px;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
 .avatar.xs{width:22px;height:22px;font-size:11px;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 0 1px color-mix(in srgb,var(--avc,#777) 56%,#000)}
 .avatar,.avatars button{position:relative}
@@ -179,7 +183,10 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .avatars button:active{transform:scale(.92)}
 .avatars button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .avatars button>*{pointer-events:none}
-.avatars button .av{width:62%;height:62%;flex:none}
+.avatars button{font-size:26px}
+.avatars button .av3{inset:-9% -4% 1%;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.avatars button[aria-checked=true] .av3{transform:scale(1.12) translateY(-3%)}
+@media (hover:hover){.avatars button:hover .av3{transform:scale(1.14) translateY(-4%) rotate(-4deg)}}
 .avatars .avPh{--c:var(--pc)}
 .nameRow{display:flex;gap:12px;align-items:center}
 .colors{display:flex;gap:8px;flex-wrap:wrap}
@@ -196,7 +203,6 @@ button.pill:active,.iconbtn:active{transform:translateY(var(--dz));box-shadow:0 
 .ddp[hidden]{display:none}
 .pick{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:14px}
 .pick input{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:5px;background:none;cursor:pointer}
-.light .av{filter:invert(1) hue-rotate(180deg)}
 .avatar.light,.avatars.light button{color:#15151f}
 #codeIn{letter-spacing:.2em;text-align:center}
 #joinBtn{flex:none;min-width:104px}
@@ -486,7 +492,6 @@ details.card[open]>summary::after{content:'\2212'}
 .fx-pl .tag svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5}
 .fx-pl.win .tag{background:#2a8048}
 .fx-pl .avatar{width:38px;height:38px;font-size:17px}
-.fx-pl .avatar .av{width:26px;height:26px}
 .fx-pl.lose .tag{background:#c0322b}
 .fx-pl.win .avatar{animation:fxPop .45s ease-out}
 /* Intro: bliksem en titel slaan in over bewegende snelheidsstrepen. */
@@ -822,15 +827,45 @@ td .ic.pen{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 /* final */
 #final h1{text-align:center;margin-top:4px}
 /* Podium: per speler een stapel schijven in zijn kleur, de avatar staat erop. De schijven vallen een voor een. */
-.podium{display:flex;align-items:flex-end;gap:10px;min-height:150px}
-.pod{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.pod .stk{display:block;width:100%;max-width:124px;height:auto;overflow:visible}
-.pod .stk text{font-family:var(--display);font-size:25px}
-.pod .dsc,.pod .avatar{animation:dscDrop .42s cubic-bezier(.3,1.35,.5,1) backwards}
-.pod .avatar{position:relative;z-index:1;margin:2px 0 -6px;animation-delay:calc(var(--n,1)*80ms + 120ms)}
-@keyframes dscDrop{from{transform:translateY(-46px);opacity:0}}
-.pod .pn{font-size:15px;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
-.pod .ps{font-size:14px;color:var(--mute)}
+/* Podium: elke speler staat als 3D-figuur op zijn eigen stapel schijven, op een sokkel van goud, zilver of brons.
+   Volgorde: derde, tweede, eerste (--d0). De schijven vallen een voor een, dan het figuur, bij de winnaar daarna de kroon en het papier. */
+.podium{position:relative;display:flex;align-items:flex-end;gap:4px;padding:44px 8px 12px;border-radius:14px;overflow:hidden;isolation:isolate;background:radial-gradient(75% 62% at 50% 34%,color-mix(in srgb,var(--w,var(--acc)) 34%,transparent),transparent),var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
+.podium>.pd-map{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;fill:none;stroke:color-mix(in srgb,var(--ink) 9%,transparent);stroke-width:.5}
+.pod{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pod.p1{flex-grow:1.16}
+.pd-fig{position:relative;z-index:1;width:min(84%,96px);aspect-ratio:1;margin-bottom:-10%;transform-origin:50% 100%;animation:pdFig .62s calc(var(--d0) + var(--n)*70ms + .16s) cubic-bezier(.3,.9,.4,1) backwards}
+.p1 .pd-fig{width:min(88%,118px)}
+.pd-fig .av3{inset:0;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+/* Letter en foto: een munt die rechtop op de stapel staat */
+.pd-fig .avatar{position:absolute;left:14%;bottom:3%;width:72%;height:72%;font-size:38px;box-shadow:0 0 0 3px color-mix(in srgb,var(--avc) 62%,#fff),3px 2px 0 3px color-mix(in srgb,var(--avc) 50%,#000),5px 3px 0 3px color-mix(in srgb,var(--avc) 40%,#000),5px 9px 10px rgba(0,0,0,.4)}
+.p1 .pd-fig .avatar{font-size:48px}
+.pd-crown{--i:4;z-index:2;left:26%;top:-23%;width:48%;rotate:7deg;filter:drop-shadow(0 3px 2px rgba(0,0,0,.32));animation:pdCrown .6s calc(var(--d0) + var(--n)*70ms + .62s) cubic-bezier(.3,1.5,.5,1) backwards}
+.pd-fig:has(.avatar) .pd-crown{top:-14%}
+.pod .stk{display:block;width:100%;max-width:138px;height:auto;overflow:visible}
+.pod .stk text{font-family:var(--display);font-size:23px}
+.pod .dsc{animation:dscDrop .4s cubic-bezier(.3,1.35,.5,1) backwards;animation-delay:calc(var(--d0) + var(--k)*70ms)}
+@keyframes dscDrop{from{transform:translateY(-60px);opacity:0}}
+@keyframes pdFig{0%{transform:translateY(-90px);opacity:0}45%{transform:none;opacity:1}58%{transform:scale(1.14,.82)}76%{transform:scale(.95,1.07)}100%{transform:none}}
+@keyframes pdCrown{from{transform:translateY(-70px) rotate(-50deg);opacity:0}}
+.pod .pn{margin-top:7px;font-size:15px;line-height:21px;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.p1 .pn{font-size:18px}
+.pod .ps{font-size:21px;line-height:30px;color:var(--ink);font-variant-numeric:tabular-nums}
+.p1 .ps{font-size:27px;color:var(--gold)}
+.pd-cnf{position:absolute;left:50%;top:22%;z-index:3;pointer-events:none}
+.pd-cnf i{position:absolute;width:7px;height:11px;border-radius:1.5px;background:var(--c);opacity:0;animation:pdCnf 1.9s calc(var(--d0) + var(--n)*70ms + .7s) cubic-bezier(.15,.7,.4,1) both}
+@keyframes pdCnf{0%{transform:none;opacity:0}6%{opacity:1}45%{transform:translate(calc(var(--x)*1px),calc(var(--y)*1px)) rotate3d(1,.4,.2,calc(var(--a)*1deg));opacity:1}100%{transform:translate(calc(var(--x)*1.25px),calc(var(--y)*1px + 170px)) rotate3d(1,.4,.2,calc(var(--a)*2.6deg));opacity:0}}
+/* Eindstand: medaille voor de eerste drie, en een balk naar verhouding van de punten */
+.mdl{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-family:var(--display);font-size:14px;line-height:1;color:var(--mute)}
+.mdl[data-r="1"]{--m1:#ffe07a;--m2:#e39a10;--m0:#5e3a00}.mdl[data-r="2"]{--m1:#f4f7fa;--m2:#9eaab6;--m0:#38424c}.mdl[data-r="3"]{--m1:#f6b88a;--m2:#b8662f;--m0:#4c230a}
+.mdl:is([data-r="1"],[data-r="2"],[data-r="3"]){color:var(--m0);background:linear-gradient(140deg,var(--m1),var(--m2));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),0 2px 0 color-mix(in srgb,var(--m2) 60%,#000)}
+#finBody td{padding:9px 4px}#finBody td:first-child{width:34px}
+#finBody .row{display:flex;align-items:center;gap:10px}
+#finBody td:nth-child(2){width:99%;max-width:0}
+.fnm{flex:1;min-width:0;font-weight:700}.fnm>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbar{display:block;height:6px;margin-top:5px;border-radius:3px;background:var(--card2);overflow:hidden}
+.fbar i{display:block;width:var(--v);height:100%;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.32),rgba(0,0,0,.16)),var(--c);transform-origin:0 50%;animation:fbar .9s .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes fbar{from{transform:scaleX(0)}}
+#finBody td.n:last-child{font-family:var(--display);font-size:18px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px;display:flex;flex-direction:column;gap:3px;min-width:0;box-shadow:var(--shadow)}
 .stat small{color:var(--mute);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
@@ -920,31 +955,25 @@ body[data-screen=game] #chat{top:calc(max(10px,env(safe-area-inset-top)) + 62px)
 #chatForm .btn{padding:0 14px;flex:none}
 /* Emotes: ronde kaartstickers in vlakke tinten. Kleuren komen uit het thema, dus ze werken licht en donker. */
 .emo{display:block;flex:none}
-.emo svg{display:block;width:100%;height:100%;overflow:visible}
-.em-disc{fill:var(--card2);stroke:var(--line);stroke-width:1.5}
-.em-acc{fill:var(--acc)}.em-blue{fill:var(--delft)}.em-sea{fill:var(--sea)}.em-gold{fill:var(--gold)}.em-ink{fill:var(--ink)}.em-card{fill:var(--card)}.em-ok{fill:var(--ok)}
-.em-glass{fill:color-mix(in srgb,var(--sea) 24%,var(--card))}
-.em-ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.em-ln.b{stroke:var(--delft)}.em-ln.s{stroke:var(--sea)}.em-ln.g{stroke:var(--gold)}.em-ln.a{stroke:var(--acc)}.em-ln.k{stroke:var(--ink)}.em-ln.c{stroke:var(--card)}
-.em-fb{transform-box:fill-box;transform-origin:center}
-.em-fb.bot{transform-origin:50% 100%}
 #emoBtn .ic{width:22px;height:22px}
 #emoTray{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px);z-index:1650;display:none;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up)}
 #emoTray.on{display:flex;animation:slide .18s ease}
-body[data-screen=game] #emoTray{top:calc(max(10px,env(safe-area-inset-top)) + 62px + 50px);bottom:auto;left:max(10px,env(safe-area-inset-left))}
-.emob{width:52px;height:52px;padding:3px;border:0;border-radius:var(--r);background:none;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .15s,opacity .15s}
+body[data-screen=game] #emoTray{top:calc(max(10px,env(safe-area-inset-top)) + 120px);bottom:auto;left:max(10px,env(safe-area-inset-left))}
+.emob{width:58px;height:58px;padding:0;border:0;border-radius:var(--r);background:none;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .15s,opacity .15s}
 .emob .emo{width:100%;height:100%}
 .emob:hover{background:var(--card2)}
 .emob:active{transform:scale(.86)}
 .emob.cool{opacity:.35;pointer-events:none}
 .emostrip{display:flex;justify-content:space-between;padding:4px 8px;border-top:1px solid var(--line)}
-.emostrip .emob{width:46px;height:46px}
+.emostrip .emob{width:52px;height:52px}
 .msg p.emoMsg{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;font-weight:700}
-.msg p.emoMsg .emo{width:34px;height:34px}
-#emoLayer{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);z-index:1700;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 116px);pointer-events:none}
-.emo-pop{display:flex;align-items:center;gap:10px;max-width:100%;padding:6px 16px 6px 8px;background:var(--glass);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.msg p.emoMsg .emo{width:46px;height:46px;margin:-6px 0 -4px}
+#emoLayer{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 84px);transform:translateX(-50%);z-index:1700;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 116px);pointer-events:none}
+.emo-pop{display:flex;align-items:center;gap:10px;max-width:100%;margin-top:18px;padding:4px 18px 4px 8px;background:var(--glass);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
 .emo-pop.out{animation:emOut .25s ease forwards}
-.emo-pop .emo{width:clamp(48px,14vw,58px);height:clamp(48px,14vw,58px)}
+.emo-pop .emo{position:relative;width:clamp(84px,25vw,104px);height:clamp(84px,25vw,104px);margin:-26px -4px -4px -8px}
+.emo-pop .emo::before{content:'';position:absolute;left:24%;right:24%;bottom:1%;height:11%;border-radius:50%;background:rgba(0,0,0,.34);filter:blur(3px)}
+.emo-pop .guy{position:relative}
 .emo-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .emo-who{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute);min-width:0}
 .emo-who b{font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -952,137 +981,91 @@ body[data-screen=game] #emoTray{top:calc(max(10px,env(safe-area-inset-top)) + 62
 body[data-screen=game] #emoLayer{left:max(10px,env(safe-area-inset-left));transform:none;align-items:flex-start;top:calc(max(10px,env(safe-area-inset-top)) + 192px);max-width:calc(100vw - 84px)}
 @keyframes emIn{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
 @keyframes emOut{to{opacity:0;transform:translateY(-8px) scale(.92)}}
-/* Pinnetje: één figuurtje in vijf buien. Stilstaand is het een pose. Bij .play (popup) of hover (balk) speelt hij kort en komt hij weer tot rust.
-   Draaipunten staan in de maten van de tekening (64x64): heupen, schouders en de punt van de pin. */
-.pc{transform-origin:32px 54px}
-.pc .em-ln{stroke-width:2.5}
-.pc .em-ln.pc-hand{stroke-width:4.8}.pc .em-ln.pc-foot{stroke-width:3.4}.pc .em-ln.pc-f{stroke-width:2.2}
-.pc-top{transform-origin:32px 44px}
-.pc-leg.l{transform-origin:29.5px 38px}.pc-leg.r{transform-origin:34.5px 38px}
-.pc-arm.l{transform-origin:23px 28px}.pc-arm.r{transform-origin:41px 28px}
-.pc-shade{fill:#16181b}.pc-shade.ln{fill:none;stroke:#16181b;stroke-width:1.6;stroke-linecap:round}
-.pc-glint{fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;opacity:.55}
-.pc-red{fill:var(--bad);opacity:0}
-.pc-bam{opacity:0}
-.pc-tear{stroke-width:2.6;stroke-dasharray:5 4.5}
-.pc-laugh .pc-top{transform:rotate(-7deg)}
-/* Blij: een sprongetje en een zwaai */
-:is(.emo.play,.emob:hover) .pc-smile{animation:pcHop 1.5s cubic-bezier(.3,0,.3,1)}
-:is(.emo.play,.emob:hover) .pc-smile .pc-arm.r{animation:pcWave .5s ease-in-out 3}
-:is(.emo.play,.emob:hover) .pc-spark{animation:emTwinkle .75s ease-in-out 2}
-:is(.emo.play,.emob:hover) .pc-spark.two{animation-delay:.3s}
-@keyframes pcHop{0%,100%{transform:none}12%{transform:scale(1.07,.9)}30%{transform:translateY(-7px) scale(.96,1.05)}48%{transform:scale(1.05,.93)}63%{transform:translateY(-4px)}80%{transform:scale(1.02,.98)}}
-@keyframes pcWave{0%,100%{transform:none}50%{transform:rotate(24deg)}}
-/* Haha: hij schudt van het lachen */
-:is(.emo.play,.emob:hover) .pc-laugh .pc-top{animation:pcHaha .24s ease-in-out 7}
-:is(.emo.play,.emob:hover) .pc-laugh .pc-arm.r{animation:pcFlap .24s ease-in-out 7}
-:is(.emo.play,.emob:hover) .pc-ha{animation:pcHa .48s ease-in-out 4}
-:is(.emo.play,.emob:hover) .pc-joy{animation:pcSquirt .84s ease-out 2}
-@keyframes pcHaha{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-10deg) translateY(-2.6px)}}
-@keyframes pcFlap{50%{transform:rotate(-14deg)}}
-@keyframes pcHa{50%{opacity:.15;transform:scale(.7)}}
-@keyframes pcSquirt{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
-/* Snik: tranen met tuiten en een plas die groeit */
-:is(.emo.play,.emob:hover) .pc-cry .pc-top{animation:pcSob .5s ease-in-out 4}
-:is(.emo.play,.emob:hover) .pc-tear{animation:pcFlow .42s linear 5}
-:is(.emo.play,.emob:hover) .pc-puddle{animation:pcPuddle 2.1s ease-out}
-@keyframes pcSob{0%,100%{transform:none}30%{transform:translateY(-1.8px) scale(.99,1.03)}62%{transform:translateY(.6px) scale(1.03,.96)}}
-@keyframes pcFlow{to{stroke-dashoffset:-9.5}}
-@keyframes pcPuddle{from{transform:scale(.3,.5)}to{transform:none}}
-/* Grr: rood aanlopen, stampen en stoom */
-:is(.emo.play,.emob:hover) .pc-angry .pc-top{animation:pcRage .12s linear 14}
-:is(.emo.play,.emob:hover) .pc-angry .pc-leg.r{animation:pcStomp .56s cubic-bezier(.5,0,.9,.4) 3}
-:is(.emo.play,.emob:hover) .pc-red{animation:pcFlush 1.7s ease-out both}
-:is(.emo.play,.emob:hover) .pc-steam{animation:pcSteam .56s ease-out 3}
-:is(.emo.play,.emob:hover) .pc-bam{animation:pcBam .56s steps(1) 3}
-@keyframes pcRage{25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
-@keyframes pcStomp{0%,100%{transform:none}45%{transform:rotate(-30deg)}}
-@keyframes pcFlush{0%{opacity:0}30%,100%{opacity:.9}}
-@keyframes pcSteam{0%{transform:translateY(4px);opacity:0}40%{opacity:1}100%{transform:translateY(-5px);opacity:0}}
-@keyframes pcBam{0%{opacity:1}28%{opacity:0}}
-/* Smooth: glijden, wiegen en een golf door de armen */
-:is(.emo.play,.emob:hover) .pc-dance{animation:pcSlide 2.4s cubic-bezier(.45,0,.55,1)}
-:is(.emo.play,.emob:hover) .pc-dance .pc-top{animation:pcGroove 2.4s cubic-bezier(.45,0,.55,1)}
-:is(.emo.play,.emob:hover) .pc-dance .pc-arm{animation:pcArm 1.2s ease-in-out 2}
-:is(.emo.play,.emob:hover) .pc-dance .pc-leg.l{animation:pcLegL 2.4s ease-in-out}
-:is(.emo.play,.emob:hover) .pc-dance .pc-leg.r{animation:pcLegR 2.4s ease-in-out}
-:is(.emo.play,.emob:hover) .pc-note{animation:pcNote 1.2s ease-out 2}
-:is(.emo.play,.emob:hover) .pc-note.two{animation-delay:.5s}
-@keyframes pcSlide{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@keyframes pcGroove{0%,50%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
-@keyframes pcArm{0%,100%{transform:none}50%{transform:rotate(-62deg)}}
-@keyframes pcLegL{0%,100%{transform:none}25%{transform:rotate(14deg)}75%{transform:rotate(-6deg)}}
-@keyframes pcLegR{0%,100%{transform:none}25%{transform:rotate(6deg)}75%{transform:rotate(-14deg)}}
-@keyframes pcNote{0%{transform:translateY(5px);opacity:0}30%{opacity:1}100%{transform:translateY(-6px) rotate(12deg);opacity:0}}
+/* Pinnetje: een kaartpin als 3D-poppetje, zijn gezicht zit in het witte rondje. Elke bui is een rij van 16 beelden op het blad (--pin, volgt de accentkleur).
+   Beeld 1 is een pose, bij .play (popup) of hover (balk) loopt de rij. Gemaakt door tools/art3d. */
+:root{--pin:url(art/pin-orange.webp)}[data-acc=blue]{--pin:url(art/pin-blue.webp)}[data-acc=green]{--pin:url(art/pin-green.webp)}[data-acc=purple]{--pin:url(art/pin-purple.webp)}
+.guy{display:block;width:100%;height:100%;background:var(--pin) 0 calc(var(--r)*25%)/1600% 500% no-repeat}
+:is(.emo.play,.emob:hover,.emob:focus-visible) .guy{animation:guy var(--t) steps(16) infinite}
+@keyframes guy{to{background-position-x:106.6667%}}
 @keyframes emTwinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
-/* Sabotage: kaarten met eigen kleuren per soort (--k1 kaart, --k2 lucht in het venster, --k0 zijkant, --ka accent), los van het thema.
-   Een kaart is een plak zoals de knoppen: vlakke kleur met een zijkant eronder. In het venster staat de schijf, en wat de kaart ermee doet.
-   De rand zegt welke variant het is: gewoon (willekeurig), zilver (kies), goud met een glans (iedereen). */
-[data-k=bo]{--k1:#121117;--k2:#2b2838;--k0:#000;--ka:#f6c453}
-[data-k=de]{--k1:#4b2276;--k2:#7a37a0;--k0:#2d1248;--ka:#ffb8e2}
-[data-k=pl]{--k1:#14366b;--k2:#2f6fc4;--k0:#0b2148;--ka:#ffd257}
-.sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:104px;aspect-ratio:5/7;padding:5px 5px 8px;border:0;border-radius:9px;color:#fff;font:inherit;text-align:center;
-  background:var(--k1);box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.28)),0 3px 0 var(--k0,#000);overflow:hidden;isolation:isolate}
-.sc[data-v=c]{--edge:#dfe5ee}
-.sc[data-v=a]{--edge:#f6c453}
-.sc .art{display:block;width:100%;flex:1;min-height:0;border-radius:5px;background:var(--k2)}
-.sc-nm{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:15px;line-height:1}
-.sc-v{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--k1);color:var(--edge,#fff);box-shadow:0 0 0 1.5px var(--edge,rgba(255,255,255,.28))}
-.sc-v svg{width:13px;height:13px;fill:currentColor;stroke:none}
-.sc[data-v=a]::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%);transform:translateX(-130%);animation:scShine 3.6s ease-in-out infinite;pointer-events:none}
-@keyframes scShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-/* Tekeningen op de kaarten. Stilstaand is het een plaatje dat klopt, bij .play of hover gaat alles lopen.
-   Overal: het water loopt van de rand van de schijf (.sa-run). Blackout: de maan schuift voor de zon, de lichtkegel dooft, de schijf wordt donker en de sterren komen op.
-   Delusion: de spiraal draait, de pin springt van het kruis naar een verkeerde plek en er zweeft een tweede schijf. Plunder: het kaperschip deint, de munten vliegen uit de kist aan boord. */
-.sa-moon{transform:translate(-6px,-2px)}
-.sa-shade{opacity:.3}
-.sa-spin{transform-origin:32px 32px}
-.sa-st path,.sa-tw{transform-box:fill-box;transform-origin:center}
-.sa-ghost{transform:translate(4px,-4px);opacity:.75}
-.sa-ship{transform-box:fill-box;transform-origin:50% 100%}
-.sa-flag{transform-box:fill-box;transform-origin:0 50%}
-.sa-coin.c1{transform:translate(5px,-9px)}.sa-coin.c2{transform:translate(13px,-13px)}.sa-coin.c3{transform:translate(21px,-9px)}
-:is(.sc.play,.sc:hover) .sa-run{animation:saRun .7s linear infinite}
-:is(.sc.play,.sc:hover) .sa-wave{animation:saRun .9s linear infinite reverse}
-:is(.sc.play,.sc:hover) .sa-moon{animation:saMoon 3s cubic-bezier(.4,0,.2,1) infinite alternate}
-:is(.sc.play,.sc:hover) :is(.sa-rays,.sa-cone){animation:saDim 3s cubic-bezier(.4,0,.2,1) infinite alternate}
-:is(.sc.play,.sc:hover) .sa-shade{animation:saShade 3s cubic-bezier(.4,0,.2,1) infinite alternate}
-:is(.sc.play,.sc:hover) :is(.sa-st path,.sa-tw){animation:emTwinkle 1.4s ease-in-out infinite}
-:is(.sc.play,.sc:hover) :is(.sa-st path:nth-child(2),.sa-tw.two){animation-delay:.5s}
-:is(.sc.play,.sc:hover) .sa-st path:nth-child(3){animation-delay:.9s}
-:is(.sc.play,.sc:hover) .sa-spin{animation:sp 3.2s linear infinite}
-:is(.sc.play,.sc:hover) .sa-ghost{animation:saGhost 2.4s ease-in-out infinite alternate}
-:is(.sc.play,.sc:hover) .sa-hop{animation:saHop 2.8s cubic-bezier(.3,0,.3,1) infinite}
-:is(.sc.play,.sc:hover) .sa-ship{animation:edBob 1.5s ease-in-out infinite alternate}
-:is(.sc.play,.sc:hover) .sa-flag{animation:saFlag .45s ease-in-out infinite alternate}
-:is(.sc.play,.sc:hover) .sa-coin{animation:saCoin 1.5s linear infinite}
-:is(.sc.play,.sc:hover) .sa-coin.c2{animation-delay:-.5s}
-:is(.sc.play,.sc:hover) .sa-coin.c3{animation-delay:-1s}
-@keyframes saRun{to{stroke-dashoffset:-9}}
-@keyframes saMoon{0%{transform:translate(-27px,-7px)}60%,100%{transform:none}}
-@keyframes saDim{0%,25%{opacity:1}60%,100%{opacity:.1}}
-@keyframes saShade{0%,25%{opacity:0}60%,100%{opacity:.62}}
-@keyframes saGhost{from{transform:translate(-5px,-2px);opacity:.3}to{transform:translate(6px,-6px);opacity:.9}}
-@keyframes saHop{0%,36%{transform:none}45%{transform:translate(9px,-10px)}54%,88%{transform:translate(18px,1px)}95%{transform:translate(9px,-8px)}100%{transform:none}}
-@keyframes saFlag{from{transform:skewY(-8deg)}to{transform:skewY(10deg) scaleX(.8)}}
-@keyframes saCoin{0%{transform:none;opacity:0}12%{opacity:1}25%{transform:translate(6px,-10px)}50%{transform:translate(13px,-13px)}75%{transform:translate(20px,-9px)}88%{opacity:1}100%{transform:translate(26px,0);opacity:0}}
+/* Sabotage: elke soort is een stuk gekleurd karton (--k1) met hoogtelijnen (--k2), een dikke zijkant (--k0), tekst in --kt en een accent (--ka), los van het thema.
+   Op het karton staat een 3D-voorwerp dat over de rand steekt. --mx en --my (-1 tot 1) kantelen de kaart: vanzelf bij .play, of mee met je vinger of muis (zie sabTilt).
+   Alles volgt die twee getallen: de kaart draait, de lagen schuiven op hun diepte (--z), de glans loopt mee. */
+@property --mx{syntax:'<number>';inherits:true;initial-value:0}
+@property --my{syntax:'<number>';inherits:true;initial-value:0}
+[data-k=bo]{--k1:#1d1f2b;--k2:#343849;--k0:#08090d;--kt:#fff3d6;--ka:#ffc23d}
+[data-k=de]{--k1:#ff86ad;--k2:#ef6594;--k0:#a83560;--kt:#3d0a24;--ka:#3d0a24}
+[data-k=pl]{--k1:#0f8a80;--k2:#27a79b;--k0:#06463f;--kt:#fff6dc;--ka:#ffd257}
+.sc{position:relative;display:block;flex:none;width:104px;aspect-ratio:5/7;padding:0;border:0;border-radius:11px;background:none;color:var(--kt);font:inherit;text-align:left;container-type:inline-size;touch-action:manipulation;
+  transform:perspective(420px) rotateX(calc(var(--my)*-13deg)) rotateY(calc(var(--mx)*17deg));transition:--mx .25s ease-out,--my .25s ease-out;
+  box-shadow:calc(var(--mx)*-1.5px) 1.5px 0 var(--k0),calc(var(--mx)*-3px) 4px 0 var(--k0),calc(var(--mx)*-9px) calc(12px - var(--my)*5px) 16px -5px rgba(0,0,0,.45)}
+.sc.play{animation:scSway 6s ease-in-out infinite}
+.sc.play.tilt{animation:none}
+@keyframes scSway{0%,100%{--mx:-.75;--my:.35}30%{--mx:.2;--my:-.5}55%{--mx:.8;--my:.1}80%{--mx:-.1;--my:.6}}
+.sc[data-v=c]{--edge:#e6ebf2}
+.sc[data-v=a]{--edge:#ffcf4d}
+.sc-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--k1)}
+.sc-bg svg{position:absolute;inset:-6%;width:112%;height:112%;fill:none;stroke:var(--k2);stroke-width:1.15;translate:calc(var(--mx)*-3px) calc(var(--my)*-3px)}
+/* Rand: gewoon is een dun lichtlijntje, zilver is kies, goud is iedereen */
+.sc-bg::before{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.12)}
+.sc[data-v=c] .sc-bg::before,.sc[data-v=a] .sc-bg::before{box-shadow:inset 0 0 0 max(1.5px,2.6cqw) var(--edge),inset 0 0 0 max(2px,3.6cqw) rgba(0,0,0,.18)}
+/* Licht dat over het karton schuift. Bij goud is het folie. */
+.sc-bg::after{content:'';position:absolute;inset:-30% -60%;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%);translate:calc(var(--mx)*46%) 0}
+.sc[data-v=a] .sc-bg::after{background:linear-gradient(112deg,transparent 22%,rgba(255,214,102,.5) 34%,rgba(255,140,170,.34) 42%,rgba(255,255,255,.62) 50%,rgba(120,225,255,.34) 58%,rgba(255,214,102,.5) 66%,transparent 78%);mix-blend-mode:soft-light}
+.sc-nm{position:absolute;left:0;right:0;bottom:6.5cqw;z-index:2;text-align:center;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:16.4cqw;line-height:1;translate:calc(var(--mx)*1.5px) calc(var(--my)*1.5px)}
+.sc-v{position:absolute;top:6cqw;left:6cqw;z-index:3;width:22cqw;height:22cqw;border-radius:50%;display:grid;place-items:center;background:var(--edge,var(--kt));color:var(--k1);box-shadow:0 1.5px 0 rgba(0,0,0,.4);translate:calc(var(--mx)*2px) calc(var(--my)*2px)}
+.sc[data-k=de] .sc-v,.sc[data-k=pl][data-v] .sc-v{color:var(--k0)}.sc[data-k=de]:not([data-v=c]):not([data-v=a]) .sc-v{color:var(--k1)}
+.sc-v svg{width:62%;height:62%;fill:currentColor;stroke:none}
+/* Het voorwerp. Elke laag is een plaatje uit art/ (tools/art3d), maten in procenten van de kaartbreedte. */
+.sc .art{position:absolute;inset:0;pointer-events:none}
+.c3{position:absolute;display:block;aspect-ratio:1;background:url(art/cards.webp) calc(var(--i)*20%) 0/600% 100% no-repeat;translate:calc(var(--mx)*var(--z,0)*1px) calc(var(--my)*var(--z,0)*1px)}
+.c3.moon,.c3.chest,.cmp{filter:drop-shadow(0 .04em .03em rgba(0,0,0,.35)) drop-shadow(0 5cqw 4cqw rgba(0,0,0,.36))}
+.coin{position:absolute;display:block;aspect-ratio:1;background:url(art/coin.webp) 0 0/800% 100% no-repeat}
+.cmp{position:absolute;display:block;aspect-ratio:1;background:url(art/compass.webp) 0 0/400% 400% no-repeat;translate:calc(var(--mx)*var(--z,0)*1px) calc(var(--my)*var(--z,0)*1px)}
+/* Blackout: de maan schuift voor de zon, alleen de stralen steken er nog omheen */
+.sa-glow{position:absolute;left:-10%;top:-6%;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,176,46,.62),rgba(255,120,40,.2) 55%,transparent)}
+.sa-sun{--i:0;--z:3;left:-1%;top:1%;width:102%}
+.sa-moon{--i:1;--z:9;left:13%;top:15.5%;width:68%}
+/* Delusion: het kompas slaat op hol, je ziet het dubbel */
+.sa-cmp{--z:7;left:-1%;top:-5%;width:102%}
+.sa-cmp.g{opacity:.34;filter:none}.sa-cmp.g1{--z:-9;left:-11%;top:1%}.sa-cmp.g2{--z:16;left:9%;top:-8%;opacity:.26}
+/* Plunder: de kist gaat open en de munten vliegen eruit */
+.sa-chest{--i:2;--z:6;left:-2%;bottom:22cqw;width:104%}
+.sa-coin{width:23%;left:calc(50% + var(--x)*1cqw);top:calc(28% + var(--y)*1cqw)}
+.sa-coin.c1{--x:-44;--y:-16;--d:0s}.sa-coin.c2{--x:4;--y:-34;--d:-.5s}.sa-coin.c3{--x:28;--y:-18;--d:-1s;width:18%}.sa-coin.c4{--x:-20;--y:-42;--d:-1.5s;width:16%}
+:is(.sc.play,.sc:hover) .sa-moon{animation:saMoon 5s cubic-bezier(.5,0,.2,1) infinite}
+:is(.sc.play,.sc:hover) .sa-sun{animation:saSun 5s ease-in-out infinite}
+:is(.sc.play,.sc:hover) .sa-glow{animation:saGlow 5s ease-in-out infinite}
+.spin3{animation:cmpX .4s steps(4) infinite,cmpY 1.6s steps(4) infinite}
+:is(.sc.play,.sc:hover) .sa-cmp{animation:cmpX .4s steps(4) infinite,cmpY 1.6s steps(4) infinite}
+:is(.sc.play,.sc:hover) .sa-cmp.g1{animation-delay:-.1s,-.5s}:is(.sc.play,.sc:hover) .sa-cmp.g2{animation-delay:-.2s,-.9s}
+:is(.sc.play,.sc:hover) .sa-chest{animation:saChest 2s ease-in-out infinite;transform-origin:50% 100%}
+:is(.sc.play,.sc:hover) .sa-coin{animation:coin .7s calc(var(--d)*.27) steps(8) infinite,saCoin 2s var(--d) cubic-bezier(.2,.6,.4,1) infinite}
+@keyframes saMoon{0%,8%{transform:translate(-62%,34%) rotate(-24deg)}42%,74%{transform:none}96%,100%{transform:translate(70%,-40%) rotate(26deg)}}
+@keyframes saSun{0%,100%{transform:rotate(-8deg)}58%{transform:rotate(22deg) scale(1.05)}}
+@keyframes saGlow{0%,12%,96%,100%{opacity:1}46%,70%{opacity:.42}}
+@keyframes cmpX{to{background-position-x:133.3333%}}
+@keyframes cmpY{to{background-position-y:133.3333%}}
+@keyframes saChest{0%,100%{transform:none}8%{transform:scale(1.04,.95)}18%{transform:scale(.97,1.04) translateY(-1%)}30%{transform:none}}
+@keyframes coin{to{background-position-x:114.2857%}}
+@keyframes saCoin{0%{transform:translate(calc(var(--x)*-1cqw),calc(26cqw - var(--y)*1cqw)) scale(.5);opacity:0}14%{opacity:1}55%{transform:none;opacity:1}82%{opacity:1}100%{transform:translate(calc(var(--x)*.2cqw),20cqw) scale(.9);opacity:0}}
 /* Je hand: kleine kaarten naast de chatknoppen. Tik er een aan voor uitleg en om hem te spelen. */
-.sc.tiny{width:34px;padding:3px;border-radius:6px;gap:0;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.3)),var(--shadow-up)}
-.sc.tiny .art{border-radius:3px}
-.sc.tiny .sc-nm{display:none}
-.sc.tiny .sc-v{top:auto;bottom:2px;right:2px;width:13px;height:13px;box-shadow:none}
-.sc.tiny .sc-v svg{width:9px;height:9px}
+.sc.tiny{width:36px;border-radius:6px;cursor:pointer;box-shadow:0 2.5px 0 var(--k0),0 7px 10px -4px rgba(0,0,0,.5)}
+.sc.tiny .sc-nm,.sp-card .sc-nm{display:none}
+.sc.tiny .art,.sp-card .art{top:12%}
+.sc.tiny .sa-chest,.sp-card .sa-chest{bottom:12cqw}
+.sc.tiny .sc-v,.sp-card .sc-v{top:auto;left:auto;bottom:4cqw;right:4cqw;width:36cqw;height:36cqw}
 #sabHand{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 112px);bottom:max(12px,env(safe-area-inset-bottom));z-index:1500;display:none;gap:5px;align-items:flex-end}
 #sabHand.show{display:flex}
 body[data-screen=game] #sabHand{top:calc(max(10px,env(safe-area-inset-top)) + 61px);bottom:auto;left:calc(max(10px,env(safe-area-inset-left)) + 100px);align-items:flex-start}
 #sabHand .sc{transition:transform .12s,filter .2s,opacity .2s,box-shadow .15s}
 #sabHand .sc:active{transform:scale(.9)}
-#sabHand .sc.sel{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #fff,var(--shadow-up)}
+#sabHand .sc.sel{transform:translateY(-3px);outline:2px solid #fff;outline-offset:1px}
 body[data-screen=game] #sabHand .sc.sel{transform:translateY(3px)}
 #sabHand.used .sc{filter:grayscale(.85);opacity:.55}
 #sabHand .sc.new{animation:scNew .7s cubic-bezier(.2,1.5,.4,1)}
 /* Lader: een leeg kaartje dat van onderen volloopt. Vol is de volgende kaart. */
-.sc-ch{position:relative;flex:none;width:34px;aspect-ratio:5/7;padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line),var(--shadow-up);display:grid;place-items:center;transition:transform .12s}
+.sc-ch{position:relative;flex:none;width:36px;aspect-ratio:5/7;padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line),var(--shadow-up);display:grid;place-items:center;transition:transform .12s}
 .sc-ch:active{transform:scale(.9)}
 .sc-ch i{position:absolute;left:0;right:0;bottom:0;height:var(--ch);background:var(--acc);opacity:.85;transition:height .6s cubic-bezier(.3,1.3,.5,1)}
 .sc-ch b{position:relative;font-family:var(--display);font-weight:400;font-size:13px;line-height:1;color:var(--ink);text-shadow:0 1px 0 var(--card)}
@@ -1091,9 +1074,9 @@ body[data-screen=game] #sabHand .sc.sel{transform:translateY(3px)}
 @keyframes scNew{from{transform:translateY(18px) rotate(-14deg) scale(.4);opacity:0}}
 #sabTray{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px);z-index:1750;display:none;flex-direction:column;gap:10px;width:min(336px,calc(100vw - 24px));padding:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-up)}
 #sabTray.on{display:flex;animation:slide .18s ease}
-body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 116px);bottom:auto;left:max(10px,env(safe-area-inset-left))}
+body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 120px);bottom:auto;left:max(10px,env(safe-area-inset-left))}
 .st-top{display:flex;gap:12px;align-items:stretch}
-.st-top .sc{width:96px}
+.st-top .sc{width:112px;margin:4px 4px 6px 2px}
 .st-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .st-txt>b{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:23px;line-height:1;letter-spacing:.02em}
 .st-var{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px 3px 6px;border-radius:99px;background:var(--card2);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1109,36 +1092,32 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 11
 .st-go{min-height:44px;font-size:17px}
 /* Melding als er een kaart gespeeld wordt, in dezelfde laag als de emotes: een plak in de kleur van de kaart.
    De kaart komt met de rug naar voren binnen en draait om (eerst klapt de rug dicht, dan klapt de voorkant open). */
-.sab-pop{display:flex;align-items:center;gap:11px;max-width:100%;padding:7px 16px 7px 7px;border-radius:8px;color:#fff;background:var(--k1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),0 3px 0 var(--k0,#000);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.sab-pop{display:flex;align-items:center;gap:14px;max-width:100%;margin-top:10px;padding:8px 18px 9px 9px;border-radius:11px;color:var(--kt);background:var(--k1);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 var(--k0),0 14px 22px -10px rgba(0,0,0,.6);animation:emIn .5s cubic-bezier(.2,1.5,.4,1) both}
 .sab-pop.out{animation:emOut .25s ease forwards}
-.sp-card{position:relative;flex:none;width:46px;aspect-ratio:5/7}
-.sp-card .sc{position:absolute;inset:0;width:auto;aspect-ratio:auto;padding:3px;gap:0;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.3));animation:spFace .28s .3s cubic-bezier(.2,1.6,.4,1) both}
-.sp-card .sc .art{border-radius:3px}
-.sp-card .sc-nm{display:none}
-.sp-card .sc-v{top:auto;bottom:2px;right:2px;width:15px;height:15px;box-shadow:none}
-.sp-card .sc-v svg{width:10px;height:10px}
-.sc-back{position:absolute;inset:0;border-radius:6px;background:#1a1d1f;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);display:grid;place-items:center;transform:scaleX(0);animation:spBack .3s ease-in both}
-.sc-back svg{width:72%}
-@keyframes spBack{from{transform:translateY(-18px) rotate(-12deg)}to{transform:scaleX(0)}}
-@keyframes spFace{from{transform:scaleX(0)}}
+.sp-card{position:relative;flex:none;width:62px;aspect-ratio:5/7;margin:-16px 0 -4px;rotate:-5deg}
+.sp-card .sc{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:7px;animation:spFace .34s .34s cubic-bezier(.2,1.6,.4,1) backwards,scSway 5s .7s ease-in-out infinite}
+.sc-back{position:absolute;inset:0;border-radius:7px;background:var(--acc);box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 3px 0 var(--acc-edge);display:grid;place-items:center;transform:perspective(420px) rotateY(90deg);animation:spBack .34s ease-in both}
+.sc-back svg{width:76%}
+@keyframes spBack{from{transform:perspective(420px) translateY(-30px) rotateY(-50deg) rotate(-16deg)}to{transform:perspective(420px) rotateY(90deg)}}
+@keyframes spFace{from{transform:perspective(420px) rotateY(-90deg)}}
 /* Wat er over het scherm trekt als een kaart valt (sabFx). Raakt niets aan: alleen kijken.
    Blackout: de schaduw van de maan schuift over het beeld. Plunder: het kaperschip vaart voorbij met de buit erachteraan. Delusion: de spiraal draait open (alleen bij wie hem speelde). */
 #sabFx{position:fixed;inset:0;z-index:1690;pointer-events:none;overflow:hidden}
 .sfx{position:absolute;inset:0}
 .sfx-bo::before{content:'';position:absolute;inset:0;background:#07060a;opacity:0;animation:sfxDim 1.5s ease both}
-.sfx-bo i{position:absolute;left:0;top:9%;width:64vmin;height:64vmin;border-radius:50%;background:rgba(7,6,10,.74);box-shadow:0 0 0 2px rgba(246,196,83,.6);transform:translateX(-80vmin);animation:sfxSweep 1.5s cubic-bezier(.45,0,.55,1) both}
+.sfx-bo i{--i:1;left:0;top:9%;width:64vmin;filter:drop-shadow(0 0 5vmin rgba(255,176,46,.75));transform:translateX(-80vmin);animation:sfxSweep 1.5s cubic-bezier(.45,0,.55,1) both}
 @keyframes sfxDim{45%{opacity:.3}}
 @keyframes sfxSweep{to{transform:translateX(calc(100vw + 16vmin))}}
-.sfx-ship{position:absolute;left:0;top:24%;width:92px;transform:translateX(-240px);animation:sfxSail 2.4s cubic-bezier(.35,0,.65,1) both}
-.sfx-ship svg{display:block;width:100%;transform-origin:50% 100%;animation:edBob .7s ease-in-out infinite alternate}
-.sfx-ship b{position:absolute;right:74%;bottom:7px;width:130px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#fff 0 11px,transparent 11px 19px);opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
-.sfx-ship u{position:absolute;bottom:13px;left:-16px;width:12px;height:12px;border-radius:50%;background:#ffd257;box-shadow:inset 0 0 0 2px #c08a12;animation:sfxCoin .5s ease-in-out infinite alternate}
-.sfx-ship u:nth-of-type(2){left:-36px;animation-delay:-.17s}
-.sfx-ship u:nth-of-type(3){left:-56px;animation-delay:-.34s}
+.sfx-ship{position:absolute;left:0;top:20%;width:clamp(130px,38vmin,240px);transform:translateX(-240px);animation:sfxSail 2.4s cubic-bezier(.35,0,.65,1) both}
+.sfx-ship .c3{--i:3;position:relative;width:100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4));transform-origin:50% 100%;animation:edBob .7s ease-in-out infinite alternate}
+.sfx-ship b{position:absolute;right:80%;bottom:9%;width:130px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#fff 0 11px,transparent 11px 19px);opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.sfx-ship u{bottom:10%;left:-16%;width:20%;animation:coin .6s steps(8) infinite,sfxCoin .5s ease-in-out infinite alternate}
+.sfx-ship u:nth-of-type(2){left:-40%;animation-delay:-.2s,-.17s}
+.sfx-ship u:nth-of-type(3){left:-64%;animation-delay:-.4s,-.34s}
 @keyframes sfxSail{to{transform:translateX(calc(100vw + 80px))}}
 @keyframes sfxCoin{from{transform:none}to{transform:translateY(-20px)}}
-.sfx-de svg{position:absolute;left:50%;top:40%;width:64vmin;height:64vmin;margin:-32vmin 0 0 -32vmin;opacity:0;animation:sfxSpin 1.4s ease-out both}
-@keyframes sfxSpin{from{transform:rotate(0) scale(.2);opacity:0}30%{opacity:.8}to{transform:rotate(540deg) scale(1.5);opacity:0}}
+.sfx-de .cmp{left:50%;top:40%;width:64vmin;margin:-32vmin 0 0 -32vmin;opacity:0;animation:cmpX .28s steps(4) infinite,cmpY 1.12s steps(4) infinite,sfxSpin 1.4s ease-out both}
+@keyframes sfxSpin{from{transform:rotate(-40deg) scale(.2);opacity:0}25%{opacity:1}70%{opacity:.9}to{transform:rotate(50deg) scale(1.6);opacity:0}}
 .sp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sp-t b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(17px,5vw,22px);line-height:1.05;color:var(--ka);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-t span{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;font-weight:700;min-width:0}
@@ -1152,7 +1131,7 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 11
 .bo-stars{position:absolute;inset:0;width:100%;height:100%;fill:#efeadf;opacity:.7}
 .bo-stars path{transform-box:fill-box;transform-origin:center;animation:emTwinkle 2.6s ease-in-out infinite}
 .bo-stars path:nth-child(2n){animation-delay:-.9s}.bo-stars path:nth-child(3n){animation-delay:-1.7s}
-.bo-ring i{position:absolute;inset:0;border-radius:50%;background:#07060a}
+.bo-ring i{--i:1;inset:-5%}
 #blackout.hit .bo-ring i{animation:boMoon .8s cubic-bezier(.3,0,.2,1) both}
 @keyframes boMoon{from{transform:translateX(-104%)}}
 .bo-disc{display:block;width:150px;margin:-2px 0 10px}
@@ -1167,11 +1146,11 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 11
 #fxTag{left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 116px);white-space:nowrap;background:#121117;border-color:#34313f;color:#f6c453}
 #fxTag svg{color:#f6c453}
 /* Plunder: een deel van wat je deze ronde haalt gaat naar de kaper. Je score krijgt de kleur van de kaart. */
-.chip.plu{background:#14366b;border-color:#0b2148;color:#fff}
+.chip.plu{background:#0f8a80;border-color:#06463f;color:#fff}
 .chip.plu small{color:#ffd257}
 .chip.zap{animation:scZap .6s ease}
 @keyframes scZap{20%{transform:translateX(-4px) rotate(-3deg)}40%{transform:translateX(4px) rotate(3deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.fbadge.plu{color:#2f6fc4;gap:2px}
+.fbadge.plu{color:#0f8a80;gap:2px}
 .fbadge.plu svg{width:13px;height:13px}
 .fbadge.plu small{color:inherit;margin-left:0}
 .fbadge.plu.lost{color:#d0452b}
@@ -1196,7 +1175,7 @@ body[data-screen=game] #sabTray{top:calc(max(10px,env(safe-area-inset-top)) + 11
 td.n.plus.neg{color:#d0452b}
 /* Kleine tekens bij een speler: wie last heeft van welke kaart. */
 .fxi{width:13px;height:13px;flex:none;vertical-align:-2px}
-.fxi[data-k=bo]{color:var(--ink)}.fxi[data-k=de]{color:#a654c6}.fxi[data-k=pl]{color:#2f6fc4}
+.fxi[data-k=bo]{color:var(--ink)}.fxi[data-k=de]{color:#e8588a}.fxi[data-k=pl]{color:#16a093}
 td .fxi{margin-left:5px}
 /* Uitslag: wie wie dwarszat. Delusion komt hier pas uit. */
 .sablist{padding:10px 12px;gap:9px}
@@ -1210,11 +1189,10 @@ td .fxi{margin-left:5px}
 .sabrow small{font-size:12.5px;color:var(--mute)}
 .sabrow small b{color:var(--ink2)}
 /* Lobby: de drie soorten, tik voor uitleg. */
-.sabdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sabdeck .sc{width:100%;aspect-ratio:auto;padding:5px 5px 9px;cursor:pointer;transition:transform .1s}
-.sabdeck .sc:active{transform:scale(.96)}
-.sabdeck .sc .art{flex:none;height:78px}
-.sabdeck .sc-nm{font-size:14px}
+.sabdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:12px 4px 8px}
+.sabdeck .sc{width:100%;max-width:150px;justify-self:center;cursor:pointer}
+.sabdeck .sc:nth-child(2){animation-delay:-2s}.sabdeck .sc:nth-child(3){animation-delay:-4s}
+.sabdeck .sc:active{scale:.96}
 /* Telefoon */
 @media (max-width:420px){
   #result table th:nth-child(3),#result table td:nth-child(3){display:none}
@@ -1309,246 +1287,10 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   
-  <defs><radialGradient id="av-lure"><stop offset=".2" stop-color="#fff4d2"/><stop offset=".45" stop-color="#ffcf5e" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf5e" stop-opacity="0"/></radialGradient></defs>
-  <defs><mask id="av-shroom-dots" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-    <rect width="32" height="32" fill="#fff"/>
-    <circle cx="16" cy="8" r="2.2" fill="#000"/>
-    <circle cx="9.4" cy="11.7" r="1.9" fill="#000"/>
-    <circle cx="22.6" cy="11.7" r="1.9" fill="#000"/>
-    <circle cx="5.7" cy="15.5" r="1.35" fill="#000"/>
-    <circle cx="26.3" cy="15.5" r="1.35" fill="#000"/>
-  </mask></defs>
-  <!-- Avatars: eenvoudige silhouetten, wit op de kleur van de speler -->
-  <!-- Dwaallicht: verzonnen wezen. Klokvormig lijf met franjerand, een groot oog en twee voelsprieten met gloeiende bolletjes. -->
-  <symbol id="av-wisp" viewBox="0 0 32 32"><g transform="translate(0 1.6)">
-    <path d="M12.2 8.4C10.4 6.2 8.2 5 5.8 4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
-    <path d="M19.8 8.4C21.6 6.2 23.8 5 26.2 4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
-    <circle cx="5.6" cy="4.4" r="4.2" fill="url(#av-lure)"/><circle cx="26.4" cy="4.4" r="4.2" fill="url(#av-lure)"/>
-    <circle cx="5.6" cy="4.4" r="1.8" fill="#fff7e2"/><circle cx="26.4" cy="4.4" r="1.8" fill="#fff7e2"/>
-    <path d="M5.6 23V17.4C5.6 11 10.2 5.8 16 5.8S26.4 11 26.4 17.4V23A2.6 2.6 0 0 1 21.2 23 2.6 2.6 0 0 1 16 23 2.6 2.6 0 0 1 10.8 23 2.6 2.6 0 0 1 5.6 23Z" fill="#fff" opacity=".96"/>
-    <path d="M5.6 21.8V23A2.6 2.6 0 0 0 10.8 23 2.6 2.6 0 0 0 16 23 2.6 2.6 0 0 0 21.2 23 2.6 2.6 0 0 0 26.4 23V21.8Z" fill="#15151f" opacity=".14"/>
-    <circle cx="9.4" cy="18.6" r="1.6" fill="#ff7a94" opacity=".5"/><circle cx="22.6" cy="18.6" r="1.6" fill="#ff7a94" opacity=".5"/>
-    <circle cx="16" cy="14.6" r="4.8" fill="#15151f" opacity=".85"/>
-    <circle cx="17.9" cy="12.6" r="1.7" fill="#fff"/><circle cx="13.9" cy="16.6" r=".85" fill="#fff" opacity=".45"/>
-    <path d="M13.4 20.4Q16 22.2 18.6 20.4" fill="none" stroke="#15151f" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
-  </g></symbol>
-  <symbol id="av-angler" viewBox="0 0 32 32">
-    <path d="M16.8 9.4C15.6 5 11.8 3.2 8.6 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
-    <circle cx="7.4" cy="5.7" r="6" fill="url(#av-lure)"/>
-    <circle cx="7.4" cy="5.7" r="2.5" fill="#fff7e2"/>
-    <path d="M6.2 15.6C6.6 10.6 11 7.8 16.2 8.4 21.2 9 24.9 12.3 26 16.4L30.4 12.1Q28.2 19.6 30.4 27.1L26 22.9C24.7 26.7 20.7 29.1 16 29.1 12.3 29.1 9.3 27.6 7.6 25L10.3 23.9 11.6 21.5 12.9 23 14.3 20.9 15.6 22.1 17.2 21.2 14.5 18.4 13.3 20.9 12 17.4 10.5 19.9 9.3 16.5Z" fill="#fff" opacity=".96"/>
-    <circle cx="14.2" cy="13.9" r="2.5" fill="#15151f" opacity=".85"/>
-    <circle cx="15" cy="13.1" r=".85" fill="#fff"/>
-  </symbol>
-  <symbol id="av-shroom" viewBox="0 0 32 32">
-    <path d="M12.1 18H19.9C19.9 21.6 20.1 24.9 21.1 27.4 21.6 28.6 19.8 29.2 16 29.2 12.2 29.2 10.4 28.6 10.9 27.4 11.9 24.9 12.1 21.6 12.1 18Z" fill="#fff"/>
-    <g mask="url(#av-shroom-dots)">
-      <path d="M2.6 17.4C2.6 9.6 8.6 3.6 16 3.6 23.4 3.6 29.4 9.6 29.4 17.4 25.5 20.6 6.5 20.6 2.6 17.4Z" fill="#fff"/>
-    </g>
-    <path d="M2.6 17.4C6.5 20.6 25.5 20.6 29.4 17.4 26.4 18.4 5.6 18.4 2.6 17.4Z" fill="#15151f" opacity=".22"/>
-  </symbol>
-  <!-- Gekke bek: scheve googly eyes, tong uit de mond -->
-  <symbol id="av-face" viewBox="0 0 32 32"><g transform="translate(0 -2)">
-    <circle cx="16" cy="18" r="12.2" fill="#fff"/>
-    <circle cx="10.4" cy="11.2" r="5.3" fill="#fff" stroke="#15151f" stroke-opacity=".8" stroke-width="1.5"/>
-    <circle cx="22.4" cy="12.2" r="3.9" fill="#fff" stroke="#15151f" stroke-opacity=".8" stroke-width="1.5"/>
-    <circle cx="12.6" cy="12.6" r="2.4" fill="#15151f" opacity=".9"/>
-    <circle cx="21" cy="11.1" r="1.8" fill="#15151f" opacity=".9"/>
-    <path d="M9 19.6Q16 20.9 23.2 18.6 22.6 25.4 16.4 25.6 10.4 25.8 9 19.6Z" fill="#15151f" opacity=".85"/>
-    <path d="M15.4 22.6Q19.4 21.2 21.8 22.6 22.4 26.6 20.6 28.4 18.6 30.2 16.8 28.4 15.4 26.8 15.4 22.6Z" fill="#ff7a94"/>
-    <path d="M18.5 23.4V26.6" stroke="#c9435f" stroke-width="1" stroke-linecap="round"/>
-  </g></symbol>
-  <!-- Sterrenslak: verzonnen beestje, spiraalschelp als sterrenstelsel, twee ongelijke oogstelen -->
-  <symbol id="av-snail" viewBox="0 0 32 32"><g transform="translate(0 2.4)">
-    <circle cx="20.4" cy="14.6" r="8" fill="#fff"/>
-    <path d="M27.4 14.6A7 7 0 0 0 13.4 14.6A5.6 5.6 0 0 0 24.6 14.6A4.2 4.2 0 0 0 16.2 14.6A2.8 2.8 0 0 0 21.8 14.6" fill="none" stroke="#15151f" stroke-opacity=".3" stroke-width="1.5" stroke-linecap="round"/>
-    <path d="M19 12.1Q19.4 14.2 21.5 14.6 19.4 15 19 17.1 18.6 15 16.5 14.6 18.6 14.2 19 12.1Z" fill="#ffd25a"/>
-    <path d="M8.6 9.4C5.4 9.4 3.2 12 3.2 15.6V21.2C1.6 21.8 1.6 25.4 3.8 25.4H23.2C26.4 25.4 28.8 24 29.4 21.4 27.4 22.2 25.4 21.6 23 21.6H13V15.6C13 12 11.8 9.4 8.6 9.4Z" fill="#fff"/>
-    <path d="M7.4 10.2C6.4 7.4 5.4 5.6 4.4 4.4M10.2 10.6C10.6 8.2 11.6 6.6 12.8 5.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="4" cy="3.8" r="2.3" fill="#fff"/>
-    <circle cx="13.2" cy="4.8" r="1.9" fill="#fff"/>
-    <circle cx="3.6" cy="4" r="1" fill="#15151f" opacity=".85"/>
-    <circle cx="12.9" cy="5" r=".85" fill="#15151f" opacity=".85"/>
-    <path d="M4.8 18.6Q6.8 20 8.8 18.8" fill="none" stroke="#15151f" stroke-opacity=".35" stroke-width="1.3" stroke-linecap="round"/>
-  </g></symbol>
-  <defs>
-    <mask id="av-apple-bite" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-      <rect width="32" height="32" fill="#fff"/>
-      <circle cx="28.4" cy="14" r="3.6" fill="#000"/><circle cx="29.2" cy="19.2" r="3.6" fill="#000"/><circle cx="28" cy="24.2" r="3" fill="#000"/>
-    </mask>
-    <!-- Rand van vruchtvlees langs de hap: de hapcirkels iets groter, min de hap zelf -->
-    <mask id="av-apple-flesh" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-      <circle cx="28.4" cy="14" r="6.4" fill="#fff"/><circle cx="29.2" cy="19.2" r="6.4" fill="#fff"/><circle cx="28" cy="24.2" r="5.8" fill="#fff"/>
-      <circle cx="28.4" cy="14" r="3.6" fill="#000"/><circle cx="29.2" cy="19.2" r="3.6" fill="#000"/><circle cx="28" cy="24.2" r="3" fill="#000"/>
-    </mask>
-    <path id="av-apple-body" d="M16 10.4C13.4 8.4 5.2 8 4.4 16 3.8 22.4 8 29.4 11.8 29.4 13.6 29.4 14.4 28.6 16 28.6 17.6 28.6 18.4 29.4 20.2 29.4 24 29.4 28.2 22.4 27.6 16 26.8 8 18.6 8.4 16 10.4Z"/>
-  </defs>
-  <!-- Appel met een hap eruit: vruchtvlees en pitjes in de hap, steeltje met blad -->
-  <symbol id="av-apple" viewBox="0 0 32 32">
-    <path d="M16 10C16 7.2 15.4 5 13.8 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M15.6 6.4C15.4 3.4 18.2 1.6 22 2.2 22 5.4 19.2 7.2 15.6 6.4Z" fill="#fff" opacity=".85"/>
-    <g mask="url(#av-apple-bite)">
-      <use href="#av-apple-body" fill="#fff"/>
-      <use href="#av-apple-body" fill="#ffe08a" mask="url(#av-apple-flesh)"/>
-      <path d="M8.6 14.2C7.6 16.2 7.6 18.8 8.6 21" fill="none" stroke="#15151f" stroke-opacity=".2" stroke-width="1.8" stroke-linecap="round"/>
-    </g>
-    <path d="M23.6 16.4Q24.8 17.2 24.2 18.6 23 17.8 23.6 16.4ZM23.6 20.6Q24.8 21.4 24.2 22.8 23 22 23.6 20.6Z" fill="#6b3f1d"/>
-  </symbol>
-  <!-- Ufo met een buitenaards wezentje in de koepel en een trekstraal -->
-  <symbol id="av-ufo" viewBox="0 0 32 32">
-    <path d="M10.6 20H21.4L26.2 30.5H5.8Z" fill="#fff" opacity=".28"/><path d="M13.2 20H18.8L21.2 30.5H10.8Z" fill="#fff" opacity=".3"/>
-    <path d="M8 14.5A8 9.5 0 0 1 24 14.5Z" fill="#fff" opacity=".42"/>
-    <path d="M13.2 6.6 11.8 3.6M18.8 6.6 20.2 3.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><circle cx="11.7" cy="3.3" r="1.2" fill="#ffd25a"/><circle cx="20.3" cy="3.3" r="1.2" fill="#ffd25a"/>
-    <path d="M10.9 15.5C10.9 9.3 12.6 6 16 6S21.1 9.3 21.1 15.5Z" fill="#fff"/>
-    <ellipse cx="13.9" cy="10.5" rx="1.5" ry="2.1" fill="#15151f" opacity=".88" transform="rotate(-14 13.9 10.5)"/><ellipse cx="18.1" cy="10.5" rx="1.5" ry="2.1" fill="#15151f" opacity=".88" transform="rotate(14 18.1 10.5)"/>
-    <ellipse cx="16" cy="17.2" rx="14.4" ry="4.6" fill="#fff"/><path d="M1.6 17.2A14.4 4.6 0 0 0 30.4 17.2 15 3.2 0 0 1 1.6 17.2Z" fill="#15151f" opacity=".18"/>
-    <circle cx="6.8" cy="17.2" r="1.25" fill="#ff7a94"/><circle cx="12.7" cy="18.6" r="1.25" fill="#ffb238"/><circle cx="19.3" cy="18.6" r="1.25" fill="#ff7a94"/><circle cx="25.2" cy="17.2" r="1.25" fill="#ffb238"/>
-  </symbol>
-  <!-- Badeend: snavel in geel-oranje, de rest wit -->
-  <symbol id="av-duck" viewBox="0 0 32 32">
-    <path d="M4.6 19.6C4.6 16.6 7.2 15.8 9.6 17 7.8 15.4 6.8 13.4 6.8 11.2 6.8 7.4 9.8 4.6 13.4 4.6 17.2 4.6 20 7.6 20 11.2 20 12.8 19.4 14.2 18.4 15.4 21 15.4 24.2 13.8 26.6 11.6 27.8 10.6 29 11.4 28.8 13 28.6 15.2 28.8 18 27.4 21.6 25.6 26 21 28.8 15.6 28.8 9.2 28.8 4.6 24.8 4.6 19.6Z" fill="#fff"/>
-    <path d="M7.4 11.4C5 10.8 2.6 11.2 2.2 12.6 1.8 14.2 4.4 15.2 7.6 14.4Z" fill="#ffb238"/>
-    <path d="M2.8 13.2C4 13.6 5.6 13.6 7.2 13.2" fill="none" stroke="#b86e10" stroke-width=".9" stroke-linecap="round"/>
-    <circle cx="11.6" cy="9.8" r="1.7" fill="#15151f" opacity=".85"/>
-    <circle cx="12.1" cy="9.3" r=".55" fill="#fff"/>
-    <path d="M12.6 20.4C15 23.6 20.6 23.8 23.4 20.2" fill="none" stroke="#15151f" stroke-opacity=".22" stroke-width="1.7" stroke-linecap="round"/>
-  </symbol>
-  <!-- Cactus met zonnebril -->
-  <symbol id="av-cactus" viewBox="0 0 32 32">
-    <path d="M12.2 27.6V8.8A3.8 3.8 0 0 1 19.8 8.8V27.6Z" fill="#fff"/>
-    <path d="M12.6 20.6H9.4A3.2 3.2 0 0 1 6.2 17.4V12.6A1.8 1.8 0 0 1 9.8 12.6V17H12.6Z" fill="#fff"/>
-    <path d="M19.4 17.8H22.2V10.8A1.8 1.8 0 0 1 25.8 10.8V16.6A3.4 3.4 0 0 1 22.4 20H19.4Z" fill="#fff"/>
-    <path d="M7.6 26.4H24.4L23 30.6H9Z" fill="#fff" opacity=".6"/>
-    <path d="M10.4 10.2H21.6V11.4C21.6 13 20.6 14 19.2 14S16.8 13 16.6 11.8H15.4C15.2 13 14.2 14 12.8 14S10.4 13 10.4 11.4Z" fill="#15151f" opacity=".88"/>
-    <path d="M14 17.2Q16 18.6 18 17.2" fill="none" stroke="#15151f" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M16 20.4V25.6" stroke="#15151f" stroke-opacity=".18" stroke-width="1.2" stroke-linecap="round"/>
-    <g fill="#ff7a94"><circle cx="16" cy="3.2" r="1.7"/><circle cx="13.9" cy="4.6" r="1.7"/><circle cx="18.1" cy="4.6" r="1.7"/><circle cx="14.8" cy="6.6" r="1.6"/><circle cx="17.2" cy="6.6" r="1.6"/></g>
-    <circle cx="16" cy="5" r="1.3" fill="#ffd25a"/>
-  </symbol>
-  <!-- Uil: gele ogen, oranje snavel, verenboogjes op de buik -->
-  <symbol id="av-owl" viewBox="0 0 32 32">
-    <path d="M6 4.500 11.500 7.600Q16 6.200 20.500 7.600L26 4.500V17.500C26 23.500 21.500 27.500 16 27.500S6 23.500 6 17.500Z" fill="#fff"/>
-    <circle cx="11.500" cy="13.600" r="4.300" fill="#15151f" opacity=".85"/><circle cx="20.500" cy="13.600" r="4.300" fill="#15151f" opacity=".85"/>
-    <circle cx="11.500" cy="13.600" r="2.900" fill="#ffd25a"/><circle cx="20.500" cy="13.600" r="2.900" fill="#ffd25a"/>
-    <circle cx="12" cy="13.600" r="1.500" fill="#15151f"/><circle cx="20" cy="13.600" r="1.500" fill="#15151f"/>
-    <path d="M14.300 17.200H17.700L16 20.400Z" fill="#ffb238"/>
-    <path d="M10.800 22.200q1.200 1.300 2.400 0M14.800 22.200q1.200 1.300 2.400 0M18.800 22.200q1.200 1.300 2.400 0M12.800 24.700q1.200 1.300 2.400 0M16.800 24.700q1.200 1.300 2.400 0" fill="none" stroke="#15151f" stroke-opacity=".22" stroke-width="1.200" stroke-linecap="round"/>
-  </symbol>
-  <!-- Spook: armpjes, roept boe, tong uit de mond -->
-  <symbol id="av-ghost" viewBox="0 0 32 32">
-    <path d="M7 15.200C4.400 14.400 2.800 16 3.200 17.700 3.600 19.200 5.400 19.500 7 18.700ZM25 15.200C27.600 14.400 29.200 16 28.800 17.700 28.400 19.200 26.600 19.500 25 18.700Z" fill="#fff"/>
-    <path d="M6 28V14.500C6 8.500 10.500 4.500 16 4.500S26 8.500 26 14.500V28L22.700 25.500 19.300 28 16 25.500 12.700 28 9.300 25.500Z" fill="#fff"/>
-    <ellipse cx="12.300" cy="13.400" rx="2" ry="2.800" fill="#15151f" opacity=".85"/><ellipse cx="19.700" cy="13.400" rx="2" ry="2.800" fill="#15151f" opacity=".85"/>
-    <circle cx="12.900" cy="12.300" r=".7" fill="#fff"/><circle cx="20.300" cy="12.300" r=".7" fill="#fff"/>
-    <circle cx="9.200" cy="17.600" r="1.400" fill="#ff7a94" opacity=".5"/><circle cx="22.800" cy="17.600" r="1.400" fill="#ff7a94" opacity=".5"/>
-    <ellipse cx="16" cy="19.800" rx="2.600" ry="3" fill="#15151f" opacity=".85"/>
-    <path d="M14.200 21.200Q16 19.800 17.800 21.200 17.400 22.800 16 22.800 14.600 22.800 14.200 21.200Z" fill="#ff7a94"/>
-  </symbol>
-  <!-- Robot: ongelijke ogen, gloeilamp als antenne, tandjes -->
-  <symbol id="av-robot" viewBox="0 0 32 32">
-    <path d="M16 10.500V7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="16" cy="5.600" r="2.300" fill="#ffd25a"/>
-    <rect x="6" y="10.500" width="20" height="18" rx="4" fill="#fff"/>
-    <rect x="2.600" y="16.200" width="3.400" height="6.500" rx="1.400" fill="#fff" opacity=".8"/><rect x="26" y="16.200" width="3.400" height="6.500" rx="1.400" fill="#fff" opacity=".8"/>
-    <circle cx="11.800" cy="17.400" r="3.400" fill="#15151f" opacity=".85"/><circle cx="20.800" cy="17.400" r="2.300" fill="#15151f" opacity=".85"/>
-    <circle cx="11.800" cy="17.400" r="1.300" fill="#ffd25a"/><circle cx="20.800" cy="17.400" r=".8" fill="#ffd25a"/>
-    <rect x="10.500" y="22.800" width="11" height="3.200" rx="1.600" fill="#15151f" opacity=".85"/>
-    <path d="M13.250 22.800V26M16 22.800V26M18.750 22.800V26" stroke="#fff" stroke-width="1"/>
-    <circle cx="8.300" cy="12.800" r=".7" fill="#15151f" opacity=".35"/><circle cx="23.700" cy="12.800" r=".7" fill="#15151f" opacity=".35"/>
-  </symbol>
-  <!-- Schedel: barst, glimmer in een oog, losse tanden -->
-  <symbol id="av-skull" viewBox="0 0 32 32">
-    <path d="M16 4C9.500 4 5 8.500 5 14.500 5 18 6.500 20.500 9 22.200V26A2 2 0 0 0 11 28H21A2 2 0 0 0 23 26V22.200C25.500 20.500 27 18 27 14.500 27 8.500 22.500 4 16 4Z" fill="#fff"/>
-    <ellipse cx="11.300" cy="15" rx="3.100" ry="3.500" fill="#15151f" opacity=".85" transform="rotate(8 11.300 15)"/><ellipse cx="20.700" cy="15" rx="3.100" ry="3.500" fill="#15151f" opacity=".85" transform="rotate(-8 20.700 15)"/>
-    <circle cx="20.700" cy="15.300" r="1.100" fill="#ffd25a"/>
-    <path d="M16 18.400 14.400 21.400H17.600Z" fill="#15151f" opacity=".8"/>
-    <path d="M13 23.600V28M16 23.600V28M19 23.600V28" stroke="#15151f" stroke-opacity=".6" stroke-width="1.100"/>
-    <path d="M20.200 4.800 18.800 7.200 20.600 8.400 19.400 10.600" fill="none" stroke="#15151f" stroke-opacity=".35" stroke-width="1.100" stroke-linecap="round" stroke-linejoin="round"/>
-  </symbol>
-  <!-- Boterham met een klontje boter en een gezicht -->
-  <symbol id="av-toast" viewBox="0 0 32 32">
-    <path d="M7 13C4.500 12 3.500 9.500 4.500 7.300 5.600 4.800 9 4 16 4S26.400 4.800 27.500 7.300C28.500 9.500 27.500 12 25 13V26A2 2 0 0 1 23 28H9A2 2 0 0 1 7 26Z" fill="#fff"/>
-    <path d="M9 12.200C6.800 11.400 6 9.800 6.600 8.300 7.400 6.500 10 6 16 6S24.600 6.500 25.400 8.300C26 9.800 25.200 11.400 23 12.200V26H9Z" fill="#15151f" opacity=".1"/>
-    <rect x="12.300" y="8.600" width="7.400" height="5.600" rx="1.300" fill="#ffd25a" transform="rotate(-9 16 11.400)"/>
-    <circle cx="12.400" cy="19.400" r="1.500" fill="#15151f" opacity=".85"/><circle cx="19.600" cy="19.400" r="1.500" fill="#15151f" opacity=".85"/>
-    <circle cx="10" cy="22" r="1.300" fill="#ff7a94" opacity=".55"/><circle cx="22" cy="22" r="1.300" fill="#ff7a94" opacity=".55"/>
-    <path d="M13.400 22.400Q16 24.800 18.600 22.400" fill="none" stroke="#15151f" stroke-opacity=".8" stroke-width="1.400" stroke-linecap="round"/>
-  </symbol>
-  <!-- Deftige inktvis met een scheve hoge hoed -->
-  <symbol id="av-octo" viewBox="0 0 32 32"><g transform="translate(0 1.2)">
-    <path d="M8.600 19.500C8.600 23.400 6.600 24.800 4.400 25.600M13 20.500C13 24.500 12 27 10.400 28.800M19 20.500C19 24.500 20 27 21.600 28.800M23.400 19.500C23.400 23.400 25.400 24.800 27.600 25.600" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <path d="M6.500 20.500V17C6.500 11.800 10.700 8.500 16 8.500S25.500 11.800 25.500 17V20.500Q16 23 6.500 20.500Z" fill="#fff"/>
-    <g transform="rotate(-12 16 8)">
-      <rect x="12.200" y="1.600" width="7.600" height="7" rx=".9" fill="#fff"/>
-      <rect x="9.600" y="7.700" width="12.800" height="2" rx="1" fill="#fff"/>
-      <rect x="12.200" y="5.300" width="7.600" height="1.700" fill="#ff7a94"/>
-      <path d="M10.600 9.700H21.400" stroke="#15151f" stroke-opacity=".3" stroke-width="1"/>
-    </g>
-    <circle cx="12.400" cy="15.600" r="2.100" fill="#15151f" opacity=".85"/><circle cx="19.600" cy="15.600" r="2.100" fill="#15151f" opacity=".85"/>
-    <circle cx="13.100" cy="14.900" r=".7" fill="#fff"/><circle cx="20.300" cy="14.900" r=".7" fill="#fff"/>
-    <ellipse cx="16" cy="19" rx="1.200" ry="1" fill="#15151f" opacity=".7"/>
-  </g></symbol>
-  <!-- Huilende ui -->
-  <symbol id="av-onion" viewBox="0 0 32 32">
-    <path d="M16 10C15.400 7 13.800 5 11.400 3.600M16 10V3.200M16 10C16.600 7 18.200 5 20.600 3.600" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" opacity=".9"/>
-    <path d="M16 8.500C22 10.500 27 15 27 20.300 27 25.600 22 29 16 29S5 25.600 5 20.300C5 15 10 10.500 16 8.500Z" fill="#fff"/>
-    <path d="M16 10C11.500 12.600 8.400 16.200 8 20.600M16 10C20.500 12.600 23.600 16.200 24 20.600" fill="none" stroke="#15151f" stroke-opacity=".14" stroke-width="1.300" stroke-linecap="round"/>
-    <path d="M10.200 17.400 13.400 18.400M21.800 17.400 18.600 18.400" stroke="#15151f" stroke-opacity=".8" stroke-width="1.300" stroke-linecap="round"/>
-    <circle cx="12.200" cy="20.400" r="1.500" fill="#15151f" opacity=".85"/><circle cx="19.800" cy="20.400" r="1.500" fill="#15151f" opacity=".85"/>
-    <path d="M11.400 22.600Q9.600 25.600 11.400 26.600 13.200 25.600 11.400 22.600ZM20.600 22.600Q18.800 25.600 20.600 26.600 22.400 25.600 20.600 22.600Z" fill="#6cc6ff"/>
-    <path d="M14 25.800Q16 24.200 18 25.800" fill="none" stroke="#15151f" stroke-opacity=".8" stroke-width="1.300" stroke-linecap="round"/>
-  </symbol>
-  <!-- Kies met een brede grijns en een gouden glinstering -->
-  <!-- Kabouter: puntmuts over de ogen, alleen neus en baard -->
-  <symbol id="av-gnome" viewBox="0 0 32 32">
-    <path d="M7.6 16.5H24.4C26 22.5 21.8 30.5 16 30.5S6 22.5 7.6 16.5Z" fill="#fff"/>
-    <path d="M9.2 14.5H22.8V18.5C22.8 21 20 21.2 16 20.6 12 21.2 9.2 21 9.2 18.5Z" fill="#ffd3b5"/>
-    <circle cx="12.6" cy="17.6" r="1.35" fill="#15151f" opacity=".88"/><circle cx="19.4" cy="17.6" r="1.35" fill="#15151f" opacity=".88"/>
-    <path d="M14.5 1.8C18.5 5.2 22.8 10 25.6 13.8 26.4 15 25.7 16 24.4 16H7.6C6.3 16 5.6 15 6.4 13.8 9 10.3 12 7.2 13 5 13.4 4 12.6 3 11.4 3.2 12.2 2 13.5 1.4 14.5 1.8Z" fill="#ff7a94"/>
-    <path d="M18.2 5.2C21 8 23.7 11 25.6 13.8 26.4 15 25.7 16 24.4 16H20.4C20.8 12.4 20 8.4 18.2 5.2Z" fill="#c9435f" opacity=".45"/>
-    <path d="M9.4 22.6C11 20.2 14.2 20 16 21.8 17.8 20 21 20.2 22.6 22.6 20.4 24.2 17.6 24 16 22.9 14.4 24 11.6 24.2 9.4 22.6Z" fill="#15151f" opacity=".2"/>
-    <ellipse cx="16" cy="19.9" rx="2.6" ry="2.2" fill="#ff9d8a"/>
-    <path d="M13.2 26Q13.8 28 15 29.2M18.8 26Q18.2 28 17 29.2" fill="none" stroke="#15151f" stroke-opacity=".18" stroke-width="1.2" stroke-linecap="round"/>
-  </symbol>
-  <!-- Klomp met een tulp erin -->
-  <symbol id="av-clog" viewBox="0 0 32 32">
-    <path d="M10.400 18.500C10.400 15 10.200 12.500 10.600 9.500" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round"/>
-    <path d="M10.500 16C8 15.600 6 13.800 5.600 11.200 8.200 11.400 10 13 10.500 16Z" fill="#fff" opacity=".85"/>
-    <path d="M7.300 3.800 9 5.600 10.600 3.200 12.200 5.600 13.900 3.800V7.800A3.300 3.300 0 0 1 7.300 7.800Z" fill="#ff7a94"/>
-    <path d="M2.800 22.500C2.800 19 5.500 17.200 9 17.200H16.500C18.200 17.200 19.400 18.200 20.800 19.600 22.800 21.600 25.800 21.400 28.400 20 30.400 23.600 28.600 28.800 24 28.800H6.200C4 28.800 2.800 26.500 2.800 22.500Z" fill="#fff"/>
-    <ellipse cx="10.400" cy="19.200" rx="5.400" ry="1.700" fill="#15151f" opacity=".3"/>
-    <path d="M22 25.200Q25.200 25.600 27.400 23.400" fill="none" stroke="#15151f" stroke-opacity=".25" stroke-width="1.300" stroke-linecap="round"/>
-    <circle cx="16.500" cy="24.600" r="1.300" fill="#ffd25a"/><circle cx="12.300" cy="24.600" r="1.300" fill="#ffd25a"/><circle cx="8.100" cy="24.600" r="1.300" fill="#ffd25a"/>
-  </symbol>
-  <!-- Kwal met vier golvende tentakels -->
-  <symbol id="av-jelly" viewBox="0 0 32 32">
-    <path d="M9 16.500C7.500 19.500 10.500 21.500 9 25.500M13.700 16.500C12.200 20 15.200 22.500 13.700 28M18.300 16.500C19.800 20 16.800 22.500 18.300 28M23 16.500C24.500 19.500 21.500 21.500 23 25.500" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-    <path d="M5 15C5 8 10 3 16 3S27 8 27 15C27 16.600 26 17.600 24.800 17.600 23.400 17.600 23 16.400 21.600 16.400S19.800 17.600 18.400 17.600 17.400 16.400 16 16.400 15 17.600 13.600 17.600 11.800 16.400 10.400 16.400 8.600 17.600 7.200 17.600C6 17.600 5 16.600 5 15Z" fill="#fff"/>
-    <circle cx="20.800" cy="6.800" r="1.300" fill="#15151f" opacity=".12"/><circle cx="23" cy="9.800" r=".8" fill="#15151f" opacity=".12"/><circle cx="10.200" cy="6.600" r=".9" fill="#15151f" opacity=".12"/>
-    <circle cx="12.400" cy="11" r="1.600" fill="#15151f" opacity=".85"/><circle cx="19.600" cy="11" r="1.600" fill="#15151f" opacity=".85"/>
-    <circle cx="9.800" cy="13.400" r="1.300" fill="#ff7a94" opacity=".55"/><circle cx="22.200" cy="13.400" r="1.300" fill="#ff7a94" opacity=".55"/>
-    <path d="M14.200 13Q16 14.600 17.800 13" fill="none" stroke="#15151f" stroke-opacity=".8" stroke-width="1.300" stroke-linecap="round"/>
-  </symbol>
-  <!-- Cycloop: een groot oog, twee hoorntjes, twee slagtanden -->
-  <symbol id="av-clops" viewBox="0 0 32 32">
-    <path d="M8.200 12 5.400 3.600 12.600 8.600ZM23.800 12 26.600 3.600 19.400 8.600Z" fill="#ffd25a"/>
-    <path d="M6 18.500C6 12 10 7.500 16 7.500S26 12 26 18.500V23.500C26 26.500 24 28.500 21 28.500H11C8 28.500 6 26.500 6 23.500Z" fill="#fff"/>
-    <circle cx="16" cy="15.400" r="5" fill="#15151f" opacity=".85"/>
-    <circle cx="16" cy="15.400" r="3.600" fill="#fff"/>
-    <circle cx="16.600" cy="15.400" r="1.900" fill="#15151f"/>
-    <circle cx="17.300" cy="14.600" r=".6" fill="#fff"/>
-    <path d="M10 22.400Q16 24.600 22 22.400 21 26.200 16 26.200 11 26.200 10 22.400Z" fill="#15151f" opacity=".85"/>
-    <path d="M12.200 23 13.300 25.400 14.400 23.500ZM19.800 23 18.700 25.400 17.600 23.500Z" fill="#fff"/>
-  </symbol>
-  <!-- Wolk op gele regenlaarzen -->
-  <symbol id="av-cloud" viewBox="0 0 32 32">
-    <path d="M12.400 19V25M19.600 19V25" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>
-    <path d="M10.900 23.800H13.900V28H8.700C8.700 26.200 9.600 25.400 10.900 25.400ZM18.100 23.800H21.100V25.400C22.400 25.400 23.300 26.200 23.300 28H18.100Z" fill="#ffd25a"/>
-    <path d="M9.500 21A5.500 5.500 0 0 1 8.200 10.200 7.200 7.200 0 0 1 21.600 8.200 6.400 6.400 0 0 1 22.600 21Z" fill="#fff"/>
-    <circle cx="12.400" cy="14" r="1.500" fill="#15151f" opacity=".85"/><circle cx="19.600" cy="14" r="1.500" fill="#15151f" opacity=".85"/>
-    <circle cx="9.900" cy="16.600" r="1.300" fill="#ff7a94" opacity=".55"/><circle cx="22.100" cy="16.600" r="1.300" fill="#ff7a94" opacity=".55"/>
-    <path d="M14.200 16.400Q16 18 17.800 16.400" fill="none" stroke="#15151f" stroke-opacity=".8" stroke-width="1.300" stroke-linecap="round"/>
-  </symbol>
+  <!-- Belichting voor de schijven van het podium (podStack): zijkant rond van links naar rechts, bovenkant met een zachte glans -->
+  <defs><linearGradient id="pd-side"><stop offset="0" stop-opacity=".5"/><stop offset=".12" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity=".46"/><stop offset=".42" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-opacity=".06"/><stop offset="1" stop-opacity=".56"/></linearGradient>
+  <linearGradient id="pd-top" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-opacity=".16"/></linearGradient></defs>
+  <symbol id="topo" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><path d="M70.3 43.4Q70.5 44 70.6 44.6Q70.6 45.3 70.5 45.9Q70.4 46.5 70.2 47.1Q69.9 47.7 69.5 48.1Q69.1 48.6 68.6 48.9Q68.1 49.3 67.7 49.5Q67.2 49.8 66.7 50Q66.3 50.2 65.9 50.5Q65.4 50.7 65 50.9Q64.6 51.1 64.2 51.3Q63.8 51.5 63.4 51.7Q62.9 51.8 62.5 51.8Q62 51.9 61.5 51.8Q61.1 51.7 60.7 51.5Q60.2 51.3 59.9 51.1Q59.5 50.8 59.1 50.5Q58.8 50.2 58.5 49.9Q58.2 49.6 57.9 49.3Q57.6 49 57.2 48.7Q56.9 48.4 56.6 48Q56.3 47.7 56 47.3Q55.7 46.9 55.5 46.5Q55.3 46 55.1 45.5Q54.9 45 54.8 44.5Q54.7 44 54.6 43.4Q54.5 42.9 54.5 42.3Q54.4 41.7 54.4 41.1Q54.4 40.5 54.5 39.8Q54.6 39.2 54.8 38.6Q55 38 55.3 37.4Q55.7 36.9 56.1 36.5Q56.6 36.2 57.2 36Q57.8 35.8 58.4 35.8Q59 35.9 59.6 36.1Q60.1 36.2 60.6 36.5Q61.2 36.8 61.6 37.1Q62 37.3 62.4 37.6Q62.7 37.8 63.1 37.9Q63.4 38.1 63.8 38.2Q64.1 38.3 64.5 38.4Q64.8 38.5 65.2 38.6Q65.6 38.7 66 38.9Q66.4 39.1 66.8 39.3Q67.2 39.5 67.6 39.8Q68 40.1 68.4 40.5Q68.7 40.9 69.1 41.3Q69.5 41.8 69.8 42.3Q70.1 42.8 70.3 43.4ZM78.7 42.8Q79.2 44 79.3 45.3Q79.5 46.6 79.2 47.8Q79 49.1 78.4 50.2Q77.9 51.4 77.1 52.3Q76.2 53.2 75.3 53.9Q74.3 54.6 73.3 55.1Q72.4 55.6 71.4 56Q70.5 56.4 69.7 56.9Q68.8 57.3 68 57.7Q67.2 58.1 66.4 58.5Q65.6 58.9 64.7 59.2Q63.8 59.4 62.9 59.5Q62 59.6 61.1 59.4Q60.2 59.3 59.4 58.9Q58.5 58.5 57.8 58Q57 57.5 56.3 56.9Q55.6 56.3 55 55.8Q54.3 55.2 53.7 54.6Q53 54 52.4 53.4Q51.7 52.8 51.1 52.1Q50.5 51.5 49.9 50.7Q49.3 49.9 48.9 49Q48.4 48.1 48.1 47.1Q47.8 46.1 47.6 45Q47.3 44 47.2 42.9Q47 41.8 46.9 40.6Q46.8 39.4 46.8 38.2Q46.8 37 47 35.7Q47.2 34.4 47.6 33.2Q48 31.9 48.7 30.9Q49.4 29.8 50.3 29.1Q51.3 28.4 52.4 28Q53.6 27.7 54.8 27.8Q56 27.8 57.2 28.2Q58.3 28.6 59.3 29.1Q60.3 29.7 61.2 30.2Q62 30.7 62.7 31.2Q63.5 31.6 64.1 31.9Q64.8 32.2 65.5 32.4Q66.2 32.7 66.9 32.8Q67.7 33 68.4 33.3Q69.2 33.5 70 33.9Q70.8 34.2 71.5 34.7Q72.3 35.1 73.1 35.7Q73.9 36.3 74.7 37Q75.5 37.7 76.3 38.6Q77 39.5 77.7 40.5Q78.3 41.6 78.7 42.8ZM87.4 42.2Q88 44 88.2 45.9Q88.4 47.9 88.1 49.8Q87.7 51.7 86.8 53.4Q86 55.1 84.7 56.5Q83.4 57.8 81.9 58.9Q80.5 59.9 79 60.6Q77.5 61.4 76.1 62Q74.7 62.6 73.5 63.2Q72.2 63.8 71 64.4Q69.8 65 68.5 65.5Q67.3 66.1 66 66.5Q64.7 66.9 63.3 67Q62 67.1 60.7 66.8Q59.3 66.6 58.1 66.1Q56.9 65.5 55.7 64.8Q54.6 64.1 53.5 63.3Q52.5 62.5 51.5 61.7Q50.4 60.9 49.4 60Q48.4 59.2 47.4 58.3Q46.4 57.4 45.4 56.4Q44.5 55.3 43.6 54.1Q42.8 52.9 42.1 51.5Q41.5 50.2 41 48.7Q40.5 47.2 40.2 45.6Q39.9 44 39.7 42.3Q39.5 40.7 39.3 38.9Q39.2 37.2 39.2 35.3Q39.2 33.4 39.5 31.5Q39.7 29.6 40.3 27.8Q41 25.9 42 24.4Q43.1 22.8 44.5 21.7Q46 20.6 47.7 20.1Q49.4 19.6 51.3 19.8Q53.1 19.9 54.8 20.4Q56.5 21 58 21.8Q59.5 22.6 60.7 23.4Q62 24.2 63.1 24.9Q64.2 25.5 65.2 25.9Q66.2 26.4 67.2 26.7Q68.3 27 69.4 27.3Q70.4 27.6 71.6 28Q72.7 28.3 73.9 28.9Q75.1 29.4 76.3 30Q77.5 30.7 78.7 31.6Q79.9 32.4 81.1 33.5Q82.3 34.6 83.5 35.9Q84.7 37.2 85.7 38.8Q86.7 40.4 87.4 42.2ZM96.2 41.6Q97.1 44 97.3 46.6Q97.6 49.2 97.1 51.8Q96.6 54.4 95.4 56.6Q94.1 58.9 92.4 60.7Q90.6 62.5 88.6 63.8Q86.6 65.2 84.6 66.1Q82.6 67.1 80.8 67.9Q78.9 68.7 77.2 69.4Q75.5 70.2 73.9 71Q72.3 71.7 70.6 72.4Q69 73.1 67.3 73.6Q65.5 74.1 63.8 74.2Q62 74.3 60.3 74Q58.5 73.7 56.9 73Q55.2 72.4 53.7 71.5Q52.2 70.6 50.7 69.6Q49.3 68.6 47.9 67.6Q46.5 66.6 45.1 65.5Q43.7 64.5 42.3 63.3Q40.9 62.1 39.6 60.7Q38.3 59.3 37.2 57.7Q36.1 56 35.2 54.2Q34.4 52.3 33.8 50.3Q33.2 48.2 32.8 46.1Q32.4 44 32.2 41.8Q31.9 39.6 31.7 37.2Q31.6 34.9 31.6 32.4Q31.6 29.9 32 27.3Q32.3 24.8 33.1 22.4Q34 19.9 35.4 17.9Q36.8 15.8 38.8 14.4Q40.7 12.9 43 12.3Q45.4 11.7 47.8 11.9Q50.2 12 52.4 12.8Q54.7 13.5 56.7 14.6Q58.7 15.6 60.3 16.7Q62 17.7 63.4 18.5Q64.9 19.4 66.2 20Q67.6 20.6 69 21Q70.3 21.4 71.8 21.8Q73.2 22.2 74.7 22.7Q76.2 23.2 77.8 23.9Q79.3 24.6 80.9 25.5Q82.5 26.3 84.2 27.5Q85.9 28.6 87.5 30Q89.2 31.4 90.8 33.1Q92.5 34.9 93.8 37Q95.2 39.1 96.2 41.6ZM105.1 40.9Q106.3 44 106.6 47.3Q106.9 50.6 106.2 53.8Q105.6 57.1 104 59.9Q102.4 62.7 100.1 65Q97.9 67.2 95.4 68.8Q92.8 70.5 90.3 71.7Q87.7 72.8 85.4 73.8Q83.1 74.7 80.9 75.6Q78.8 76.5 76.7 77.5Q74.7 78.4 72.7 79.2Q70.6 80 68.5 80.6Q66.4 81.1 64.2 81.3Q62 81.4 59.8 81Q57.7 80.6 55.7 79.9Q53.6 79.1 51.7 78Q49.8 77 48 75.9Q46.1 74.8 44.3 73.6Q42.5 72.4 40.7 71.1Q38.9 69.9 37.1 68.4Q35.3 66.9 33.7 65.2Q32 63.4 30.6 61.3Q29.2 59.2 28.2 56.8Q27.2 54.5 26.5 51.9Q25.8 49.3 25.3 46.7Q24.9 44 24.6 41.2Q24.3 38.4 24.1 35.5Q23.9 32.6 23.9 29.5Q24 26.4 24.4 23.2Q24.9 20 26 17Q27 13.9 28.8 11.4Q30.6 8.8 33.1 7.1Q35.5 5.4 38.4 4.6Q41.3 3.9 44.3 4.1Q47.3 4.3 50.1 5.3Q53 6.2 55.4 7.5Q57.9 8.7 59.9 10Q62 11.3 63.8 12.3Q65.6 13.3 67.3 14Q69 14.7 70.7 15.3Q72.4 15.8 74.2 16.3Q76 16.9 77.9 17.5Q79.7 18.1 81.7 19Q83.6 19.8 85.6 20.9Q87.6 22 89.7 23.3Q91.8 24.7 94 26.4Q96.2 28.2 98.2 30.3Q100.3 32.5 102.1 35.2Q103.9 37.8 105.1 40.9ZM114.2 40.3Q115.6 44 116 48Q116.4 52 115.5 55.9Q114.6 59.8 112.7 63.2Q110.7 66.6 107.9 69.3Q105.2 71.9 102.1 73.9Q99 75.8 95.9 77.2Q92.8 78.5 90 79.6Q87.2 80.7 84.6 81.8Q82 82.8 79.6 83.9Q77.1 84.9 74.7 85.8Q72.2 86.7 69.7 87.4Q67.2 88 64.6 88.1Q62 88.2 59.5 87.8Q56.9 87.3 54.5 86.5Q52 85.6 49.7 84.5Q47.4 83.4 45.2 82.1Q43 80.9 40.7 79.6Q38.5 78.3 36.2 76.8Q34 75.4 31.8 73.6Q29.5 71.9 27.5 69.7Q25.5 67.6 23.9 65Q22.2 62.5 21 59.6Q19.8 56.7 19 53.6Q18.3 50.5 17.8 47.2Q17.3 44 16.9 40.7Q16.6 37.3 16.4 33.8Q16.2 30.3 16.3 26.5Q16.3 22.8 16.9 19Q17.5 15.2 18.8 11.6Q20.1 8 22.3 5Q24.5 2 27.5 -.1Q30.4 -2.1 33.9 -2.9Q37.4 -3.8 40.9 -3.5Q44.5 -3.3 47.9 -2.2Q51.2 -1.1 54.1 .4Q57.1 1.9 59.5 3.4Q62 4.8 64.2 6Q66.3 7.2 68.4 8.1Q70.4 8.9 72.4 9.6Q74.5 10.2 76.6 10.9Q78.7 11.5 81 12.3Q83.2 13.1 85.5 14.1Q87.8 15.1 90.3 16.4Q92.7 17.6 95.3 19.2Q97.8 20.8 100.5 22.9Q103.2 24.9 105.8 27.5Q108.3 30.1 110.5 33.3Q112.7 36.5 114.2 40.3ZM123.4 39.6Q125.1 44 125.5 48.7Q125.9 53.4 124.9 58Q123.8 62.5 121.4 66.5Q119.1 70.5 115.8 73.6Q112.5 76.6 108.8 78.9Q105.1 81.1 101.5 82.6Q97.9 84.2 94.6 85.4Q91.2 86.7 88.2 87.8Q85.2 89 82.3 90.1Q79.5 91.3 76.6 92.3Q73.8 93.3 70.9 93.9Q67.9 94.6 65 94.7Q62 94.8 59.1 94.3Q56.1 93.8 53.3 92.9Q50.5 92 47.8 90.8Q45.1 89.6 42.5 88.4Q39.8 87.1 37.1 85.7Q34.4 84.3 31.7 82.6Q28.9 81 26.3 79Q23.6 77 21.3 74.4Q18.9 71.9 17 68.8Q15 65.8 13.7 62.3Q12.3 58.9 11.5 55.2Q10.6 51.6 10.1 47.8Q9.6 44 9.2 40.1Q8.9 36.2 8.7 32.1Q8.5 27.9 8.6 23.6Q8.7 19.3 9.4 14.9Q10.1 10.4 11.7 6.3Q13.3 2.1 15.8 -1.3Q18.4 -4.8 21.9 -7.1Q25.4 -9.4 29.4 -10.4Q33.5 -11.3 37.6 -11Q41.8 -10.7 45.6 -9.4Q49.5 -8.2 52.9 -6.5Q56.3 -4.8 59.1 -3.2Q62 -1.6 64.5 -.2Q67 1.1 69.4 2.1Q71.8 3.1 74.2 3.8Q76.6 4.6 79 5.4Q81.5 6.2 84.1 7.1Q86.6 8 89.3 9.2Q92 10.4 94.9 11.8Q97.8 13.3 100.8 15.1Q103.9 16.9 107.1 19.3Q110.3 21.6 113.4 24.6Q116.5 27.7 119.1 31.4Q121.7 35.2 123.4 39.6ZM132.8 38.9Q134.8 44 135.2 49.4Q135.6 54.9 134.3 60.1Q133.1 65.3 130.3 69.8Q127.5 74.4 123.6 77.9Q119.8 81.4 115.5 83.9Q111.3 86.4 107.1 88.1Q102.9 89.8 99.1 91.2Q95.3 92.6 91.8 93.8Q88.3 95.1 85.1 96.3Q81.8 97.5 78.6 98.6Q75.3 99.7 72 100.3Q68.7 101 65.3 101.1Q62 101.2 58.7 100.7Q55.4 100.1 52.2 99.2Q49 98.2 45.9 97.1Q42.8 95.9 39.7 94.6Q36.6 93.2 33.4 91.8Q30.3 90.3 27 88.6Q23.8 86.8 20.7 84.5Q17.6 82.2 14.8 79.2Q12 76.3 9.9 72.7Q7.7 69.2 6.2 65.2Q4.7 61.2 3.8 57Q2.9 52.7 2.3 48.4Q1.8 44 1.4 39.5Q1.1 35 .9 30.3Q.7 25.6 .9 20.7Q1.1 15.7 1.9 10.7Q2.8 5.7 4.6 1Q6.5 -3.7 9.5 -7.6Q12.5 -11.5 16.5 -14.1Q20.5 -16.6 25.1 -17.7Q29.7 -18.7 34.4 -18.3Q39.1 -18 43.5 -16.6Q47.8 -15.2 51.7 -13.3Q55.5 -11.5 58.7 -9.7Q62 -7.9 64.9 -6.5Q67.8 -5 70.5 -3.9Q73.2 -2.8 75.9 -1.9Q78.6 -1 81.4 -.1Q84.3 .8 87.2 1.9Q90.1 3 93.2 4.3Q96.3 5.6 99.6 7.3Q102.9 8.9 106.4 10.9Q110 13 113.7 15.6Q117.4 18.3 121.1 21.7Q124.7 25.2 127.8 29.5Q130.9 33.8 132.8 38.9ZM142.3 38.2Q144.6 44 145 50.1Q145.4 56.3 143.9 62.2Q142.4 68.1 139.1 73.2Q135.9 78.3 131.5 82.2Q127.1 86.1 122.3 88.9Q117.4 91.6 112.7 93.5Q107.9 95.4 103.6 96.9Q99.3 98.4 95.3 99.7Q91.4 101.1 87.7 102.4Q84.1 103.6 80.4 104.7Q76.8 105.8 73.1 106.5Q69.4 107.2 65.7 107.2Q62 107.3 58.3 106.8Q54.7 106.2 51.1 105.3Q47.6 104.4 44.1 103.2Q40.5 102 37 100.7Q33.4 99.5 29.7 98Q26 96.5 22.3 94.6Q18.5 92.7 14.9 90.1Q11.3 87.6 8.2 84.2Q5 80.8 2.6 76.8Q.2 72.7 -1.5 68.1Q-3.1 63.5 -4.1 58.7Q-5 53.9 -5.6 48.9Q-6.1 44 -6.4 38.9Q-6.7 33.9 -6.9 28.6Q-7 23.3 -6.8 17.7Q-6.5 12.2 -5.5 6.6Q-4.5 1 -2.4 -4.2Q-.2 -9.5 3.2 -13.8Q6.6 -18 11.1 -20.9Q15.6 -23.7 20.8 -24.8Q25.9 -25.9 31.2 -25.5Q36.4 -25.1 41.3 -23.6Q46.2 -22.1 50.4 -20.1Q54.7 -18.1 58.3 -16.2Q62 -14.3 65.2 -12.7Q68.5 -11.2 71.5 -9.9Q74.6 -8.7 77.7 -7.7Q80.7 -6.7 83.9 -5.6Q87 -4.5 90.3 -3.3Q93.6 -2.1 97 -.6Q100.5 .9 104.2 2.7Q108 4.5 112 6.8Q116.1 9 120.4 12Q124.7 14.9 128.9 18.8Q133.1 22.7 136.6 27.6Q140.1 32.5 142.3 38.2ZM152 37.5Q154.4 44 154.9 50.9Q155.3 57.8 153.5 64.3Q151.7 70.9 148 76.6Q144.3 82.2 139.4 86.5Q134.4 90.8 129 93.9Q123.5 96.9 118.2 98.9Q112.9 101 108.1 102.6Q103.2 104.2 98.8 105.6Q94.5 107 90.4 108.3Q86.3 109.6 82.2 110.7Q78.2 111.8 74.2 112.5Q70.1 113.1 66.1 113.2Q62 113.2 58 112.7Q54 112.1 50.1 111.2Q46.1 110.3 42.2 109.2Q38.3 108.1 34.2 106.9Q30.2 105.7 26 104.3Q21.7 102.8 17.4 100.8Q13.1 98.7 9 95.9Q4.9 93.1 1.4 89.3Q-2.2 85.5 -4.8 80.9Q-7.5 76.3 -9.3 71.1Q-11 65.9 -12 60.5Q-13 55.1 -13.5 49.5Q-14.1 44 -14.3 38.3Q-14.6 32.7 -14.7 26.8Q-14.8 20.9 -14.5 14.8Q-14.1 8.7 -12.9 2.5Q-11.7 -3.7 -9.3 -9.4Q-6.8 -15.1 -3 -19.8Q.9 -24.5 5.9 -27.5Q10.9 -30.6 16.6 -31.8Q22.3 -33 28.1 -32.5Q33.9 -32 39.2 -30.4Q44.6 -28.8 49.3 -26.7Q53.9 -24.7 58 -22.7Q62 -20.6 65.6 -19Q69.2 -17.3 72.6 -16Q76 -14.7 79.4 -13.5Q82.8 -12.4 86.3 -11.1Q89.8 -9.9 93.4 -8.5Q97 -7.1 100.9 -5.5Q104.7 -3.8 108.9 -1.9Q113.1 .1 117.7 2.5Q122.3 5 127.2 8.2Q132.1 11.5 136.8 15.8Q141.6 20.1 145.5 25.6Q149.5 31.1 152 37.5ZM161.7 36.8Q164.4 44 164.8 51.6Q165.2 59.2 163.2 66.5Q161.1 73.7 157 79.9Q152.8 86.1 147.3 90.8Q141.7 95.5 135.7 98.8Q129.6 102.1 123.7 104.3Q117.9 106.6 112.5 108.2Q107.1 109.9 102.3 111.3Q97.5 112.8 92.9 114.1Q88.4 115.5 84 116.6Q79.6 117.6 75.2 118.3Q70.8 118.9 66.4 118.9Q62 118.9 57.7 118.4Q53.3 117.9 49 117Q44.7 116.2 40.4 115.2Q36 114.2 31.5 113.1Q26.9 112 22.1 110.6Q17.3 109.2 12.5 107.1Q7.6 104.9 3 101.8Q-1.7 98.7 -5.6 94.5Q-9.5 90.3 -12.5 85.1Q-15.4 79.9 -17.3 74.1Q-19.1 68.3 -20.1 62.3Q-21.1 56.3 -21.6 50.1Q-22.1 44 -22.4 37.8Q-22.6 31.5 -22.6 25.1Q-22.7 18.6 -22.2 11.9Q-21.7 5.2 -20.3 -1.6Q-18.9 -8.3 -16.1 -14.5Q-13.3 -20.7 -9 -25.7Q-4.8 -30.8 .8 -34Q6.3 -37.3 12.6 -38.5Q18.8 -39.8 25.1 -39.3Q31.4 -38.8 37.2 -37.1Q43 -35.5 48.1 -33.3Q53.2 -31.2 57.6 -29.1Q62 -27 66 -25.3Q69.9 -23.5 73.7 -22.1Q77.5 -20.7 81.2 -19.4Q85 -18.1 88.8 -16.7Q92.6 -15.4 96.6 -13.8Q100.5 -12.2 104.8 -10.4Q109 -8.6 113.6 -6.5Q118.3 -4.4 123.4 -1.7Q128.6 .9 134.1 4.5Q139.5 8 144.9 12.8Q150.2 17.5 154.6 23.6Q159 29.7 161.7 36.8ZM171.6 36.1Q174.5 44 174.9 52.3Q175.2 60.7 172.9 68.6Q170.5 76.6 165.9 83.3Q161.2 90 155.1 95.1Q149 100.2 142.3 103.8Q135.7 107.3 129.2 109.7Q122.8 112.1 116.9 113.8Q111 115.5 105.7 117Q100.4 118.5 95.5 119.8Q90.5 121.2 85.8 122.2Q81 123.3 76.2 123.8Q71.4 124.4 66.7 124.4Q62 124.4 57.3 123.9Q52.7 123.4 48 122.7Q43.4 121.9 38.6 121.1Q33.8 120.3 28.7 119.4Q23.6 118.4 18.2 117.1Q12.9 115.7 7.4 113.5Q1.9 111.3 -3.2 107.9Q-8.4 104.5 -12.7 99.8Q-17.1 95.1 -20.3 89.4Q-23.4 83.6 -25.4 77.2Q-27.4 70.8 -28.4 64.1Q-29.4 57.5 -29.8 50.7Q-30.3 44 -30.4 37.2Q-30.6 30.3 -30.6 23.3Q-30.5 16.2 -29.9 8.9Q-29.3 1.7 -27.6 -5.6Q-26 -12.9 -22.8 -19.5Q-19.7 -26.2 -15 -31.5Q-10.2 -36.9 -4.2 -40.3Q1.9 -43.8 8.6 -45.1Q15.4 -46.4 22.2 -45.9Q28.9 -45.4 35.2 -43.7Q41.4 -42 46.9 -39.8Q52.4 -37.6 57.2 -35.5Q62 -33.4 66.3 -31.6Q70.7 -29.8 74.8 -28.3Q78.9 -26.8 83 -25.4Q87.1 -23.9 91.3 -22.4Q95.4 -20.8 99.7 -19.1Q104 -17.4 108.7 -15.4Q113.3 -13.5 118.4 -11.2Q123.5 -8.9 129.2 -6Q134.9 -3.2 141 .7Q147.1 4.5 153 9.7Q158.9 14.9 163.8 21.6Q168.6 28.3 171.6 36.1ZM181.5 35.4Q184.7 44 185 53.1Q185.3 62.2 182.6 70.8Q179.9 79.4 174.8 86.7Q169.7 93.9 162.9 99.4Q156.2 104.9 149 108.7Q141.7 112.5 134.7 115Q127.6 117.5 121.2 119.3Q114.9 121.1 109.1 122.6Q103.3 124.1 98 125.5Q92.6 126.8 87.4 127.7Q82.3 128.7 77.2 129.2Q72.1 129.7 67 129.7Q62 129.6 57 129.2Q52 128.8 47 128.2Q42 127.6 36.8 127Q31.5 126.4 25.9 125.6Q20.3 124.9 14.3 123.6Q8.3 122.4 2.2 120.1Q-3.9 117.8 -9.6 114.1Q-15.3 110.4 -20.1 105.3Q-24.8 100.1 -28.2 93.8Q-31.7 87.5 -33.7 80.4Q-35.8 73.3 -36.8 66Q-37.8 58.7 -38.1 51.4Q-38.5 44 -38.6 36.6Q-38.7 29.2 -38.5 21.5Q-38.3 13.9 -37.6 6Q-36.8 -1.8 -34.9 -9.6Q-32.9 -17.4 -29.4 -24.5Q-25.9 -31.6 -20.7 -37.2Q-15.5 -42.8 -9 -46.4Q-2.4 -50 4.8 -51.4Q12.1 -52.8 19.3 -52.3Q26.6 -51.8 33.2 -50.1Q39.9 -48.4 45.8 -46.2Q51.7 -44 56.8 -41.9Q62 -39.8 66.7 -38Q71.4 -36.2 75.9 -34.6Q80.4 -33 84.9 -31.4Q89.3 -29.8 93.8 -28.1Q98.3 -26.4 102.9 -24.5Q107.6 -22.6 112.6 -20.4Q117.7 -18.3 123.3 -15.9Q128.9 -13.5 135.1 -10.4Q141.4 -7.3 148.1 -3.2Q154.8 1 161.3 6.6Q167.7 12.3 173 19.6Q178.4 26.8 181.5 35.4ZM191.5 34.7Q194.9 44 195.1 53.8Q195.3 63.7 192.3 72.9Q189.3 82.2 183.7 90Q178 97.8 170.7 103.7Q163.4 109.6 155.5 113.6Q147.7 117.6 140.1 120.3Q132.5 122.9 125.6 124.8Q118.6 126.7 112.4 128.2Q106.2 129.7 100.4 130.9Q94.6 132.2 89.1 133.1Q83.5 134 78.1 134.4Q72.7 134.8 67.3 134.7Q62 134.7 56.7 134.3Q51.4 134 46 133.5Q40.7 133.1 35 132.8Q29.3 132.4 23.1 131.9Q16.9 131.4 10.3 130.3Q3.6 129.2 -3.1 126.8Q-9.9 124.5 -16.1 120.5Q-22.4 116.5 -27.6 110.9Q-32.7 105.3 -36.4 98.3Q-40.1 91.3 -42.2 83.6Q-44.3 75.9 -45.3 67.9Q-46.3 60 -46.6 52Q-46.9 44 -46.8 36Q-46.8 28 -46.5 19.7Q-46.2 11.5 -45.2 3.1Q-44.2 -5.3 -42 -13.6Q-39.8 -21.8 -35.9 -29.3Q-32 -36.8 -26.4 -42.7Q-20.7 -48.6 -13.6 -52.4Q-6.6 -56.1 1.2 -57.6Q8.9 -59 16.6 -58.5Q24.3 -58 31.3 -56.3Q38.4 -54.6 44.7 -52.5Q50.9 -50.3 56.5 -48.3Q62 -46.2 67.1 -44.4Q72.2 -42.6 77 -40.9Q81.9 -39.2 86.7 -37.5Q91.5 -35.8 96.4 -33.9Q101.2 -32 106.2 -29.9Q111.2 -27.8 116.6 -25.6Q122.1 -23.3 128.2 -20.7Q134.3 -18.1 141.1 -14.8Q148 -11.6 155.3 -7.1Q162.6 -2.7 169.6 3.5Q176.7 9.6 182.4 17.5Q188.2 25.4 191.5 34.7ZM201.6 34Q205.1 44 205.2 54.6Q205.4 65.1 202 75.1Q198.7 85 192.5 93.4Q186.4 101.7 178.5 107.9Q170.6 114.2 162.1 118.5Q153.6 122.7 145.4 125.5Q137.3 128.3 129.8 130.2Q122.4 132.2 115.7 133.7Q109 135.1 102.8 136.3Q96.6 137.5 90.7 138.3Q84.7 139.1 79 139.4Q73.3 139.7 67.6 139.6Q62 139.5 56.4 139.3Q50.8 139 45.1 138.8Q39.4 138.6 33.2 138.6Q27 138.5 20.3 138.3Q13.5 138.1 6.2 137.1Q-1.1 136.1 -8.5 133.7Q-16 131.3 -22.8 127Q-29.7 122.8 -35.2 116.6Q-40.8 110.5 -44.7 102.9Q-48.6 95.3 -50.8 86.9Q-53.1 78.5 -54 69.9Q-54.9 61.2 -55.1 52.6Q-55.3 44 -55.2 35.4Q-55 26.7 -54.6 18Q-54.1 9.2 -52.9 .2Q-51.7 -8.7 -49.1 -17.5Q-46.6 -26.2 -42.3 -34.1Q-38 -41.9 -31.8 -48Q-25.7 -54.2 -18.1 -58.1Q-10.6 -62 -2.4 -63.5Q5.8 -65 13.9 -64.5Q22 -64.1 29.5 -62.4Q36.9 -60.8 43.5 -58.7Q50.2 -56.7 56.1 -54.6Q62 -52.6 67.5 -50.8Q72.9 -49.1 78.2 -47.3Q83.4 -45.6 88.6 -43.8Q93.8 -41.9 99 -39.8Q104.1 -37.7 109.5 -35.5Q114.9 -33.2 120.7 -30.7Q126.6 -28.3 133.2 -25.6Q139.8 -22.8 147.2 -19.4Q154.6 -15.9 162.6 -11.1Q170.5 -6.3 178.1 .3Q185.8 6.9 191.9 15.4Q198.1 23.9 201.6 34ZM211.7 33.2Q215.4 44 215.4 55.3Q215.4 66.6 211.7 77.2Q208 87.8 201.3 96.7Q194.6 105.5 186.1 112.2Q177.6 118.8 168.6 123.3Q159.5 127.8 150.8 130.7Q142 133.6 134.1 135.6Q126.1 137.6 118.9 139Q111.7 140.5 105.1 141.6Q98.5 142.7 92.2 143.3Q85.9 144 79.9 144.2Q73.8 144.4 67.9 144.3Q62 144.2 56.1 144.1Q50.3 143.9 44.2 144Q38.1 144.1 31.4 144.4Q24.8 144.7 17.4 144.7Q10 144.8 2 144Q-6 143.2 -14.1 140.8Q-22.2 138.3 -29.6 133.7Q-37.1 129.2 -43.1 122.5Q-49.1 115.8 -53.2 107.6Q-57.4 99.4 -59.6 90.3Q-61.9 81.2 -62.8 71.9Q-63.7 62.5 -63.8 53.3Q-63.9 44 -63.6 34.8Q-63.3 25.5 -62.6 16.2Q-62 6.8 -60.5 -2.7Q-59 -12.1 -56.1 -21.3Q-53.2 -30.5 -48.5 -38.7Q-43.7 -46.8 -37.1 -53.2Q-30.5 -59.6 -22.4 -63.6Q-14.4 -67.5 -5.8 -69.1Q2.9 -70.7 11.4 -70.3Q19.9 -69.9 27.7 -68.4Q35.5 -66.8 42.5 -64.9Q49.4 -62.9 55.7 -61Q62 -59.1 67.9 -57.4Q73.7 -55.6 79.3 -53.9Q85 -52.1 90.5 -50.1Q96.1 -48.1 101.6 -45.8Q107.1 -43.6 112.9 -41.1Q118.6 -38.6 124.9 -36Q131.1 -33.4 138.2 -30.5Q145.3 -27.6 153.4 -24Q161.4 -20.3 170 -15.2Q178.5 -10.1 186.7 -3Q194.9 4.1 201.5 13.3Q208 22.5 211.7 33.2Z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
@@ -1678,14 +1420,14 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
     </div>
   </div>
   <div class="edge" aria-hidden="true"><svg viewBox="0 6 400 288">
-    <!-- art:edge --><defs><linearGradient id="edFade" x1="0" y1=".12" x2="0" y2="1"><stop offset="0" class="ed-f0"/><stop offset="1" class="ed-f1"/></linearGradient></defs>
+    <!-- art:edge --><defs><linearGradient id="edFade" x1="0" y1=".12" x2="0" y2="1"><stop offset="0" class="ed-f0"/><stop offset="1" class="ed-f1"/></linearGradient><radialGradient id="edDeep" cx=".34" cy=".2" r=".7"><stop offset="0" class="ed-d0"/><stop offset="1" class="ed-d1"/></radialGradient></defs>
     <path class="ed-rock" d="M26 102L26 128L49.2 159.2L72.4 172.1L95.6 196.3L118.8 195.8L142 224.2L165.2 202.4L188.4 223.3L211.6 215.5L234.8 224.5L258 199.4L281.2 219.2L304.4 184.4L327.6 184.2L350.8 155.4L374 128L374 102Z"/><path class="ed-rock two" d="M17 102L17 118.1L41.4 149.6L65.8 161.8L90.2 181.1L114.6 179.8L139 195.2L163.4 190.2L187.8 199.5L212.2 191.9L236.6 201.4L261 187.4L285.4 184.9L309.8 171.4L334.2 164.4L358.6 147.8L383 118.1L383 102Z"/>
     <path class="ed-wall" d="M12 84V104A188 66 0 0 0 388 104V84A188 66 0 0 1 12 84Z"/><path d="M12 93.0V104A188 66 0 0 0 388 104V93.0A188 66 0 0 1 12 93.0Z" fill="#000" fill-opacity=".2"/><path d="M12 99.6V104A188 66 0 0 0 388 104V99.6A188 66 0 0 1 12 99.6Z" fill="#000" fill-opacity=".2"/>
     <g class="ed-fall"><path d="M20 101Q25 109.1 25 117.1L26.3 207H41.7L43 129.3Q43 121.3 48 120.8Z"/><path d="M73 130.7Q78 135.2 78 143.2L80 266H104L106 150.2Q106 142.2 111 140.1Z"/><path d="M149 145.5Q154 149 154 157L155.3 236.7H170.7L172 158.3Q172 150.3 177 147.5Z"/><path d="M223 147.5Q228 150.3 228 158.3L230.7 289.9H263.3L266 154.8Q266 146.8 271 143.1Z"/><path d="M303 137.2Q308 139 308 147L309.4 235.4H326.6L328 141.3Q328 133.3 333 128.6Z"/><path d="M351 121.3Q356 121.8 356 129.8L357.1 192.3H370.9L372 119.6Q372 111.6 377 104.2Z"/></g>
     <path class="ed-run" d="M29.9 119V188.6M38.5 119V175.7M85.7 142V240.4M99 142V222.5M158.9 152.7V219.1M167.5 152.7V206.8M238.4 151.9V261.5M256.5 151.9V241.6M313.5 139.4V215.4M323 139.4V201.4M360.4 120.3V177.1M368 120.3V166.4"/><path class="ed-run b" d="M34 119V197.8M90.6 142V259.6M103.5 142V202M80.8 142V208.4M163 152.7V227.9M245.1 151.9V282.8M262.6 151.9V218.9M231.8 151.9V226M318 139.4V225.4M364 120.3V184.7"/>
-    <ellipse class="ed-sea" cx="200" cy="84" rx="188" ry="66"/><path class="ed-ice" d="M15.1 88.2L15.1 83.7 14.8 79.6 14.9 77.3 14.9 83.3ZM15 82.5L15 77.8 15.4 73.8 16.1 71.3 16.1 77.4ZM16.3 76.7L16.3 71.3 17.1 66.4 18.1 66.5 18.1 72.9ZM18.3 72.5L18.3 65 19.6 60.5 21.2 59.6 21.2 68.1ZM21.7 67.4L21.7 61 25 54.2 28.9 51.3 28.9 60.2ZM29.3 59.8L29.3 51.9 31.7 48.1 34.2 46.7 34.2 56.1ZM35.3 55.3L35.3 46.7 39.5 43.3 44.2 40.7 44.2 49.9ZM44.7 49.6L44.7 39.5 48.2 36.9 51.9 36.7 51.9 46ZM53.4 45.3L53.4 35.9 58.4 30.6 63.5 30.2 63.5 41.1ZM64.5 40.7L64.5 30.1 70.5 25.2 76.7 24.9 76.7 36.5ZM77.9 36.1L77.9 26.2 86.4 21.1 95.3 20.6 95.3 31.4ZM96.3 31.2L96.3 21.1 103 15.8 109.9 16.2 109.9 28.2ZM112.1 27.8L112.1 16.5 121.3 12.3 130.8 12.3 130.8 24.7ZM133.1 24.4L133.1 11.2 140.5 8.8 148 9.1 148 22.6ZM150.6 22.3L150.6 9.4 155.8 6.6 161.2 8.7 161.2 21.4ZM164.3 21.2L164.3 9.1 171 7.8 177.7 7.5 177.7 20.5ZM179.8 20.4L179.8 9 185.9 7 192 8.9 192 20.1ZM193.1 20L193.1 7.9 199.7 6.2 206.3 6.4 206.3 20ZM208.3 20.1L208.3 6.4 216.7 4.6 225.1 7.2 225.1 20.6ZM226.6 20.7L226.6 8.7 234.1 5.3 241.5 8.1 241.5 21.6ZM242.7 21.7L242.7 10.3 248.6 9.7 254.6 11.4 254.6 22.9ZM256.9 23.1L256.9 12.5 263.2 11.2 269.5 12.9 269.5 24.7ZM271.7 25.1L271.7 12.7 281.6 12.8 291.1 16.6 291.1 28.4ZM293.5 28.9L293.5 16.3 298.1 15.1 302.7 18.6 302.7 30.9ZM305.3 31.5L305.3 20.7 311.3 20.7 317.2 24.8 317.2 34.7ZM317.9 34.9L317.9 25 322.1 25.4 326.2 27.7 326.2 37.4ZM326.8 37.6L326.8 28.2 330.5 28.6 334 30.9 334 40.1ZM334.6 40.4L334.6 30 341.5 32.1 348 36.9 348 45.9ZM349 46.4L349 38.1 353.2 35.6 357.2 40.2 357.2 50.6ZM358.3 51.3L358.3 43.6 362.3 45.2 366 48.5 366 56.2ZM366.7 56.7L366.7 49.5 370.8 50.4 374.5 56.4 374.5 63.2ZM375.2 64L375.2 56.3 377.1 57 378.7 61.8 378.7 68ZM379.6 69.2L379.6 61.8 381.9 64.5 383.5 70.2 383.5 76.3ZM383.7 76.7L383.7 70.6 384.7 72.5 385.1 76.7 385.1 83.5ZM385.2 84L385.2 77 385.2 77.1 384.9 81.6 384.9 88.2Z"/><path class="ed-ice2" d="M14.8 79.6L14.9 77.3 14.9 83.3 14.8 85.8ZM15.4 73.8L16.1 71.3 16.1 77.4 15.6 79.9ZM17.1 66.4L18.1 66.5 18.1 72.9 17.4 74.8ZM19.6 60.5L21.2 59.6 21.2 68.1 20 70.3ZM25 54.2L28.9 51.3 28.9 60.2 26 63.8ZM31.7 48.1L34.2 46.7 34.2 56.1 32.3 57.9ZM39.5 43.3L44.2 40.7 44.2 49.9 40.7 52.5ZM48.2 36.9L51.9 36.7 51.9 46 49.2 47.8ZM58.4 30.6L63.5 30.2 63.5 41.1 59.6 43.1ZM70.5 25.2L76.7 24.9 76.7 36.5 72 38.5ZM86.4 21.1L95.3 20.6 95.3 31.4 88.6 33.7ZM103 15.8L109.9 16.2 109.9 28.2 104.7 29.6ZM121.3 12.3L130.8 12.3 130.8 24.7 123.7 26.1ZM140.5 8.8L148 9.1 148 22.6 142.4 23.4ZM155.8 6.6L161.2 8.7 161.2 21.4 157.2 21.9ZM171 7.8L177.7 7.5 177.7 20.5 172.7 20.8ZM185.9 7L192 8.9 192 20.1 187.4 20.2ZM199.7 6.2L206.3 6.4 206.3 20 201.3 20ZM216.7 4.6L225.1 7.2 225.1 20.6 218.8 20.3ZM234.1 5.3L241.5 8.1 241.5 21.6 236 21.1ZM248.6 9.7L254.6 11.4 254.6 22.9 250.1 22.3ZM263.2 11.2L269.5 12.9 269.5 24.7 264.8 23.9ZM281.6 12.8L291.1 16.6 291.1 28.4 284 26.6ZM298.1 15.1L302.7 18.6 302.7 30.9 299.3 29.9ZM311.3 20.7L317.2 24.8 317.2 34.7 312.8 33ZM322.1 25.4L326.2 27.7 326.2 37.4 323.1 36.1ZM330.5 28.6L334 30.9 334 40.1 331.4 38.9ZM341.5 32.1L348 36.9 348 45.9 343.1 43.1ZM353.2 35.6L357.2 40.2 357.2 50.6 354.2 48.5ZM362.3 45.2L366 48.5 366 56.2 363.2 53.7ZM370.8 50.4L374.5 56.4 374.5 63.2 371.7 59.9ZM377.1 57L378.7 61.8 378.7 68 377.5 66ZM381.9 64.5L383.5 70.2 383.5 76.3 382.3 72.7ZM384.7 72.5L385.1 76.7 385.1 83.5 384.8 80.1ZM385.2 77.1L384.9 81.6 384.9 88.2 385.1 86.1Z"/>
+    <ellipse class="ed-sea" cx="200" cy="84" rx="188" ry="66"/><ellipse class="ed-deep" cx="200" cy="84" rx="188" ry="66"/>
+    <path class="ed-rim" d="M13.4 87.3L13.5 88.4L13.8 89.5L14.1 90.6L14.4 91.7L14.8 92.8L15.3 93.9L15.8 95L16.3 96.1L16.9 97.2L17.6 98.3L18.3 99.3L19.1 100.4L19.9 101.5M48.4 122.4L50.3 123.3L52.2 124.1L54.1 125L56.1 125.9L58.2 126.7L60.2 127.5L62.4 128.4L64.5 129.2L66.7 130L68.9 130.8L71.2 131.5M112 141.9L114.8 142.4L117.7 142.9L120.5 143.4L123.4 143.8L126.3 144.3L129.2 144.7L132.1 145.1L135.1 145.5L138 145.9L141 146.3L144 146.6L147.1 146.9M177.9 149.1L181.1 149.3L184.2 149.4L187.4 149.5L190.5 149.5L193.7 149.6L196.8 149.6L200 149.6L203.2 149.6L206.3 149.6L209.5 149.5L212.6 149.5L215.8 149.4L218.9 149.3L222.1 149.1M273.7 144.3L276.6 143.8L279.5 143.4L282.3 142.9L285.2 142.4L288 141.9L290.7 141.4L293.5 140.8L296.2 140.2L298.9 139.7L301.6 139.1M333.3 130L335.5 129.2L337.6 128.4L339.8 127.5L341.8 126.7L343.9 125.9L345.9 125L347.8 124.1L349.7 123.3M377.4 104.7L378.3 103.6L379.3 102.5L380.1 101.5L380.9 100.4L381.7 99.3L382.4 98.3L383.1 97.2L383.7 96.1L384.2 95L384.7 93.9L385.2 92.8L385.6 91.7L385.9 90.6L386.2 89.5L386.5 88.4L386.6 87.3"/>
     <use class="ed-shelf" href="#fe-land" transform="translate(12 18) scale(1.88 0.66)"/><use class="ed-side" href="#fe-land" transform="translate(12 19.2) scale(1.88 0.66)"/><use class="ed-side" href="#fe-land" transform="translate(12 17.4) scale(1.88 0.66)"/><use class="ed-land" href="#fe-land" transform="translate(12 14.8) scale(1.88 0.66)"/>
-    <path class="ed-ice" d="M385.1 87L385.1 82.3 384.6 83.9 383.5 88.1 383.5 93.6ZM383.4 93.9L383.4 89.1 382.6 89.2 381.7 92.8 381.7 97.6ZM381 98.8L381 92 379.2 92.2 377 97.1 377 104.1ZM344.2 125.8L344.2 119.3 337.4 120.5 330.1 125.8 330.1 131.3ZM305.1 138.5L305.1 132.2 296.3 133 287.1 136.1 287.1 142.4ZM286 142.6L286 137.6 277.1 135.4 268.1 139.1 268.1 145.5ZM212.3 149.9L212.3 145.5 206.2 143.3 200.1 145.6 200.1 150ZM196.9 150L196.9 143.5 191 141.4 185 142.9 185 149.8ZM145.1 147.1L145.1 141.1 134.8 137.7 124.7 138.8 124.7 144.4ZM68.4 130.7L68.4 126 63.7 122.6 59.1 121.4 59.1 127.2ZM57.9 126.7L57.9 119.9 54.2 117.2 50.6 118.4 50.6 123.4ZM19.3 99.2L19.3 93.7 17.7 89.7 16.4 89.4 16.4 93.5ZM16.2 93L16.2 86.6 15.7 83.7 15.3 85 15.3 89.5ZM15.1 88.5L15.1 83.5 15 80.8 14.9 81.4 14.9 87Z"/><path class="ed-ice2" d="M384.6 83.9L383.5 88.1 383.5 93.6 384.3 90.3ZM382.6 89.2L381.7 92.8 381.7 97.6 382.4 95.7ZM379.2 92.2L377 97.1 377 104.1 378.6 101.4ZM337.4 120.5L330.1 125.8 330.1 131.3 335.5 128.6ZM296.3 133L287.1 136.1 287.1 142.4 294 140.5ZM277.1 135.4L268.1 139.1 268.1 145.5 274.9 144.1ZM206.2 143.3L200.1 145.6 200.1 150 204.6 150ZM191 141.4L185 142.9 185 149.8 189.5 149.9ZM134.8 137.7L124.7 138.8 124.7 144.4 132.3 145.8ZM63.7 122.6L59.1 121.4 59.1 127.2 62.6 129ZM54.2 117.2L50.6 118.4 50.6 123.4 53.3 125.1ZM17.7 89.7L16.4 89.4 16.4 93.5 17.4 96.4ZM15.7 83.7L15.3 85 15.3 89.5 15.6 91.3ZM15 80.8L14.9 81.4 14.9 87 15 87.7Z"/>
     <g transform="translate(309 127)"><path class="ed-wake" d="M-13 5.5q-7 .8-13 4M-12 2.5q-8-.6-15 1.2"/><g class="ed-boat"><path fill="#1c1b18" d="M-9.5 0H10L6.2 5.5H-6Z"/><path fill="#fff7e6" d="M.8-1.5V-18.5C6-15 9-9 9.5-3.5Q5-1.5 .8-1.5ZM-1-1.5V-14.5C-5-11.5-7-7.5-7.5-3.5Q-4-1.5-1-1.5Z"/><path class="ed-pin" style="stroke:none" d="M-.4-19.5V-24L6-21.8Z"/></g></g>
     <ellipse cx="197.4" cy="96.7" rx="8.5" ry="2.8" fill="#2a0c02" fill-opacity=".34"/>
     <g transform="translate(192.4 96.1)"><g class="ed-drop"><path class="ed-pin" d="M0 0C-5.28 -7.92 -11 -13.86 -11 -22A11 11 0 0 1 11 -22C11 -13.86 5.28 -7.92 0 0Z"/><path d="M0 0C5.28 -7.92 11 -13.86 11 -22A11 11 0 0 0 0 -33Z" fill="#000" fill-opacity=".13"/><circle class="ed-hole" cy="-22" r="4.3"/></g></g>
@@ -1755,7 +1497,7 @@ body.sw-wait :is(#chatBtn,#emoBtn,#sabHand){visibility:hidden}
   <div class="chip shapetag" id="drawTag" hidden></div>
   <div id="trace" hidden><div id="traceArea" class="drawing"><svg id="traceSvg" viewBox="-20 -20 1040 1040" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="paper" x="0" y="0" width="1000" height="1000" rx="5"/><clipPath id="traceClip"><rect x="0" y="0" width="1000" height="1000" rx="5"/></clipPath><g id="traceLand" clip-path="url(#traceClip)"></g><g id="traceG"></g><text id="traceWait" x="500" y="512"></text></svg></div></div>
   <div id="blitz" hidden><div id="bzBox"><div id="bzPic"></div><div class="bzfoot"><span class="bzcount" id="bzCount"></span><button class="mini" id="bzSkip" type="button" data-i="bzSkip"></button></div></div></div>
-  <div id="blackout" hidden><svg class="bo-stars" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M14 12l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M82 9l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/><path d="M67 30l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M27 37l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M90 46l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M8 58l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M45 6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg><div class="bo-in"><span class="bo-ring"><i></i></span><svg class="bo-disc" viewBox="0 0 120 34" aria-hidden="true"><path d="M8 14A52 11 0 0 0 112 14V20A52 11 0 0 1 8 20Z" fill="#050408"/><ellipse cx="60" cy="14" rx="52" ry="11" fill="#17151f"/><use href="#fe-land" transform="translate(8 3) scale(.52 .11)" fill="#0c0b11"/><path d="M14 8.9A52 11 0 0 1 106 8.9" fill="none" stroke="#f6c453" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/></svg><b data-i="sab_bo"></b><small id="boBy"></small><i data-i="boSub"></i></div></div>
+  <div id="blackout" hidden><svg class="bo-stars" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M14 12l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M82 9l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/><path d="M67 30l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M27 37l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M90 46l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M8 58l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><path d="M45 6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg><div class="bo-in"><span class="bo-ring"><i class="c3"></i></span><svg class="bo-disc" viewBox="0 0 120 34" aria-hidden="true"><path d="M8 14A52 11 0 0 0 112 14V20A52 11 0 0 1 8 20Z" fill="#050408"/><ellipse cx="60" cy="14" rx="52" ry="11" fill="#17151f"/><use href="#fe-land" transform="translate(8 3) scale(.52 .11)" fill="#0c0b11"/><path d="M14 8.9A52 11 0 0 1 106 8.9" fill="none" stroke="#f6c453" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/></svg><b data-i="sab_bo"></b><small id="boBy"></small><i data-i="boSub"></i></div></div>
   <div class="chip shapetag" id="fxTag" hidden></div>
   <div id="tourCard" aria-live="polite"></div>
   <div class="hud">
@@ -2128,7 +1870,9 @@ const okColor = (c, fb) => /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : fb;
 const isLight = c => { const n = parseInt(c.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); };
   return .2126*f(n>>16) + .7152*f((n>>8)&255) + .0722*f(n&255) > .34; };
 const lightCls = c => isLight(okColor(c, '#888888')) ? ' light' : '';
-// Avatars: 'letter' is de eerste letter van de naam, de rest zijn symbolen uit de sprite (#av-<id>).
+// Avatars: 'letter' is de eerste letter van de naam, xavi en joe zijn foto's, de rest zijn 3D-figuren uit art/avatars.webp.
+// AV3: de volgorde op dat blad (6 naast elkaar), gelijk aan de volgorde in tools/art3d/models.js.
+const AV3 = ['angler','shroom','wisp','face','snail','apple','ufo','duck','cactus','owl','ghost','robot','skull','toast','octo','onion','gnome','clog','jelly','clops','cloud'];
 const AVATARS = ['letter','angler','shroom','wisp','face','snail','apple','ufo','duck','cactus','owl','ghost','robot','skull','toast','octo','onion','gnome','clog','jelly','clops','cloud','xavi','joe'];
 const XAVI_IMG = 'data:image/jpeg;base64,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';
 // Een keer omzetten naar een korte blob-URL, zodat de lange base64-string niet bij elke render in de DOM belandt.
@@ -6002,7 +5746,8 @@ function avaInner(p){
   const a = avKey(p.avatar);
   if (a === 'joe') return `<span class="avPh" style="--c:${p.color}"><img src="${JOE_SRC}" alt=""></span>`;
   if (a === 'xavi') return `<span class="avPh" style="--c:${p.color}"><img src="${XAVI_SRC}" alt=""></span>`;
-  return a === 'letter' ? esc(plain(String(p.name||'').trim()[0] || '?').toUpperCase()) : `<svg class="av"><use href="#av-${a}"/></svg>`;
+  if (a === 'letter') return `<b class="avL">${esc(plain(String(p.name||'').trim()[0] || '?').toUpperCase())}</b>`;
+  const i = AV3.indexOf(a); return `<i class="av3" style="background-position:${i % 6 * 20}% ${Math.floor(i / 6) * 100 / 3}%"></i>`;
 }
 function avaHtml(p, size){ return `<span class="avatar ${size||'sm'}${lightCls(p.color)}" style="background:${p.color};--avc:${p.color}">${avaInner(p)}</span>`; }
 
@@ -6085,7 +5830,8 @@ function renderLobby(){
   // Sabotage aan: de drie soorten kaarten als voorproefje, tik voor uitleg en om te zien wat er over het scherm trekt. In de lobby begint ook het tellen van meldingen opnieuw.
   $('#sabFreqField').hidden = alone || !S.settings.sabotage;
   const deck = $('#sabDeck'); deck.hidden = alone || !S.settings.sabotage; sabSeen = 0;
-  if (!deck.hidden && deck.dataset.lang !== lang){ deck.dataset.lang = lang; deck.innerHTML = SAB_TYPES.map(k => `<button class="sc play" type="button" data-k="${k}" aria-label="${esc(t('sab_' + k))}">${SAB_ART[k]}<span class="sc-nm">${esc(t('sab_' + k))}</span></button>`).join(''); }
+  if (!deck.hidden) artLoad();
+  if (!deck.hidden && deck.dataset.lang !== lang){ deck.dataset.lang = lang; deck.innerHTML = SAB_TYPES.map(k => `<button class="sc play" type="button" data-k="${k}" aria-label="${esc(t('sab_' + k))}">${sabFace(k)}</button>`).join(''); }
   if (tour) renderTourSettings(edit, tm);
   const n = S.players.filter(p=>p.connected).length;
   $('#startBtn').style.display = edit ? '' : 'none';
@@ -7065,20 +6811,46 @@ function spotMark(ll){
   L.circleMarker(ll, { radius:12, stroke:false, fillColor:'#000', fillOpacity:.28, interactive:false }).addTo(rmap);
   return L.circleMarker(ll, { radius:8, color:'#fff', weight:3, fillColor:'#e8552a', fillOpacity:1 }).addTo(rmap);
 }
-// Een stapel van n schijven in de kleur van de speler (96 breed, 12 per schijf). De plek staat op de bovenste schijf, plat geschilderd.
-const POD_N = 7, POD_OFF = [0, 2, -1.5, 1.5, -2, 1, -1];
+// Een stapel van n schijven in de kleur van de speler, op een sokkel met de plek erop (108 breed, 13 per schijf).
+// De blokken op de zijkant liggen per schijf een slag gedraaid (POD_ROT), zo lees je losse schijven. Op de bovenste ligt de wereldkaart.
+const POD_N = 7, POD_OFF = [0, 1.6, -1.2, 1.2, -1.8, .8, -.8], POD_ROT = [8, 27, 1, 19, 33, 12, 24];
+const POD_METAL = [, ['#ffd968', '#6b4300'], ['#dfe5eb', '#3d4852'], ['#e79a63', '#4c230a']];
 function podStack(color, n, rank){
-  const H = 12 * n + 24, ink = isLight(color) ? '#15151f' : '#fff';
-  let s = '';
+  const H = 54 + 13 * n, py = H - 41, pt = (cx, cy, rx, ry, a) => { a *= Math.PI / 180; return `${(cx + rx * Math.sin(a)).toFixed(1)} ${(cy + ry * Math.cos(a)).toFixed(1)}`; };
+  const side = (cx, cy, rx, ry, h) => `M${cx - rx} ${cy}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}V${cy + h}A${rx} ${ry} 0 0 1 ${cx - rx} ${cy + h}Z`;
+  const [metal, dark] = POD_METAL[rank], p = side(54, py, 51, 13.5, 26);
+  let s = `<ellipse cx="55" cy="${H - 12}" rx="54" ry="13" fill="#000" fill-opacity=".28"/><path d="${p}" fill="${metal}"/><path d="${p}" fill="url(#pd-side)"/><path d="M3 ${py + 5}A51 13.5 0 0 0 105 ${py + 5}M3 ${py + 22}A51 13.5 0 0 0 105 ${py + 22}" fill="none" stroke="${dark}" stroke-opacity=".28" stroke-width="1.2"/>`
+    + `<ellipse cx="54" cy="${py}" rx="51" ry="13.5" fill="${metal}"/><ellipse cx="54" cy="${py}" rx="51" ry="13.5" fill="url(#pd-top)"/><ellipse cx="55" cy="${py + 1.5}" rx="46" ry="12" fill="#000" fill-opacity=".26"/>`
+    + `<text x="54" y="${py + 34.5}" text-anchor="middle" fill="#fff" fill-opacity=".55">${rank}</text><text x="54" y="${py + 33.5}" text-anchor="middle" fill="${dark}">${rank}</text>`;
   for (let i = 0; i < n; i++){
-    const cy = H - 24 - 12 * i, x = POD_OFF[i % POD_OFF.length], d = `M${4 + x} ${cy}A44 11 0 0 0 ${92 + x} ${cy}V${cy + 12}A44 11 0 0 1 ${4 + x} ${cy + 12}Z`;
-    s += `<g class="dsc" style="animation-delay:${i * 80}ms"><path d="${d}" fill="${color}"/><path d="${d}" fill="#000" fill-opacity=".3"/>`
-      // lichte rib op de zijkant, donkere streep eronder: zo lees je losse schijven, ook als ze recht op elkaar liggen
-      + `<path d="M${7 + x} ${cy + 7.4}A44 11 0 0 0 ${26 + x} ${cy + 13.6}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2.4" stroke-linecap="round"/><path d="M${4 + x} ${cy + 12}A44 11 0 0 0 ${92 + x} ${cy + 12}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.2"/>`
-      + `<ellipse cx="${48 + x}" cy="${cy}" rx="44" ry="11" fill="${color}"/><ellipse cx="${48 + x}" cy="${cy}" rx="43.2" ry="10.4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>`
-      + (i === n - 1 ? `<ellipse cx="${48 + x}" cy="${cy}" rx="33" ry="7.6" fill="#000" fill-opacity=".1"/><text transform="translate(${48 + x} ${cy}) scale(1 .5)" text-anchor="middle" dy=".36em" fill="${ink}">${rank}</text>` : '') + '</g>';
+    const cx = 54 + POD_OFF[i % 7], cy = py - 13 * (i + 1), d = side(cx, cy, 44, 11.6, 13); let v = '', top = '';
+    for (let a = POD_ROT[i % 7] - 90; a < 270; a += 36){
+      if (a - 6.5 > -90 && a + 6.5 < 90) v += `M${pt(cx, cy, 44, 11.6, a - 6.5)}A44 11.6 0 0 0 ${pt(cx, cy, 44, 11.6, a + 6.5)}L${pt(cx, cy + 13, 44, 11.6, a + 6.5)}A44 11.6 0 0 1 ${pt(cx, cy + 13, 44, 11.6, a - 6.5)}Z`;
+      if (i === n - 1) top += `M${pt(cx, cy, 44, 11.6, a - 6.5)}A44 11.6 0 0 0 ${pt(cx, cy, 44, 11.6, a + 6.5)}L${pt(cx, cy, 38, 10, a + 6.5)}A38 10 0 0 1 ${pt(cx, cy, 38, 10, a - 6.5)}Z`;
+    }
+    s += `<g class="dsc" style="--k:${i}"><path d="${d}" fill="${color}"/><path d="${v}" fill="#fff" fill-opacity=".86"/><path d="${d}" fill="url(#pd-side)"/><path d="M${cx - 44} ${cy + 13}A44 11.6 0 0 0 ${cx + 44} ${cy + 13}" fill="none" stroke="#000" stroke-opacity=".42" stroke-width="1.1"/>`
+      + `<ellipse cx="${cx}" cy="${cy}" rx="44" ry="11.6" fill="${color}"/>`
+      + (i < n - 1 ? '' : `<path d="${top}" fill="#fff" fill-opacity=".86"/><ellipse cx="${cx}" cy="${cy}" rx="37" ry="9.6" fill="#000" fill-opacity=".2"/><use href="#fe-land" transform="translate(${cx - 34} ${cy - 7.6}) scale(.34 .083)" fill="#000" fill-opacity=".3"/><use href="#fe-land" transform="translate(${cx - 34} ${cy - 8.8}) scale(.34 .083)" fill="#fff" fill-opacity=".8"/><ellipse cx="${cx + 1}" cy="${cy + 1.4}" rx="24" ry="6" fill="#000" fill-opacity=".3"/>`)
+      + `<ellipse cx="${cx}" cy="${cy}" rx="44" ry="11.6" fill="url(#pd-top)"/><ellipse cx="${cx}" cy="${cy}" rx="43.4" ry="11.1" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></g>`;
   }
-  return `<svg class="stk" viewBox="0 0 96 ${H}" aria-hidden="true">${s}</svg>`;
+  return `<svg class="stk" viewBox="0 0 108 ${H}" aria-hidden="true">${s}</svg>`;
+}
+// Een speler op het podium: figuur (letter of foto als munt), stapel, naam en punten.
+function podHtml(p, r, n, rank, d0, colors){
+  const a = avKey(p.avatar), fig = AV3.includes(a) ? avaInner(p) : avaHtml(p, 'tok');
+  const win = rank === 1 && r.score > 0, cnf = !win ? '' : `<span class="pd-cnf">${Array.from({ length: 22 }, (_, i) => { const u = i / 21 * 2 - 1; return `<i style="--c:${colors[i % colors.length]};--x:${Math.round(u * 150 + (i * 37 % 23) - 11)};--y:${-Math.round(95 - u * u * 70 + (i * 53 % 41))};--a:${200 + i * 67 % 300}"></i>`; }).join('')}</span>`;
+  return `<div class="pod p${rank}" style="--n:${n};--d0:${d0}s"><span class="pd-fig">${fig}${win ? '<i class="c3 pd-crown"></i>' : ''}</span>${podStack(okColor(p.color, '#888888'), n, rank)}<span class="pn">${esc(plain(p.name))}</span><span class="ps" data-to="${r.score}">${r.score}</span>${cnf}</div>`;
+}
+// Punten lopen op terwijl de stapel groeit. Zonder animaties staan ze er meteen.
+function podCount(){
+  if (!ui.fx || document.hidden) return;
+  document.querySelectorAll('#podium .pod').forEach(el => {
+    const ps = el.querySelector('.ps'), to = +(ps ? ps.dataset.to : 0); if (!(to > 0)) return;
+    const st = getComputedStyle(el), t0 = performance.now() + parseFloat(st.getPropertyValue('--d0')) * 1000, ms = 300 + 90 * parseFloat(st.getPropertyValue('--n'));
+    ps.textContent = '0';
+    const step = n => { if (!ps.isConnected) return; const u = Math.max(0, Math.min(1, (n - t0) / ms)); ps.textContent = Math.round(to * (1 - Math.pow(1 - u, 3))); if (u < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
 }
 function renderFinal(){
   show('final');
@@ -7086,10 +6858,15 @@ function renderFinal(){
   const F = S.final, P = id => playerById(id) || { name:'?', color:'#888' };
   // Podium: de winnaar krijgt POD_N schijven, de rest naar verhouding van de punten (minstens een).
   const top = F.ranking.slice(0,3), order = [top[1], top[0], top[2]], podMax = Math.max(1, top[0] ? top[0].score : 1);
-  $('#podium').innerHTML = order.map((r,i) => { if (!r) return '<div class="pod"></div>';
-    const p = P(r.id), n = Math.max(1, Math.min(POD_N, Math.round(r.score / podMax * POD_N)));
-    return `<div class="pod" style="--n:${n}"><span class="pn">${esc(plain(p.name))}</span><span class="ps">${r.score}</span>${avaHtml(p,'sm')}${podStack(p.color, n, [2,1,3][i])}</div>`; }).join('');
-  $('#finBody').innerHTML = F.ranking.map((r,i)=>`<tr><td>${i+1}</td><td><span class="row" style="gap:7px">${avaHtml(P(r.id),'xs')}<span>${esc(P(r.id).name)}</span></span></td><td class="n">${r.correct}/${S.roundN}</td><td class="n">${r.score}</td></tr>`).join('');
+  // Alleen opnieuw opbouwen als er iets veranderde: anders begint de animatie bij elk bericht van de host opnieuw.
+  const pod = $('#podium'), psig = JSON.stringify(top.map(r => { const p = P(r.id); return [r.score, p.name, p.color, p.avatar]; }));
+  if (renderedResult !== 'final' || pod.dataset.sig !== psig){
+    pod.dataset.sig = psig; pod.style.setProperty('--w', top[0] ? okColor(P(top[0].id).color, '#888888') : 'var(--acc)');
+    const colors = [...new Set([...top.map(r => okColor(P(r.id).color, '#888888')), '#ffc94a', '#ffffff'])];
+    pod.innerHTML = '<svg class="pd-map" aria-hidden="true"><use href="#topo"/></svg>' + order.map((r, i) => r ? podHtml(P(r.id), r, Math.max(1, Math.min(POD_N, Math.round(r.score / podMax * POD_N))), [2, 1, 3][i], [.3, top.length > 1 ? .65 : 0, 0][i], colors) : '<div class="pod"></div>').join('');
+    podCount();
+  }
+  $('#finBody').innerHTML = F.ranking.map((r, i) => { const p = P(r.id); return `<tr><td><span class="mdl" data-r="${i + 1}">${i + 1}</span></td><td><span class="row">${avaHtml(p, 'mid')}<span class="fnm"><b>${esc(p.name)}</b><span class="fbar"><i style="--c:${p.color};--v:${Math.max(0, Math.min(100, Math.round(r.score / podMax * 100)))}%"></i></span></span></span></td><td class="n">${r.correct}/${S.roundN}</td><td class="n">${r.score}</td></tr>`; }).join('');
   // Toernooi: punten per modus, de hoogste per modus in goud.
   const fm = $('#finModes'), modes = S.settings.mode === 'tour' ? TOUR_MODES.filter(m => F.ranking.some(r => r.bm && r.bm[m] != null)) : [];
   fm.hidden = !modes.length;
@@ -7559,6 +7336,12 @@ function updateChat(){
   const on = !!room && !solo && document.body.dataset.screen && document.body.dataset.screen !== 'start';
   $('#chatBtn').classList.toggle('show', on); $('#emoBtn').classList.toggle('show', on); document.body.classList.toggle('chat-on', on);
   if (!on){ $('#chat').classList.remove('on'); closeEmoTray(); }
+  else artLoad();
+}
+// Haalt de bladen voor emotes en kaarten alvast op, anders is de eerste keer even leeg. Een blad dat er al is komt uit de cache.
+function artLoad(){
+  const pin = (getComputedStyle(document.documentElement).getPropertyValue('--pin').match(/art\/[\w-]+\.webp/) || [])[0];
+  for (const f of [pin, 'art/cards.webp', 'art/compass.webp', 'art/coin.webp']) if (f && !artLoad[f]){ artLoad[f] = new Image(); artLoad[f].src = f; }
 }
 function renderChat(){
   const log = $('#chatLog'); if (!log) return;
@@ -7590,50 +7373,15 @@ $('#chatForm').addEventListener('submit', e => {
 $('#chatIn').addEventListener('keydown', e => e.stopPropagation());
 
 /* ================= EMOTES =================
-   Vijf buien van Pinnetje (inline SVG, 64x64): een kaartpin met dunne armen en benen, in de vlakke tinten van het spel.
-   Lijf, benen en maten zijn overal gelijk, alleen het gezicht en de armen verschillen. De animaties staan in de CSS (.pc-*)
-   en lopen bij .play (popup) of hover (balk). Een element met een CSS animatie krijgt geen transform attribuut. */
-const STAR = 'M0-5Q.8-.8 5 0Q.8.8 0 5Q-.8.8-5 0Q-.8-.8 0-5Z';
-const DISC = '<circle class="em-disc" cx="32" cy="32" r="30"/>';
-const PC_BODY = 'M32 44C25.5 36.5 21 31 21 23a11 11 0 0 1 22 0c0 8-4.5 13.5-11 21z';
-const PC_LEGS = '<g class="pc-leg l"><path class="em-ln a" d="M29.5 38L27.6 53"/><path class="em-ln g pc-foot" d="M27.6 53h-3.6"/></g><g class="pc-leg r"><path class="em-ln a" d="M34.5 38L36.4 53"/><path class="em-ln g pc-foot" d="M36.4 53h3.6"/></g>';
-// Een arm: lijn vanaf de schouder met een gouden hand op (x, y)
-const pcArm = (side, d, x, y) => `<g class="pc-arm ${side}"><path class="em-ln a" d="${d}"/><path class="em-ln g pc-hand" d="M${x} ${y}h.01"/></g>`;
-// Het figuurtje: benen, dan armen achter het lijf, het lijf, het gezicht en wat er nog voor het lijf langs moet
-const pinGuy = (mood, back, face, front = '') => `<g class="pc pc-${mood}">${PC_LEGS}<g class="pc-top">${back}<path class="em-acc" d="${PC_BODY}"/>${face}${front}</g></g>`;
-const PC_EYES = '<circle class="em-card" cx="27.6" cy="22.2" r="1.8"/><circle class="em-card" cx="36.4" cy="22.2" r="1.8"/>';
+   Vijf buien van Pinnetje, een kaartpin als 3D-poppetje. De beelden staan in art/pin-<accent>.webp (tools/art3d), rij voor rij.
+   r is de rij op het blad, t de duur van een rondje. De animatie staat in de CSS (.guy) en loopt bij .play (popup) of hover (balk). */
+const guy = (r, t) => `<i class="guy" style="--r:${r};--t:${t}s"></i>`;
 const EMOTES = {
-  // Blij: zwaait en maakt een sprongetje
-  smile: `<svg viewBox="0 0 64 64">${DISC}
-    <g transform="translate(13 15)"><path class="em-gold em-fb pc-spark" d="${STAR}"/></g>
-    <g transform="translate(51 43) scale(.7)"><path class="em-gold em-fb pc-spark two" d="${STAR}"/></g>
-    ${pinGuy('smile', pcArm('l', 'M23 28Q15 30 14 38', 14, 38) + pcArm('r', 'M41 28Q49 27 50 18', 50, 18),
-      PC_EYES + '<path class="em-ln c pc-f" d="M27 26.2Q32 31.4 37 26.2"/>')}</svg>`,
-  // Haha: ogen dicht, mond open, hand op de buik
-  laugh: `<svg viewBox="0 0 64 64">${DISC}
-    <g class="em-ln g em-fb pc-ha"><path d="M13 20l-4.5-2M16 14l-3-3.2M11.8 27.5H7.4"/></g>
-    ${pinGuy('laugh', pcArm('r', 'M41 28Q50 28 51 19', 51, 19),
-      '<path class="em-ln c pc-f" d="M25.4 22.8q2.2-3 4.4 0M34.2 22.8q2.2-3 4.4 0"/><path class="em-card" d="M26.8 25.8h10.4a5.2 5.2 0 0 1-10.4 0z"/>'
-      + '<circle class="em-sea em-fb pc-joy" style="--dx:-5px;--dy:-4px" cx="20.4" cy="17.4" r="1.6"/><circle class="em-sea em-fb pc-joy" style="--dx:5px;--dy:-4px" cx="43.6" cy="17.4" r="1.6"/>',
-      pcArm('l', 'M23 28Q15 35 27.5 35.5', 28, 35.6))}</svg>`,
-  // Snik: tranen met tuiten in een plas
-  cry: `<svg viewBox="0 0 64 64">${DISC}
-    <ellipse class="em-sea em-fb pc-puddle" cx="32" cy="54.6" rx="16" ry="2.6"/>
-    ${pinGuy('cry', pcArm('l', 'M23 28Q17 33 18 41', 18, 41) + pcArm('r', 'M41 28Q47 33 46 41', 46, 41),
-      '<path class="em-ln c pc-f" d="M25.4 22q2.2 2.8 4.4 0M34.2 22q2.2 2.8 4.4 0M24.6 19.2l4.6-1.9M39.4 19.2l-4.6-1.9"/><path class="em-card" d="M28 30.4q4-5.6 8 0z"/>')}
-    <path class="em-ln s pc-tear" d="M21.4 20.6Q12 15.5 9.5 36"/><path class="em-ln s pc-tear" d="M42.6 20.6Q52 15.5 54.5 36"/></svg>`,
-  // Grr: loopt rood aan, stampt en stoomt
-  angry: `<svg viewBox="0 0 64 64">${DISC}
-    <path class="em-ln k pc-steam" style="stroke-width:2;opacity:.6" d="M15.5 19q-2.4-2.2-.4-4.6t-.2-4.6"/><path class="em-ln k pc-steam" style="stroke-width:2;opacity:.6" d="M48.5 19q2.4-2.2.4-4.6t.2-4.6"/>
-    <path class="em-ln g pc-bam" style="stroke-width:2.2" d="M44 51l3.2-1.8M44.4 55h3.8"/>
-    ${pinGuy('angry', pcArm('l', 'M23 28L14.5 36', 14.5, 36) + pcArm('r', 'M41 28L49.5 36', 49.5, 36),
-      `<path class="pc-red" d="${PC_BODY}"/><path class="em-ln c pc-f" d="M24.6 18.6l5.4 2.6M39.4 18.6l-5.4 2.6M28 30Q32 26.6 36 30"/><circle class="em-card" cx="27.8" cy="23.6" r="1.7"/><circle class="em-card" cx="36.2" cy="23.6" r="1.7"/>`)}</svg>`,
-  // Smooth: zonnebril op en glijden maar
-  dance: `<svg viewBox="0 0 64 64">${DISC}
-    <g transform="translate(48.5 18.5)"><g class="pc-note"><path class="em-ln g" style="stroke-width:1.8" d="M0 0v-7.5l4.5-1.4"/><ellipse class="em-gold" cx="-1.7" cy="0" rx="2.2" ry="1.7"/></g></g>
-    <g transform="translate(14 46) scale(.8)"><g class="pc-note two"><path class="em-ln g" style="stroke-width:1.8" d="M0 0v-7.5l4.5-1.4"/><ellipse class="em-gold" cx="-1.7" cy="0" rx="2.2" ry="1.7"/></g></g>
-    ${pinGuy('dance', pcArm('l', 'M23 28Q14 27 12 19', 12, 19) + pcArm('r', 'M41 28Q49 31 51 38', 51, 38),
-      '<path class="pc-shade ln" d="M23 20.4h18"/><path class="pc-shade" d="M24.2 20h7v2.6a3.5 3.5 0 0 1-7 0zM32.8 20h7v2.6a3.5 3.5 0 0 1-7 0z"/><path class="pc-glint" d="M26.2 21.6l1.4 1.8M34.8 21.6l1.4 1.8"/><path class="em-ln c pc-f" d="M29.5 29.4q3.4 2 6.2-1.2"/>')}</svg>`,
+  smile: guy(0, 1.1),   // Blij: zwaait en springt
+  laugh: guy(1, 1),     // Haha: hand op de buik, tranen van het lachen
+  cry:   guy(2, 1.2),   // Snik: fonteinen uit de ogen, een plas onder de voeten
+  angry: guy(3, .9),    // Grr: rood hoofd, stampen en stoom
+  dance: guy(4, 1.3),   // Smooth: zonnebril op, om en om een arm de lucht in
 };
 const EMO_SFX = { smile:[[659,0],[880,100]], laugh:[[784,0],[784,110],[880,220],[784,330]], cry:[[440,0],[392,160],[330,320]], angry:[[147,0],[139,120],[147,240]], dance:[[523,0],[659,140],[784,280],[659,420]] };
 const EMO_COOLDOWN = 1500, emoSeen = {};
@@ -7673,49 +7421,31 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEmoTray
 
 /* ================= SABOTAGE (scherm) =================
    Kaarten, je hand, de uitleg met de speelknop en de meldingen. De regels zelf staan bij de host (SABOTAGE hierboven).
-   De tekening op een kaart is inline SVG van 64 x 64. Bewegende delen hebben een klasse (.sa-*): de animatie staat in de CSS en loopt bij .play of hover. */
-const SAB_SPIRAL = 'M33.5 32.0Q33.8 32.7 33.7 33.2Q33.6 33.6 33.3 34.1Q33.0 34.5 32.5 34.8Q32.0 35.1 31.3 35.2Q30.7 35.2 30.0 35.0Q29.3 34.7 28.6 34.2Q28.0 33.6 27.7 32.8Q27.3 32.0 27.3 31.0Q27.3 30.1 27.7 29.1Q28.1 28.1 28.9 27.3Q29.8 26.6 30.9 26.1Q32.0 25.7 33.3 25.8Q34.6 25.8 35.8 26.4Q37.0 27.0 37.9 28.1Q38.9 29.1 39.4 30.6Q39.9 32.0 39.7 33.6Q39.6 35.2 38.9 36.6Q38.1 38.1 36.8 39.2Q35.5 40.4 33.7 40.9Q32.0 41.5 30.1 41.3Q28.2 41.1 26.5 40.2Q24.8 39.2 23.5 37.7Q22.2 36.1 21.6 34.0Q21.0 32.0 21.2 29.8Q21.4 27.6 22.5 25.6Q23.6 23.6 25.5 22.2Q27.3 20.7 29.7 20.0Q32.0 19.4 34.5 19.7Q37.0 20.0 39.2 21.2Q41.5 22.5 43.1 24.6Q44.8 26.7 45.5 29.4Q46.2 32.0 45.9 34.8Q45.5 37.6 44.1 40.1Q42.6 42.6 40.3 44.4Q37.9 46.2 35.0 47.0Q32.0 47.8 28.9 47.4Q25.8 47.0 23.0 45.4Q20.3 43.7 18.3 41.1Q16.3 38.5 15.4 35.3Q14.6 32.0 15.1 28.6Q15.5 25.2 17.3 22.2Q19.1 19.1 22.0 17.0Q24.9 14.8 28.4 13.9L32.0 13.0';
-// De schijf van opzij, onderaan elke kaart: het water loopt over de rand. land: kleur van het land, of leeg voor alleen zee.
-const sabDisc = (sea, wall, land) => `<path d="M12 53V63M22 55V64M42 55V64M52 53V62" fill="none" stroke="${sea}" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"/>
-    <path class="sa-run" d="M12 53V63M22 55V64M42 55V64M52 53V62" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 5"/>
-    <path d="M11 50C17 53 21 58 25 56.5S31 61 35 58.5 41 57 44 55 49 53 53 50Z" fill="${wall}" fill-opacity=".6"/>
-    <path d="M6 45V49A26 7 0 0 0 58 49V45Z" fill="${wall}"/><path d="M12 48V52M22 50V55M42 50V55M52 48V52" fill="none" stroke="${sea}" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="32" cy="45" rx="26" ry="7" fill="${sea}"/>${land ? `<use href="#fe-land" transform="translate(6 38.3) scale(.26 .07)" fill="${wall}"/><use href="#fe-land" transform="translate(6 37.3) scale(.26 .07)" fill="${land}"/>` : ''}`;
-const sabArt = body => `<svg class="art" viewBox="0 0 64 64" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${body}</svg>`;
+   Het voorwerp op een kaart bestaat uit losse 3D-plaatjes (art/, gemaakt door tools/art3d). De klassen .sa-* geven plek, diepte en beweging: die loopt bij .play of hover. */
 const SAB_ART = {
-  // Blackout: de maan schuift voor de zon. De lichtkegel dooft, de schijf wordt donker, de sterren komen op.
-  bo: sabArt(`<g class="sa-st" fill="#fff"><path d="M9 9l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/><path d="M55 22l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M50 5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></g>
-    ${sabDisc('#e8552a', '#8c2b0c', '#ffe3d3')}
-    <g class="sa-shade" fill="#07060a"><path d="M6 45A26 7 0 0 0 58 45V49A26 7 0 0 1 6 49Z"/><ellipse cx="32" cy="45" rx="26" ry="7"/></g>
-    <path class="sa-cone" d="M32 19L13 44H51Z" fill="var(--ka)" fill-opacity=".24"/>
-    <g class="sa-rays" fill="none" stroke="var(--ka)" stroke-width="2.2" stroke-linecap="round"><path d="M32 7V3.5M20 19h-3.5M44 19h3.5M23.5 10.5l-2.5-2.5M40.5 10.5l2.5-2.5M23.5 27.5l-2.5 2.5M40.5 27.5l2.5 2.5"/></g>
-    <circle cx="32" cy="19" r="8.6" fill="var(--ka)"/>
-    <circle class="sa-moon" cx="32" cy="19" r="9.2" fill="#07060a" stroke="#4a4560" stroke-width="1"/>`),
-  // Delusion: de spiraal draait, de pin springt van het kruis naar een verkeerde plek, en er zweeft een tweede schijf boven de echte.
-  de: sabArt(`<g transform="translate(12.2 -.8) scale(.62)"><path class="sa-spin" fill="none" stroke="var(--ka)" stroke-width="4.6" stroke-linecap="round" d="${SAB_SPIRAL}"/></g>
-    <path class="sa-tw" fill="#fff" d="M55 7l1.1 2.8 2.8 1.1-2.8 1.1L55 15l-1.1-2.9-2.8-1.1 2.8-1.1z"/><path class="sa-tw two" fill="#fff" d="M8 24l.9 2.2 2.2.9-2.2.9L8 30.5l-.9-2.3-2.2-.9 2.2-.9z"/>
-    ${sabDisc('#a94fc8', '#2d1248', '#f1d3fb')}
-    <ellipse class="sa-ghost" cx="32" cy="45" rx="26" ry="7" fill="none" stroke="var(--ka)" stroke-width="1.5" stroke-dasharray="3.5 3"/>
-    <path d="M19.4 44l5.2 2M24.6 44l-5.2 2" fill="none" stroke="#2d1248" stroke-width="1.5" stroke-linecap="round"/>
-    <g class="sa-hop"><g transform="translate(22 45.4) scale(.36)"><path d="${PIN_D}" fill="#fff" stroke="#2d1248" stroke-width="2.4"/><circle cy="-22" r="4.4" fill="#7a37a0"/></g></g>`),
-  // Plunder: het kaperschip deint op de zee van de schijf, de munten vliegen uit de kist aan boord.
-  pl: sabArt(`<path d="M45 11q2.2-2.4 4.4 0q2.2-2.4 4.4 0M9 17q1.7-1.9 3.4 0q1.7-1.9 3.4 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>
-    ${sabDisc('#4f97e6', '#0b2148', '')}
-    <path class="sa-wave" d="M19 48.5h7M44 44.5h8M27 50.5h10" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 5"/>
-    <ellipse cx="12" cy="43.4" rx="7.5" ry="2.5" fill="#ecd093"/><rect x="8" y="37.4" width="7.6" height="5" rx=".9" fill="#7a4a1c"/><path d="M8 39.5h7.6" fill="none" stroke="var(--ka)" stroke-width="1"/>
-    <g class="sa-ship"><g transform="translate(38 43) scale(1.45)"><path d="M0 0V-18.5" fill="none" stroke="#2a1a10" stroke-width="1.1"/><path class="sa-flag" d="M0-18.8h6.2l-1.7 1.6 1.7 1.6H0z" fill="#e8552a"/>
-      <path d="M.9-1.5V-16.5L9-3.5ZM-1-1.5V-12.5L-7-3.5Z" fill="#111018" stroke="#fff7e6" stroke-width=".55" stroke-linejoin="round"/><path d="M2.3-8.4l2.6 2.8M4.9-8.4l-2.6 2.8" fill="none" stroke="#fff7e6" stroke-width=".8" stroke-linecap="round"/>
-      <path d="M-9 0H9L5.5 5H-5.5Z" fill="#2a1a10"/><path d="M-7.6 1.4H7.6" fill="none" stroke="var(--ka)" stroke-width=".9"/></g></g>
-    <g class="sa-coin c1"><circle cx="11.8" cy="36.6" r="2.5" fill="var(--ka)" stroke="#b07c10" stroke-width=".9"/></g><g class="sa-coin c2"><circle cx="11.8" cy="36.6" r="2.5" fill="var(--ka)" stroke="#b07c10" stroke-width=".9"/></g><g class="sa-coin c3"><circle cx="11.8" cy="36.6" r="2.5" fill="var(--ka)" stroke="#b07c10" stroke-width=".9"/></g>`),
+  bo: '<i class="sa-glow"></i><i class="c3 sa-sun"></i><i class="c3 moon sa-moon"></i>',
+  de: '<i class="cmp sa-cmp g g1"></i><i class="cmp sa-cmp g g2"></i><i class="cmp sa-cmp"></i>',
+  pl: '<i class="coin sa-coin c1"></i><i class="coin sa-coin c4"></i><i class="c3 chest sa-chest"></i><i class="coin sa-coin c2"></i><i class="coin sa-coin c3"></i>',
 };
+const sabFace = k => `<span class="sc-bg"><svg aria-hidden="true"><use href="#topo"/></svg></span><span class="art">${SAB_ART[k] || ''}</span><span class="sc-nm">${esc(t('sab_' + k))}</span>`;
 // Rug van een kaart: de schijf met de pin. Te zien als een gespeelde kaart binnenkomt en omdraait.
-const SAB_BACK = `<span class="sc-back"><svg viewBox="0 0 64 66" aria-hidden="true" style="color:#fff"><use href="#logo"/></svg></span>`;
+const SAB_BACK = `<span class="sc-back"><svg viewBox="0 0 64 66" aria-hidden="true" style="color:#fff;--land:#fff3ec;--acc-edge:rgba(0,0,0,.45)"><use href="#logo"/></svg></span>`;
+// Kaart die beweegt kantelt mee met je vinger of muis. Laat je los, dan wiegt hij vanzelf verder.
+let tiltOn = null;
+function sabTilt(e){
+  const c = ui.fx && e.target.closest ? e.target.closest('.sc.play') : null;
+  if (tiltOn && tiltOn !== c){ tiltOn.classList.remove('tilt'); tiltOn.style.removeProperty('--mx'); tiltOn.style.removeProperty('--my'); }
+  tiltOn = c; if (!c) return;
+  const r = c.getBoundingClientRect(), f = v => Math.max(-1, Math.min(1, v * 2 - 1)).toFixed(2);
+  c.classList.add('tilt'); c.style.setProperty('--mx', f((e.clientX - r.left) / r.width)); c.style.setProperty('--my', f((e.clientY - r.top) / r.height));
+}
+document.addEventListener('pointermove', sabTilt, { passive:true });
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (e.pointerType !== 'mouse') sabTilt({ target:document }); });
 // Wat er over het scherm trekt als een kaart valt, zie sabFx.
 const SAB_FX = {
-  bo: '<i></i>',
-  de: `<svg viewBox="0 0 64 64"><path fill="none" stroke="#ffb8e2" stroke-width="3" stroke-linecap="round" d="${SAB_SPIRAL}"/></svg>`,
-  pl: `<div class="sfx-ship"><b></b><u></u><u></u><u></u><svg viewBox="-12 -21 24 27"><path d="M0 0V-18.5" fill="none" stroke="#2a1a10" stroke-width="1.1"/><path d="M0-18.8h6.2l-1.7 1.6 1.7 1.6H0z" fill="#e8552a"/>
-    <path d="M.9-1.5V-16.5L9-3.5ZM-1-1.5V-12.5L-7-3.5Z" fill="#111018" stroke="#fff7e6" stroke-width=".7" stroke-linejoin="round"/><path d="M2.3-8.4l2.6 2.8M4.9-8.4l-2.6 2.8" fill="none" stroke="#fff7e6" stroke-width=".8" stroke-linecap="round"/>
-    <path d="M-9 0H9L5.5 5H-5.5Z" fill="#2a1a10" stroke="#fff7e6" stroke-width=".7" stroke-linejoin="round"/><path d="M-7.2 1.5H7.2" fill="none" stroke="#ffd257" stroke-width=".9"/></svg></div>`,
+  bo: '<i class="c3"></i>',
+  de: '<i class="cmp spin3"></i>',
+  pl: '<div class="sfx-ship"><b></b><u class="coin"></u><u class="coin"></u><u class="coin"></u><i class="c3"></i></div>',
 };
 // Variant: dobbelsteen (willekeurig), vizier (kies), groepje (iedereen)
 const SAB_VAR_ICON = {
@@ -7726,7 +7456,7 @@ const SAB_VAR_ICON = {
 // Een kaart als HTML. Met n (de plek in je hand) is het een knop.
 function sabCard(card, cls = '', n = null){
   const k = sabType(card), v = sabVar(card) || '', nm = t('sab_' + k) + (v ? ', ' + t('sabv_' + v) : ''), tag = n == null ? 'span' : 'button';
-  return `<${tag} class="sc ${cls}" data-k="${k}"${v ? ` data-v="${v}"` : ''}${n == null ? '' : ` type="button" data-n="${n}" aria-label="${esc(nm)}" title="${esc(nm)}"`}>${SAB_ART[k] || ''}<span class="sc-nm">${esc(t('sab_' + k))}</span>${v ? `<span class="sc-v">${SAB_VAR_ICON[v]}</span>` : ''}</${tag}>`;
+  return `<${tag} class="sc ${cls}" data-k="${k}"${v ? ` data-v="${v}"` : ''}${n == null ? '' : ` type="button" data-n="${n}" aria-label="${esc(nm)}" title="${esc(nm)}"`}>${sabFace(k)}${v ? `<span class="sc-v">${SAB_VAR_ICON[v]}</span>` : ''}</${tag}>`;
 }
 const sabOpen = () => $('#sabTray').classList.contains('on');
 function closeSabTray(){ sabSel = -1; $('#sabTray').classList.remove('on'); document.querySelectorAll('#sabHand .sc.sel').forEach(b => b.classList.remove('sel')); }

@@ -4,7 +4,7 @@
     pip install shapely cairosvg
     python3 tools/build-art.py
 
-Schrijft in index.html de symbolen logo, i-ALL/EU/AM/AS/OC/AF, m-shape en m-trace, de vorm #fe-land
+Schrijft in index.html de symbolen logo, i-ALL/EU/AM/AS/OC/AF, m-shape en m-trace, de vorm #fe-land, de hoogtelijnen #topo
 en het tekenwerk van de schijf op het startscherm (tussen <!-- art:edge --> en <!-- /art:edge -->).
 Schrijft in icons/ de app-iconen. Alles is een schijf: land als dikke laag op zee, de zee loopt over de rand.
 """
@@ -175,27 +175,13 @@ def m_trace():
 
 
 # ---------- startscherm ----------
-# Noordpool in het midden, zoals op de echte plattekaart van de aarde, met Antarctica als ijsmuur rondom.
+# Noordpool in het midden, zoals op de echte plattekaart van de aarde. De zee krult over de rand.
 EDGE = dict(cx=200, cy=84, rx=188, ry=66, wall=20)
 def edge():
     E = EDGE; cx, cy, rx, ry, W = (E[k] for k in ('cx', 'cy', 'rx', 'ry', 'wall')); rnd = random.Random(7)
     at = lambda a, r=1.0: (cx + rx * r * math.cos(a), cy + ry * r * math.sin(a)); N = lambda v: num(v, 1)
     falls = [(34, 9, 92), (92, 14, 128), (163, 9, 88), (247, 19, 142), (318, 10, 100), (364, 8, 76)]    # x, halve breedte, lengte
     e = lambda x: cy + ry * math.sqrt(max(0, 1 - ((x - cx) / rx) ** 2))
-    # IJsmuur: blokken langs de rand. Achter staan ze hoog en dicht op elkaar, vooraan laag, met een gat bij elke waterval.
-    def ice(front):
-        top = face = ''; a, end = (.03, math.pi - .03) if front else (math.pi - .05, 2 * math.pi + .05)
-        while a < end - .02:
-            b = min(end, a + rnd.uniform(.055, .12)); x = at((a + b) / 2)[0]
-            if front and any(abs(x - fx) < fw + 7 for fx, fw, _ in falls): a = b; continue
-            back = 0 if front else abs(math.sin((a + b) / 2))
-            h1, h2 = (rnd.uniform(3, 6) + 7 * back for _ in range(2)); m = (a + b) / 2
-            (x1, y1), (x2, y2), (xm, ym) = at(a, .985), at(b, .985), at(m, .985)
-            hm = max(h1, h2) + rnd.uniform(0, 2.4)
-            face += f'M{N(x1)} {N(y1+1)}L{N(x1)} {N(y1-h1)} {N(xm)} {N(ym-hm)} {N(x2)} {N(y2-h2)} {N(x2)} {N(y2+1)}Z'
-            top += f'M{N(xm)} {N(ym-hm)}L{N(x2)} {N(y2-h2)} {N(x2)} {N(y2+1)} {N(xm+(x2-xm)*.25)} {N(ym+1)}Z'
-            a = b + rnd.uniform(.004, .02)
-        return f'<path class="ed-ice" d="{face}"/><path class="ed-ice2" d="{top}"/>'
     # Onderkant: rots die naar het midden toe dieper hangt, in twee lagen
     def rock(depth, seed, inset):
         r2, n = random.Random(seed), 15; pts = []
@@ -206,21 +192,42 @@ def edge():
     wall = lambda a, b: f'M{cx-rx} {cy+a}V{cy+b}A{rx} {ry} 0 0 0 {cx+rx} {cy+b}V{cy+a}A{rx} {ry} 0 0 1 {cx-rx} {cy+a}Z'
     fall = lambda x, w, l: (f'M{N(x-w-5)} {N(e(x-w-5)-2)}Q{N(x-w)} {N(e(x-w)+1)} {N(x-w)} {N(e(x-w)+9)}L{N(x-w*.86)} {N(e(x)+l)}H{N(x+w*.86)}L{N(x+w)} {N(e(x+w)+9)}Q{N(x+w)} {N(e(x+w)+1)} {N(x+w+5)} {N(e(x+w+5)-2)}Z')
     runs = lambda k: ''.join(f'M{N(x + w*o)} {N(e(x)+4)}V{N(e(x)+l*q)}' for x, w, l in falls for o, q in ([(-.45, .8), (.5, .66)] if k == 0 else ([(0, .9)] if w < 12 else [(-.1, .95), (.82, .5), (-.8, .55)])))
+    # Lichte rand voorlangs, onderbroken waar het water valt
+    def rim():
+        d, on = '', False
+        for i in range(181):
+            x, y = at(math.pi - .05 - (math.pi - .1) * i / 180, .994)
+            if any(abs(x - fx) < fw + 5 for fx, fw, _ in falls): on = False; continue
+            d += f'{"L" if on else "M"}{N(x)} {N(y)}'; on = True
+        return d
     use = lambda cls, dy: f'<use class="{cls}" href="#fe-land" transform="translate({cx-rx} {num(cy-ry+dy,1)}) scale({rx/100} {ry/100})"/>'
     P = projector(90, 15, 158, 'ae'); x, y, _ = P(5.3, 52.2); px, py = cx + rx * x, cy + ry * y - 3.5
     p0, p1 = pin(11, 33)
-    return f'''<defs><linearGradient id="edFade" x1="0" y1=".12" x2="0" y2="1"><stop offset="0" class="ed-f0"/><stop offset="1" class="ed-f1"/></linearGradient></defs>
+    return f'''<defs><linearGradient id="edFade" x1="0" y1=".12" x2="0" y2="1"><stop offset="0" class="ed-f0"/><stop offset="1" class="ed-f1"/></linearGradient><radialGradient id="edDeep" cx=".34" cy=".2" r=".7"><stop offset="0" class="ed-d0"/><stop offset="1" class="ed-d1"/></radialGradient></defs>
     <path class="ed-rock" d="{rock(62, 3, 14)}"/><path class="ed-rock two" d="{rock(30, 11, 5)}"/>
     <path class="ed-wall" d="{wall(0, W)}"/><path d="{wall(W*.45, W)}" fill="#000" fill-opacity=".2"/><path d="{wall(W*.78, W)}" fill="#000" fill-opacity=".2"/>
     <g class="ed-fall">{''.join(f'<path d="{fall(*f)}"/>' for f in falls)}</g>
     <path class="ed-run" d="{runs(0)}"/><path class="ed-run b" d="{runs(1)}"/>
-    <ellipse class="ed-sea" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/>{ice(False)}
+    <ellipse class="ed-sea" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/><ellipse class="ed-deep" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/>
+    <path class="ed-rim" d="{rim()}"/>
     {use('ed-shelf', 0)}{use('ed-side', 1.2)}{use('ed-side', -.6)}{use('ed-land', -3.2)}
-    {ice(True)}
     <g transform="translate(309 127)"><path class="ed-wake" d="M-13 5.5q-7 .8-13 4M-12 2.5q-8-.6-15 1.2"/><g class="ed-boat"><path fill="#1c1b18" d="M-9.5 0H10L6.2 5.5H-6Z"/><path fill="#fff7e6" d="M.8-1.5V-18.5C6-15 9-9 9.5-3.5Q5-1.5 .8-1.5ZM-1-1.5V-14.5C-5-11.5-7-7.5-7.5-3.5Q-4-1.5-1-1.5Z"/><path class="ed-pin" style="stroke:none" d="M-.4-19.5V-24L6-21.8Z"/></g></g>
     <ellipse cx="{N(px+5)}" cy="{N(py+.6)}" rx="8.5" ry="2.8" fill="#2a0c02" fill-opacity=".34"/>
     <g transform="translate({N(px)} {N(py)})"><g class="ed-drop"><path class="ed-pin" d="{p0}"/><path d="{p1}" fill="#000" fill-opacity=".13"/><circle class="ed-hole" cy="-22" r="4.3"/></g></g>
     '''
+
+def topo():
+    # Hoogtelijnen voor de sabotagekaarten en het podium: ringen die per stap iets van vorm veranderen, dus nooit kruisen
+    out = ''
+    for k in range(1, 17):
+        r, u = 7.2 * k, k / 16; pts = []
+        for i in range(48):
+            a = 2 * math.pi * i / 48
+            m = 1 + (.16 + .06 * u) * math.sin(2 * a + .6 + .7 * u) + .09 * math.sin(3 * a + 2.1 - .8 * u) + .035 * math.sin(5 * a + 1.2 * u)
+            pts.append((62 + r * m * math.cos(a), 44 + r * m * 1.12 * math.sin(a)))
+        mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(pts, pts[1:] + pts[:1])]
+        out += f'M{num(mid[-1][0], 1)} {num(mid[-1][1], 1)}' + ''.join(f'Q{num(p[0], 1)} {num(p[1], 1)} {num(q[0], 1)} {num(q[1], 1)}' for p, q in zip(pts, mid)) + 'Z'
+    return f'<symbol id="topo" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><path d="{out}"/></symbol>'
 
 def fe_land():
     ps = bold(world(90, 15, 158, 'ae'), .011, .0022, .93, .005)
@@ -240,6 +247,7 @@ def main():
     put(r'<symbol id="m-shape".*?</symbol>', m_shape())
     put(r'<symbol id="m-trace".*?</symbol>', m_trace())
     put(r'<path id="fe-land"[^>]*/>', fe_land())
+    put(r'<symbol id="topo".*?</symbol>', topo())
     put(r'<!-- art:edge -->.*?<!-- /art:edge -->', '<!-- art:edge -->' + edge() + '<!-- /art:edge -->')
     (ROOT / 'index.html').write_text(html)
 
