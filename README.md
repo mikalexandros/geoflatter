@@ -11,6 +11,10 @@ Online multiplayer aardrijkskundespel voor 2 tot 6 spelers, ook op de telefoon. 
 | `data/countries.json` | Hintdata per land (continent, talen, valuta, buurlanden, staatsvorm, export, religie, enz.) |
 | `data/cities.json` | 7201 steden voor Capital Drop (Natural Earth 10m populated places, publiek domein): naam (en, nl), plek, land, inwoners, kaartrang, hoofdstad of niet |
 | `tools/build-cities.py` | Maakt `data/cities.json` opnieuw uit het bestand van Natural Earth |
+| `tools/build-art.py` | Tekent het logo, de aarde op het startscherm, de werelddelen, twee modusiconen en de app-iconen opnieuw uit `data/countries.geojson` |
+| `art/` | 3D-plaatjes: avatars, emotes, kaarten, kompas, munt. Gemaakt door `tools/art3d` |
+| `tools/art3d/` | De 3D-modellen (`models.js`) en de renderer (`render.js`) |
+| `icons/` | App-iconen (SVG en PNG), gemaakt door `tools/build-art.py` |
 
 ## Online zetten via GitHub Pages
 
@@ -63,17 +67,29 @@ Sommige mobiele netwerken blokkeren directe verbindingen. PeerJS heeft zelf al e
 
 In een kamer staat naast de chatknop een knop met een lachende pin. Eén tik opent vijf stickers, een tweede tik verstuurt er één. Dezelfde vijf staan ook onder in het chatpaneel.
 
-| Sticker | NL | EN | Bedoeld voor |
+| Sticker | NL | EN | Wat Pinnetje doet |
 |---|---|---|---|
-| Pin op de roos | Raak! | Bullseye! | Goede gok |
-| Kompas met vraagteken | Waar?! | Where?! | Geen idee |
-| Zandloper | Schiet op | Hurry up | Iemand is te traag |
-| Pin in zee | Plons! | Splash! | Gok ver naast |
-| Schijf met kroon | Kaartkoning | Map king | Respect |
+| `smile` | Blij | Happy | Zwaait en springt |
+| `laugh` | Haha! | Haha! | Hand op de buik, tranen van het lachen |
+| `cry` | Snik | Sob | Fonteinen uit de ogen, een plas op de grond |
+| `angry` | Grr! | Grr! | Stampt, de stoom komt uit zijn oren |
+| `dance` | Smooth | Smooth | Zonnebril op, om en om een arm omhoog |
 
 * Anderen zien de sticker met jouw naam, avatar en kleur, ongeveer 3,5 seconden, met een eigen animatie en geluid (volgt de geluidsinstelling). Zelf zie je hem in de chat.
 * Je kunt er één per 1,5 seconde sturen. Een ontvanger negeert meer dan één per 0,7 seconde per speler en toont maximaal 3 stickers tegelijk.
-* Een emote toevoegen: één regel in `EMOTES` (SVG), één in `EMO_SFX` en de teksten `em_<id>` in `I18N`. De animaties staan in de CSS onder `.em-*`.
+* Pinnetje is een kaartpin, zijn gezicht zit in het witte rondje. Hij heeft de kleur van wie hem stuurt. Elke emote is een rij van 16 beelden op `art/pin.webp`.
+* Een emote toevoegen: een stand in `mood` in `tools/art3d/models.js` en opnieuw renderen, één regel in `EMOTES` (rij en duur), één in `EMO_SFX` en de teksten `em_<id>` in `I18N`.
+
+## Tekeningen
+
+Alles is dezelfde platte aarde: een schijf met een dikke laag land, de zee loopt over de rand. Op het startscherm ligt de noordpool in het midden.
+
+* Logo, aarde, werelddelen, Silhouet- en Grens-icoon en app-iconen komen uit `tools/build-art.py` (`pip install shapely cairosvg`). Pas ze daar aan en draai het script. Het vervangt alleen die symbolen in `index.html`.
+* De overige iconen staan met de hand getekend in `index.html` (`<symbol id="m-...">`, `g-`, `i-`, `s-`): 24 bij 24, volle vlakken plus een tweede toon op 45%.
+* Avatars, Pinnetje (de emotes), de voorwerpen op de sabotagekaarten, de munt en de kroon zijn 3D-modellen in `tools/art3d/models.js`, gedrukt als etiketten op een luciferdoosje. Er zijn drie inkten: `INK` (zwart), `PAP` (papier) en `COL` (open). Schaduw is arcering, geen verloop. `node tools/art3d/render.js` (met `playwright`) zet ze als spritebladen in `art/`: `<naam>.webp` met de inkt en `<naam>-m.webp` met de omtrek. Waar `COL` ligt schijnt de CSS-kleur `--fill` door, zo krijgt een figuur de kleur van zijn speler. Eén blad opnieuw: `node tools/art3d/render.js avatars`. De volgorde op een blad is de volgorde in `models.js`.
+* Geen glans, gloed, verlopen of vage schaduwen op deze tekeningen. Inkt is `--ik`, papier is `--pp`.
+* Er is één speld: `PIN_D` in `index.html` en `pin()` in het script hebben dezelfde vorm.
+* Kleuren volgen de accentkleur en het thema (`--acc`, `--acc-edge`, `--land`).
 
 ## Aanpassen
 
@@ -378,14 +394,14 @@ Zet in de lobby **Sabotage** aan (vanaf 2 spelers). Spelers krijgen kaarten en s
 | **Delusion** | Alle hints van het doelwit gaan over een ander, willekeurig land uit hetzelfde werelddeel (zelfde soorten hints, andere antwoorden). Het doelwit hoort niets | Altijd de volgende ronde. Komt uit op het uitslagscherm |
 | **Plunder** | Wie de kaart speelt kaapt 30% van de punten die het doelwit die ronde haalt (na duel, x2 en vuurreeks). Het doelwit levert dat in. Raakt ook wie al geantwoord heeft. Wie niets haalt, verliest niets | Meteen, of de hele volgende ronde als je hem op het uitslagscherm speelt |
 
-* **Varianten:** willekeurige speler (gewone rand), kies een speler (zilver), iedereen (goud).
+* **Varianten:** willekeurige speler (wit papier), kies een speler (blauwgrijs), iedereen (geel).
 * **Kaarten krijgen (lader):** elke speler heeft een lader van 0 tot 100, het lege kaartje naast je hand. Hij begint op 60 en krijgt er na elke ronde 30 (koploper) tot 50 (laatste) bij, ertussen gelijkmatig. Vol is een kaart, wat over is schuift door. Hoogstens 3 kaarten in je hand: is die vol, dan blijft de lader vol staan tot er plek is.
 * **Hoe vaak:** niemand heeft een kaart in ronde 1. Over 10 rondes krijgt de koploper er 3, het midden 4 en de laatste 5 (was 5 voor iedereen). Over 5 rondes: 1 voor de koploper, 2 voor de rest (was 3). Na de laatste ronde komt er niets meer.
 * **Instellen:** `CONFIG.sab.charge` (`start`, `lead`, `last`). Hogere getallen is vaker kaarten. In de lobby kies je Veel (standaard) of Minder: bij Minder telt de lading voor `CONFIG.sab.less` procent (45), dus 55% minder vaak een kaart. Wie achter staat krijgt ook vaker een sterke variant (`CONFIG.sab.odds`).
 * **Spelen:** hoogstens één kaart per ronde. Tik op een kaartje naast de chatknop.
 * De tekenaar is niet te raken: een kaart die op hem wacht, wacht een ronde langer.
 * **Plunder instellen:** `CONFIG.sab.loot` is het percentage, `CONFIG.sab.maxLoot` het aantal kapers dat hetzelfde doelwit in één ronde kan raken (2, samen dus hoogstens 60%). Het doelwit ziet het aan zijn score in beeld, de buit staat op het uitslagscherm bij de punten.
-* **Kaarten in beeld:** elke kaart toont de schijf en wat de kaart ermee doet. Een gespeelde kaart komt met de rug naar voren binnen en draait om, en er trekt kort iets over het scherm (maanschaduw, kaperschip, spiraal). Dat laatste staat uit als bewegingen uit staan. In de lobby speelt een tik op een kaart het voorproefje af.
+* **Kaarten in beeld:** elke kaart is een etiket van papier met een gekleurd vlak en een gedrukt 3D-voorwerp dat over de lijn steekt: de maan voor de zon (Blackout), een dolgedraaid kompas (Delusion), een schatkist (Plunder). De kaart kantelt vanzelf of met je vinger of muis mee (`--mx`, `--my`, `sabTilt`). Een gespeelde kaart komt met de rug naar voren binnen en draait om, en er trekt kort iets over het scherm (maan, kaperschip, kompas). Dat laatste staat uit als bewegingen uit staan. In de lobby speelt een tik op een kaart het voorproefje af.
 * `CONFIG.sab.mix: true` laat Delusion elke hint uit een ander land halen (losse onzin in plaats van één vals spoor).
 * Alles staat in de gewone snapshot, net als de plek van de ronde. Wie in de browser zoekt kan het vinden.
 * Het eindscherm toont de saboteur, het mikpunt en het aantal gespeelde kaarten.
@@ -430,9 +446,9 @@ Kies in de lobby **Toernooi** (de gouden knop onderaan). Eén potje met meerdere
 
 ## Avatars en kleuren
 
-Avatar en kleur kies je in twee uitklapmenu's in de lobby. De avatarlijst heeft 24 opties: letter, hengelaarsvis, vliegenzwam, dwaallicht, gekke bek, sterrenslak, appel, ufo, badeend, cactus, uil, spook, robot, schedel, boterham, deftige inktvis, huilende ui, kabouter, klomp met tulp, kwal, cycloop, wolk op laarzen, xavi en joe. Een opgeslagen avatar die niet meer bestaat valt terug op de letter (`avKey`). De kleurlijst heeft 24 kleuren en een kleurkiezer voor elke `#rrggbb`. Bij een lichte kleur wordt het icoon automatisch donker (`isLight` in `index.html`), zodat het altijd zichtbaar blijft.
+Avatar en kleur kies je in twee uitklapmenu's in de lobby. De avatarlijst heeft 24 opties: letter, hengelaarsvis, vliegenzwam, dwaallicht, gekke bek, sterrenslak, appel, ufo, badeend, cactus, uil, spook, robot, schedel, boterham, deftige inktvis, huilende ui, kabouter, klomp met tulp, kwal, cycloop, wolk op laarzen, xavi en joe. Een opgeslagen avatar die niet meer bestaat valt terug op de letter (`avKey`). De kleurlijst heeft 24 kleuren en een kleurkiezer voor elke `#rrggbb`. Elk figuur is gedrukt in de kleur van de speler, op een lichtere schijf. Donkere kleuren gaan iets omhoog (`inkable` in `index.html`), anders zie je de inktlijnen niet. De letter wordt donker op een lichte kleur (`isLight`).
 
-Een avatar toevoegen: een `<symbol id="av-<id>">` (32 bij 32, wit op de spelerskleur, gecentreerd op 16,16) in de sprite bovenin, de id in `AVATARS` en de tekst `av_<id>` in `I18N`.
+Een avatar toevoegen: een model `av.<id>` achteraan in `tools/art3d/models.js`, `node tools/art3d/render.js avatars`, de id achteraan in `AV3` en in `AVATARS`, en de tekst `av_<id>` in `I18N`. Het blad is 6 breed en 4 hoog (24 plekken, 21 bezet). Komt er een rij bij, pas dan `--ps` van `.av3` en de rijberekening in `avaInner` aan.
 
 ## Opslag en statistieken
 
@@ -494,7 +510,7 @@ Het logo is een platte aardschijf met een zijkant. Die vorm komt overal terug.
 * **Rand van de wereld.** Onder het startscherm ligt de schijf (`.edge`), het water loopt over de rand. De kaart is `#fe-land`: de landen uit `data/countries.geojson`, van boven gezien met de noordpool in het midden. De pin staat op Nederland en heeft jouw kleur (`--me`). Op een laag scherm steekt alleen de bovenrand uit en scrol je ernaartoe.
 * **Geen bollen.** De iconen voor werelddelen, de sticker Kaartkoning en de overgang "rond" zijn schijven. Het taalicoon en het hinticoon met de tafelglobe zijn bollen gebleven.
 * **Zonlamp.** Het thema wissel je met een knop waarin zon en maan boven de schijf draaien (`lampDraw`, `lampGo`). Wie vooraan hangt is aan. In het donkere thema valt een zachte plas licht op de titel (`.brand::before`, één regel om weg te halen).
-* **Podium.** De eindstand is een stapel schijven per speler (`podStack`). De winnaar krijgt er `POD_N` (7), de rest naar verhouding van de punten, minstens één.
+* **Podium.** De eindstand is een stapel schijven per speler (`podStack`) op een sokkel van goud, zilver of brons, met zijn avatar er bovenop. De winnaar krijgt er `POD_N` (7), de rest naar verhouding van de punten, minstens één.
 
 ## Goed om te weten
 
